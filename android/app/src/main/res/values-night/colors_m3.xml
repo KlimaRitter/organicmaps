@@ -37,4 +37,7 @@
   <color name="m3_inverse_on_surface">#FF2A2E32</color>
   <color name="m3_outline">#FF8B9196</color>
   <color name="m3_outline_variant">#FF43484C</color>
+
+  <!-- Surface of the controls that float on the map. -->
+  <color name="map_button_background">#FF2A2E32</color>
 </resources>

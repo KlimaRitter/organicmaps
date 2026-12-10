@@ -115,6 +115,14 @@
   <dimen name="map_button_size">48dp</dimen>
   <dimen name="map_button_icon_size">32dp</dimen>
   <dimen name="map_button_arrow_icon_size">34dp</dimen>
+  <dimen name="map_button_corner_radius">16dp</dimen>
+  <dimen name="map_button_elevation">3dp</dimen>
+  <dimen name="map_button_elevation_hovered">1dp</dimen>
+  <dimen name="map_button_elevation_pressed">3dp</dimen>
+  <dimen name="map_button_group_corner_radius">24dp</dimen>
+  <dimen name="map_button_divider_width">24dp</dimen>
+  <dimen name="map_dock_corner_radius">32dp</dimen>
+  <dimen name="map_dock_elevation">6dp</dimen>
 
   <!-- routing layout -->
   <dimen name="routing_transit_step_corner_radius">4dp</dimen>

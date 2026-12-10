@@ -20,8 +20,34 @@
     <item name="borderWidth">0dp</item>
   </style>
 
-  <style name="MwmWidget.MapButton.Zoom">
+  <!-- A button that floats on the map on its own. -->
+  <style name="MwmWidget.MapButton.Floating">
+    <item name="android:backgroundTint">@color/map_button_background</item>
+    <item name="elevation">@dimen/map_button_elevation</item>
+    <item name="hoveredFocusedTranslationZ">@dimen/map_button_elevation_hovered</item>
+    <item name="pressedTranslationZ">@dimen/map_button_elevation_pressed</item>
+    <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MapButton</item>
+  </style>
+
+  <!-- A button inside a floating map container (dock, zoom group): the container draws the surface and shadow. -->
+  <style name="MwmWidget.MapButton.Flat">
+    <item name="android:backgroundTint">@android:color/transparent</item>
+    <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Button.Round</item>
+  </style>
+
+  <style name="MwmWidget.MapButton.Zoom" parent="MwmWidget.MapButton.Flat">
     <item name="maxImageSize">34dp</item>
+  </style>
+
+  <style name="MwmWidget.MapButtonContainer">
+    <item name="android:elevation">@dimen/map_button_elevation</item>
+    <item name="android:clipChildren">false</item>
+    <item name="android:clipToPadding">false</item>
+  </style>
+
+  <style name="ShapeAppearanceOverlay.MapButton" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSize">@dimen/map_button_corner_radius</item>
   </style>
 
   <style name="MwmWidget.MapButton.Search">
@@ -31,6 +57,13 @@
   <style name="MwmWidget.MapButton.Bottom">
     <item name="android:maxWidth">@dimen/map_buttons_bottom_max_width</item>
     <item name="android:padding">@dimen/nav_frame_padding</item>
+  </style>
+
+  <style name="MwmWidget.MapButton.Dock" parent="MwmWidget.MapButton.Bottom">
+    <item name="android:layout_margin">@dimen/nav_frame_padding</item>
+    <item name="android:background">@drawable/bg_map_dock</item>
+    <item name="android:backgroundTint">@color/map_button_background</item>
+    <item name="android:elevation">@dimen/map_dock_elevation</item>
   </style>
 
   <style name="MwmWidget.MapButton.Square.bottom">

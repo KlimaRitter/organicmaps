@@ -3,7 +3,6 @@
   xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:app="http://schemas.android.com/apk/res-auto"
   android:id="@+id/btn_search"
-  style="@style/MwmWidget.MapButton.Square"
-  app:shapeAppearanceOverlay="@style/MwmWidget.MapButton.Square"
+  style="@style/MwmWidget.MapButton.Flat"
   android:contentDescription="@string/search"
   app:srcCompat="@drawable/ic_search" />
