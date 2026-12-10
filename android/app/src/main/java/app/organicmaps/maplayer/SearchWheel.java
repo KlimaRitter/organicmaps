@@ -132,7 +132,7 @@ public class SearchWheel implements View.OnClickListener
 
   public void show(boolean show)
   {
-    UiUtils.showIf(show, mSearchButton);
+    UiUtils.showIf(show, MapButtonsController.tabOf(mSearchButton));
     if (initSearchLayout())
       UiUtils.showIf(show && mIsExpanded, mSearchLayout);
   }

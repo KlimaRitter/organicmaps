@@ -11,6 +11,7 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -55,6 +56,8 @@ public class MapButtonsController extends Fragment
   private View mInnerRightButtonsFrame;
   @Nullable
   private View mBottomButtonsFrame;
+  @Nullable
+  private View mTopSearchFrame;
   @Nullable
   private LayersButton mToggleMapLayerButton;
   @Nullable
@@ -158,6 +161,13 @@ public class MapButtonsController extends Fragment
                             -> mMapButtonClickListener.onMapButtonClick(MapButtons.search),
                         (v) -> mMapButtonClickListener.onSearchCanceled(), mMapButtonsViewModel, mSearchPageViewModel);
     final View searchButton = mFrame.findViewById(R.id.btn_search);
+    for (View button : new View[] {searchButton, bookmarksButton, menuButton, helpButton})
+    {
+      final View tab = button == null ? null : tabOf(button);
+      if (tab != null && tab != button)
+        tab.setOnClickListener(v -> button.performClick());
+    }
+    initTopSearch();
 
     // Used to get the maximum height the buttons will evolve in
     mFrame.addOnLayoutChangeListener(new MapButtonsController.ContentViewLayoutChangeListener(mFrame));
@@ -180,6 +190,42 @@ public class MapButtonsController extends Fragment
     return mFrame;
   }
 
+  // The concept's top search pill with quick category chips; absent in landscape and navigation layouts.
+  private void initTopSearch()
+  {
+    mTopSearchFrame = mFrame.findViewById(R.id.map_search_top);
+    if (mTopSearchFrame == null)
+      return;
+    mTopSearchFrame.findViewById(R.id.map_search_pill)
+        .setOnClickListener(v -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
+    final int[][] chips = {{R.id.map_chip_eat, R.string.category_eat},
+                           {R.id.map_chip_hotel, R.string.category_hotel},
+                           {R.id.map_chip_tourism, R.string.category_tourism},
+                           {R.id.map_chip_food, R.string.category_food},
+                           {R.id.map_chip_fuel, R.string.category_fuel}};
+    for (int[] chip : chips)
+    {
+      final String query = getString(chip[1]) + ' ';
+      mTopSearchFrame.findViewById(chip[0]).setOnClickListener(
+          v -> mMapButtonClickListener.onSearchCategoryClick(query));
+    }
+  }
+
+  // Map buttons inside the bottom tab bar are shown and hidden together with their label.
+  @NonNull
+  static View tabOf(@NonNull View button)
+  {
+    final ViewParent parent = button.getParent();
+    if (parent instanceof View tab)
+    {
+      final int id = tab.getId();
+      if (id == R.id.map_tab_search || id == R.id.map_tab_bookmarks || id == R.id.map_tab_menu
+          || id == R.id.map_tab_help)
+        return tab;
+    }
+    return button;
+  }
+
   // On wide portrait screens the centered search sheet leaves the start-aligned buttons visible at its side.
   // INVISIBLE, not GONE: the first layout measures the frame for the bottom widgets offset even if it's hidden.
   private void updateBottomButtonsVisibility()
@@ -189,6 +235,11 @@ public class MapButtonsController extends Fragment
     final boolean hidden = Boolean.TRUE.equals(mMapButtonsViewModel.getBottomButtonsHidden().getValue())
                         || Boolean.TRUE.equals(mSearchPageViewModel.getSearchEnabled().getValue());
     mBottomButtonsFrame.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+    if (mTopSearchFrame != null)
+    {
+      final boolean regular = mMapButtonsViewModel.getLayoutMode().getValue() == LayoutMode.regular;
+      UiUtils.showIf(regular && !hidden, mTopSearchFrame);
+    }
   }
 
   public void showButton(boolean show, MapButtonsController.MapButtons button)
@@ -210,7 +261,7 @@ public class MapButtonsController extends Fragment
       break;
     case search: mSearchWheel.show(show);
     case bookmarks:
-    case menu: UiUtils.showIf(show, buttonView); break;
+    case menu: UiUtils.showIf(show, tabOf(buttonView)); break;
     case trackRecordingStatus:
       UiUtils.showIf(show, buttonView);
       animateIconBlinking(show, (FloatingActionButton) buttonView);
@@ -539,6 +590,8 @@ public class MapButtonsController extends Fragment
     void onMapButtonClick(MapButtons button);
 
     void onSearchCanceled();
+
+    void onSearchCategoryClick(@NonNull String query);
   }
 
   private class ContentViewLayoutChangeListener implements View.OnLayoutChangeListener

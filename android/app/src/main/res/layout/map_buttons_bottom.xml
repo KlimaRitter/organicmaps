@@ -5,6 +5,7 @@
   android:id="@+id/map_buttons_bottom"
   android:layout_width="match_parent"
   android:layout_height="wrap_content">
+  <!-- Material 3 navigation bar: each tab wraps a map button and its label. -->
   <androidx.constraintlayout.widget.ConstraintLayout
     style="@style/MwmWidget.MapButton.Dock"
     android:layout_width="match_parent"
@@ -12,33 +13,46 @@
     android:layout_centerInParent="true"
     android:clipChildren="false"
     android:clipToPadding="false">
-    <include
-      layout="@layout/map_buttons_help"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginStart="@dimen/margin_half"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintStart_toStartOf="parent" />
-    <include
-      layout="@layout/map_buttons_search_square"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toStartOf="@+id/btn_bookmarks"
-      app:layout_constraintStart_toEndOf="@+id/help_button" />
-    <include
-      layout="@layout/map_buttons_bookmarks_square"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toStartOf="@+id/menu_button"
-      app:layout_constraintStart_toEndOf="@+id/btn_search" />
-    <include
-      layout="@layout/map_buttons_menu"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginEnd="@dimen/margin_half"
-      app:layout_constraintBottom_toBottomOf="parent"
-      app:layout_constraintEnd_toEndOf="parent" />
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:clipChildren="false"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent">
+    <LinearLayout
+      android:id="@+id/map_tab_help"
+      style="@style/MwmWidget.MapTab">
+      <include layout="@layout/map_buttons_help" />
+      <TextView
+        style="@style/MwmWidget.MapTab.Label"
+        android:text="@string/help" />
+    </LinearLayout>
+    <LinearLayout
+      android:id="@+id/map_tab_search"
+      style="@style/MwmWidget.MapTab">
+      <include layout="@layout/map_buttons_search_square" />
+      <TextView
+        style="@style/MwmWidget.MapTab.Label"
+        android:text="@string/search" />
+    </LinearLayout>
+    <LinearLayout
+      android:id="@+id/map_tab_bookmarks"
+      style="@style/MwmWidget.MapTab">
+      <include layout="@layout/map_buttons_bookmarks_square" />
+      <TextView
+        style="@style/MwmWidget.MapTab.Label"
+        android:text="@string/bookmarks" />
+    </LinearLayout>
+    <LinearLayout
+      android:id="@+id/map_tab_menu"
+      style="@style/MwmWidget.MapTab">
+      <include layout="@layout/map_buttons_menu" />
+      <TextView
+        style="@style/MwmWidget.MapTab.Label"
+        android:text="@string/menu" />
+    </LinearLayout>
+  </LinearLayout>
   </androidx.constraintlayout.widget.ConstraintLayout>
 </RelativeLayout>

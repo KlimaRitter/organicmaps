@@ -840,6 +840,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   @Override
+  public void onSearchCategoryClick(@NonNull String query)
+  {
+    showSearch(query);
+  }
+
+  @Override
   public void onMapButtonClick(MapButtonsController.MapButtons button)
   {
     switch (button)

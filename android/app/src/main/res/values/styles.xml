@@ -66,6 +66,46 @@
     <item name="android:elevation">@dimen/map_dock_elevation</item>
   </style>
 
+  <style name="MwmWidget.MapTab">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:gravity">center_horizontal</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:clipChildren">false</item>
+  </style>
+
+  <style name="MwmWidget.MapTab.Label">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">@dimen/neg_margin_eighth</item>
+    <item name="android:importantForAccessibility">no</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">?android:textColorSecondary</item>
+  </style>
+
+  <style name="MwmWidget.MapChip">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">@dimen/map_chip_height</item>
+    <item name="android:layout_marginEnd">@dimen/margin_half</item>
+    <item name="android:background">@drawable/bg_map_chip</item>
+    <item name="android:elevation">@dimen/map_chip_elevation</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:paddingStart">@dimen/margin_half_plus</item>
+    <item name="android:paddingEnd">@dimen/margin_base</item>
+    <item name="android:drawablePadding">@dimen/margin_half</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:textColor">?android:textColorPrimary</item>
+    <item name="drawableTint">?colorAccent</item>
+  </style>
+
   <style name="MwmWidget.MapButton.Square.bottom">
     <item name="android:backgroundTint">@color/routing_bottom_button_tint</item>
     <item name="cornerFamily">rounded</item>
