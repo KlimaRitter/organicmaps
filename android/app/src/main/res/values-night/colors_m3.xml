@@ -42,5 +42,7 @@
   <color name="map_button_background">#FF2A2E32</color>
 
   <!-- Flat band between place page sections. -->
-  <color name="pp_section_gap">#FF303438</color>
+  <color name="pp_section_gap">@android:color/transparent</color>
+  <!-- Tonal buttons and grouped cards on the place page. -->
+  <color name="pp_tonal">#FF484C51</color>
 </resources>

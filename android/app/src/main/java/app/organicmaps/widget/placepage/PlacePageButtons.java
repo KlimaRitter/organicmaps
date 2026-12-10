@@ -1,16 +1,17 @@
 package app.organicmaps.widget.placepage;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
-import androidx.annotation.AttrRes;
+import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -18,10 +19,10 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import app.organicmaps.R;
 import app.organicmaps.sdk.routing.RoutingController;
-import app.organicmaps.util.Graphics;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.WindowInsetUtils.PaddingInsetsListener;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
+import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,7 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
   private int mMaxButtons;
 
   private PlacePageButtonClickListener mItemListener;
-  private ViewGroup mButtonsContainer;
+  private LinearLayout mButtonsContainer;
   private PlacePageViewModel mViewModel;
 
   @Nullable
@@ -103,8 +104,15 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     final boolean needsStart = needsStart(RoutingController.get());
     List<PlacePageButton> shownButtons = collectButtons(buttons);
     mButtonsContainer.removeAllViews();
+    boolean hasPrimary = false;
     for (PlacePageButton button : shownButtons)
-      mButtonsContainer.addView(createButton(button, isPrimary(button.getType(), buttons, needsStart)));
+    {
+      final boolean primary = isPrimary(button.getType(), buttons, needsStart);
+      hasPrimary |= primary;
+      mButtonsContainer.addView(createButton(button, primary));
+    }
+    // Without a primary pill the round buttons are centered.
+    mButtonsContainer.setGravity(hasPrimary ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
   }
 
   // A followed track has no route marks: its missing start point is not a step left to plan.
@@ -152,34 +160,27 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
   private View createButton(@NonNull final PlacePageButton current, boolean isPrimary)
   {
     final Context context = requireContext();
-    LayoutInflater inflater = LayoutInflater.from(context);
-    View parent = inflater.inflate(R.layout.place_page_button, mButtonsContainer, false);
-
-    ImageView icon = parent.findViewById(R.id.icon);
-    TextView title = parent.findViewById(R.id.title);
-
-    title.setText(current.getTitle());
-    @AttrRes
-    final int tint;
+    final LayoutInflater inflater = LayoutInflater.from(context);
+    final MaterialButton button = (MaterialButton) inflater.inflate(
+        isPrimary ? R.layout.place_page_button_primary : R.layout.place_page_button_round, mButtonsContainer, false);
+    final String title = getString(current.getTitle());
+    button.setIconResource(current.getIcon());
     if (isPrimary)
-      tint = androidx.appcompat.R.attr.colorAccent;
-    else if (current.getType() == ButtonType.BOOKMARK_DELETE)
-      tint = R.attr.iconTintActive;
+      button.setText(title);
     else
-      tint = R.attr.iconTint;
-    icon.setImageDrawable(Graphics.tint(context, current.getIcon(), tint));
-    if (isPrimary)
     {
-      icon.setBackgroundResource(R.drawable.bg_pp_button_indicator_primary);
-      title.setTextColor(ThemeUtils.getColor(context, tint));
+      button.setContentDescription(title);
+      TooltipCompat.setTooltipText(button, title);
+      if (current.getType() == ButtonType.BOOKMARK_DELETE)
+        button.setIconTint(ColorStateList.valueOf(ThemeUtils.getColor(context, R.attr.iconTintActive)));
     }
-    parent.setOnClickListener((view) -> {
+    button.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)
         showMoreBottomSheet();
       else
         mItemListener.onPlacePageButtonClick(current.getType());
     });
-    return parent;
+    return button;
   }
 
   @Override

@@ -1,37 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <style name="PlacePageButtonText">
-    <item name="android:layout_width">wrap_content</item>
-    <item name="android:layout_height">wrap_content</item>
-    <item name="android:layout_marginTop">@dimen/margin_quarter</item>
-    <item name="android:gravity">center</item>
+  <!-- The main place page action: a filled pill like the Material 3 filled button. -->
+  <style name="PlacePageButton" parent="Widget.Material3.Button">
+    <item name="android:layout_height">@dimen/place_page_action_size</item>
+    <item name="android:insetTop">0dp</item>
+    <item name="android:insetBottom">0dp</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:minHeight">0dp</item>
     <item name="android:maxLines">1</item>
     <item name="android:ellipsize">end</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
-    <item name="android:textSize">12sp</item>
-    <item name="android:textColor">?android:textColorSecondary</item>
+    <item name="cornerRadius">@dimen/place_page_action_radius</item>
+    <item name="iconSize">20dp</item>
   </style>
 
-  <!-- Material 3 navigation bar look: the icon sits in a pill that ripples and marks the primary action. -->
-  <style name="PlacePageButtonImage">
-    <item name="android:layout_width">@dimen/place_page_button_indicator_width</item>
-    <item name="android:layout_height">@dimen/place_page_button_indicator_height</item>
-    <item name="android:background">@drawable/bg_pp_button_indicator</item>
-    <item name="android:duplicateParentState">true</item>
-    <item name="android:scaleType">center</item>
+  <style name="PlacePageButton.Primary">
+    <item name="android:paddingStart">@dimen/margin_base_plus</item>
+    <item name="android:paddingEnd">@dimen/margin_base_plus</item>
+    <item name="android:textAppearance">@style/MwmTextAppearance.PlacePage.Action</item>
+    <item name="android:textColor">?accentButtonTextColor</item>
+    <item name="backgroundTint">?colorAccent</item>
+    <item name="iconTint">?accentButtonTextColor</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">@dimen/margin_half</item>
+    <item name="iconSize">24dp</item>
   </style>
 
-  <style name="PlacePageButton">
-    <item name="android:layout_width">0dp</item>
-    <item name="android:layout_height">@dimen/place_page_buttons_height</item>
-    <item name="android:layout_gravity">center_horizontal</item>
-    <item name="android:layout_weight">1</item>
-    <item name="android:orientation">vertical</item>
-    <item name="android:paddingStart">@dimen/margin_eighth</item>
-    <item name="android:paddingEnd">@dimen/margin_eighth</item>
-    <item name="android:gravity">center</item>
-    <item name="android:clickable">true</item>
-    <item name="android:focusable">true</item>
+  <!-- Secondary actions: round tonal icon buttons, labelled through content description and tooltip. -->
+  <style name="PlacePageButton.Round">
+    <item name="android:layout_width">@dimen/place_page_action_size</item>
+    <item name="android:layout_marginStart">@dimen/margin_half</item>
+    <item name="android:padding">0dp</item>
+    <item name="backgroundTint">@color/pp_tonal</item>
+    <item name="iconTint">?iconTint</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="iconSize">22dp</item>
   </style>
 
   <style name="PlacePageItemFrame">

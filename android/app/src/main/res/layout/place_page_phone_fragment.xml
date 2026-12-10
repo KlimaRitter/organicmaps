@@ -8,6 +8,6 @@
     android:id="@+id/rw__phone"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?cardBackground"
+    android:background="@null"
     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 </LinearLayout>

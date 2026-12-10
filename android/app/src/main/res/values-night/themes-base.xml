@@ -48,7 +48,7 @@
     <item name="textSearchField">@color/text_light</item>
     <item name="textSearchFieldHint">@color/text_light_hint</item>
     <item name="ppBackground">@color/bg_cards</item>
-    <item name="ppButtonsBackground">@color/bg_window</item>
+    <item name="ppButtonsBackground">?cardBackground</item>
     <item name="ppFloatingMarkerIconColor">@color/white_54</item>
 
     <item name="navNextTurnFrame">@drawable/bg_nav_next_turn</item>
