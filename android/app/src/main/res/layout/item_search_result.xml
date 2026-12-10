@@ -6,8 +6,10 @@
   android:layout_height="wrap_content"
   android:background="@drawable/bg_list_item_rounded"
   android:minHeight="@dimen/search_item_height"
-  android:paddingHorizontal="@dimen/margin_base_plus"
-  android:paddingVertical="@dimen/margin_base">
+  android:paddingStart="@dimen/margin_base_plus"
+  android:paddingTop="@dimen/margin_base"
+  android:paddingEnd="@dimen/margin_base_plus"
+  android:paddingBottom="@dimen/margin_base">
 
   <TextView
       android:id="@+id/title"
