@@ -26,7 +26,7 @@
 
 /* 1.BASEMAP */
 
-@background: #050505;
+@background: #121417;
 
 /* 2.BOUNDARY */
 
@@ -37,24 +37,24 @@
 /* 3.1 Main natural */
 
 @glacier: #111111;
-@water: #002222;
+@water: #0F2A38;
 @water_bad: #00261e;
-@water_intermittent: #001818;
-@river: #3FA7C0;
-@wetland: #001919;
+@water_intermittent: #0D202B;
+@river: #2E6F8E;
+@wetland: #10201F;
 @beach: #28281A;
 @barerock: #302A2A;
 @desert: #191007;
 
 /*3.2 Vegetation*/
 
-@forest: #090F0A;
-@green0: #090F0A;
-@green1: #090F0A;
-@green2: #090F0A;
-@green3: #090F0A;
-@green4: #090F0A;
-@green5: #090F0A;
+@forest: #141C14;
+@green0: #141C14;
+@green1: #141C14;
+@green2: #141C14;
+@green3: #141C14;
+@green4: #141C14;
+@green5: #141C14;
 @green6: #2F4000;
 
 @leisure: #262222;
@@ -67,7 +67,7 @@
 @hospital: #261916;
 */
 @industrial: #0D0A0D;
-@sport: #070F0A;
+@sport: #141C14;
 @military: #B71C1C;
 @prison: #7f7f7f;
 @parking: #191509;
@@ -91,22 +91,22 @@
 
 /* 4.4 Buildings */
 
-@building0: #191919;
-@building1: #1D1D1D;
-@building_border0: #1C1C1C;
+@building0: #1F2226;
+@building1: #23262B;
+@building_border0: #2A2E33;
 
 /* 5.ROADS */
 /* 5.1 All roads */
 
-@trunk0: #7A4A2F;
-@trunk1: #7A4A2D;
-@primary0:  #8A5A3D;
-@primary1: #8A5A3D;
-@primary2: #8A5A3D;
-@secondary0: #7A6A57;
-@residential: #5A5755;
-@unclassified: #4F4D4B;
-@pedestrian: #4D4744;
+@trunk0: #904F1E;
+@trunk1: #904F1E;
+@primary0:  #8A5621;
+@primary1: #8A5621;
+@primary2: #8A5621;
+@secondary0: #7A6326;
+@residential: #4A4F57;
+@unclassified: #434850;
+@pedestrian: #3F444B;
 @footway: #2B2827;
 @cycleway: #6E3D47;
 @construction: #332F2D;
@@ -116,15 +116,15 @@
 
 /* 5.2 Bridges */
 
-@bridge_background: #121212;
-@bridge_casing: #252525;
-@casing_road:  #252525;
+@bridge_background: #1A1C20;
+@bridge_casing: #2E3238;
+@casing_road:  #26292E;
 
 /* 5.3 Tunnels */
 
-@trunk_tunnel: #381F14;
+@trunk_tunnel: #4A2A12;
 @trunk_tunnel_casing: #000000;
-@primary_tunnel: #4C2A1B;
+@primary_tunnel: #4A2E14;
 @primary_tunnel_casing: #000000;
 @secondary_tunnel: #2B2827;
 @secondary_tunnel_casing:  #000000;
@@ -150,13 +150,13 @@
 @label_dark: #888888;
 @label_medium: #8C8C8C;
 @label_light: #666666;
-@label_halo_medium: #111100;
-@label_halo_light: #060600;
+@label_halo_medium: #121417;
+@label_halo_light: #0D0F11;
 
 /* 6.2 Natural labels */
 
-@water_label: #004A59;
-@park_label: #2B4918;
+@water_label: #3E7A99;
+@park_label: #4A7A3A;
 @halo_park_label: #111;
 
 /* 6.3 Place labels */
