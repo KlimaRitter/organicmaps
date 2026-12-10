@@ -169,7 +169,10 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
       tint = R.attr.iconTint;
     icon.setImageDrawable(Graphics.tint(context, current.getIcon(), tint));
     if (isPrimary)
+    {
+      icon.setBackgroundResource(R.drawable.bg_pp_button_indicator_primary);
       title.setTextColor(ThemeUtils.getColor(context, tint));
+    }
     parent.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)
         showMoreBottomSheet();

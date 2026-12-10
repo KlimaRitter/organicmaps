@@ -3,21 +3,22 @@
   <style name="PlacePageButtonText">
     <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">@dimen/margin_quarter</item>
     <item name="android:gravity">center</item>
-    <item name="android:textAllCaps">true</item>
-    <item name="android:textSize">10sp</item>
-    <item name="android:color">?iconTint</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">?android:textColorSecondary</item>
   </style>
 
+  <!-- Material 3 navigation bar look: the icon sits in a pill that ripples and marks the primary action. -->
   <style name="PlacePageButtonImage">
-    <item name="android:layout_width">wrap_content</item>
-    <item name="android:layout_height">0dp</item>
-    <item name="android:layout_weight">1</item>
-    <item name="android:layout_marginBottom">@dimen/margin_eighth</item>
-    <item name="android:paddingTop">@dimen/margin_base</item>
-    <item name="android:paddingBottom">@dimen/margin_base</item>
+    <item name="android:layout_width">@dimen/place_page_button_indicator_width</item>
+    <item name="android:layout_height">@dimen/place_page_button_indicator_height</item>
+    <item name="android:background">@drawable/bg_pp_button_indicator</item>
+    <item name="android:duplicateParentState">true</item>
     <item name="android:scaleType">center</item>
-    <item name="android:color">?iconTint</item>
   </style>
 
   <style name="PlacePageButton">
@@ -26,10 +27,11 @@
     <item name="android:layout_gravity">center_horizontal</item>
     <item name="android:layout_weight">1</item>
     <item name="android:orientation">vertical</item>
-    <item name="android:paddingTop">@dimen/margin_quarter</item>
-    <item name="android:paddingBottom">@dimen/margin_quarter</item>
-    <item name="android:gravity">center_horizontal</item>
-    <item name="android:background">?clickableBackground</item>
+    <item name="android:paddingStart">@dimen/margin_eighth</item>
+    <item name="android:paddingEnd">@dimen/margin_eighth</item>
+    <item name="android:gravity">center</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
   </style>
 
   <style name="PlacePageItemFrame">

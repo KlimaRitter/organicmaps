@@ -142,7 +142,7 @@
           style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
           android:layout_width="@dimen/place_page_top_button"
           android:layout_height="@dimen/place_page_top_button"
-          android:background="?attr/selectableItemBackgroundBorderless"
+          android:background="@drawable/bg_pp_header_button"
           android:contentDescription="@string/share"
           android:insetLeft="0dp"
           android:insetTop="0dp"
@@ -154,15 +154,15 @@
           app:iconPadding="0dp"
           app:iconSize="20dp"
           app:iconTint="?iconTint"
-          app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Button.Round" />
+          app:backgroundTint="@null" />
 
         <com.google.android.material.button.MaterialButton
           android:id="@+id/close_button"
           style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
           android:layout_width="@dimen/place_page_top_button"
           android:layout_height="@dimen/place_page_top_button"
-          android:layout_marginStart="@dimen/margin_quarter"
-          android:background="?attr/selectableItemBackgroundBorderless"
+          android:layout_marginStart="@dimen/margin_half"
+          android:background="@drawable/bg_pp_header_button"
           android:contentDescription="@string/close"
           android:insetLeft="0dp"
           android:insetTop="0dp"
@@ -172,9 +172,9 @@
           app:icon="@drawable/ic_close"
           app:iconGravity="textStart"
           app:iconPadding="0dp"
-          app:iconSize="24dp"
+          app:iconSize="20dp"
           app:iconTint="?iconTint"
-          app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Button.Round" />
+          app:backgroundTint="@null" />
       </LinearLayout>
 
       <LinearLayout
