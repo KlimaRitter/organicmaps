@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<View
   xmlns:android="http://schemas.android.com/apk/res/android"
-  android:orientation="horizontal"
-  android:background="@color/black_8"
+  android:background="@color/pp_section_gap"
   android:layout_width="match_parent"
   android:layout_height="@dimen/margin_half" />

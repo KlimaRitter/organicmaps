@@ -40,4 +40,7 @@
 
   <!-- Surface of the controls that float on the map. -->
   <color name="map_button_background">#FF2A2E32</color>
+
+  <!-- Flat band between place page sections. -->
+  <color name="pp_section_gap">#FF303438</color>
 </resources>
