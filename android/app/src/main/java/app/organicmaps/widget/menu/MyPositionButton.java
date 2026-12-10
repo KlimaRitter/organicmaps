@@ -18,8 +18,8 @@ import androidx.core.widget.ImageViewCompat;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Map;
 import app.organicmaps.sdk.location.LocationState;
+import app.organicmaps.util.Motion;
 import app.organicmaps.util.ThemeUtils;
-import app.organicmaps.util.UiUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 public class MyPositionButton
@@ -106,6 +106,6 @@ public class MyPositionButton
 
   public void showButton(boolean show)
   {
-    UiUtils.showIf(show, mButton);
+    Motion.popIf(show, mButton);
   }
 }

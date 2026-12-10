@@ -19,6 +19,7 @@ import app.organicmaps.sdk.search.SearchEngine;
 import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.search.SearchPageViewModel;
 import app.organicmaps.util.Graphics;
+import app.organicmaps.util.Motion;
 import app.organicmaps.util.UiUtils;
 
 public class SearchWheel implements View.OnClickListener
@@ -132,7 +133,7 @@ public class SearchWheel implements View.OnClickListener
 
   public void show(boolean show)
   {
-    UiUtils.showIf(show, MapButtonsController.tabOf(mSearchButton));
+    Motion.popIf(show, MapButtonsController.tabOf(mSearchButton));
     if (initSearchLayout())
       UiUtils.showIf(show && mIsExpanded, mSearchLayout);
   }

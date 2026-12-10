@@ -35,6 +35,7 @@ import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.search.SearchPageViewModel;
+import app.organicmaps.util.Motion;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
@@ -168,6 +169,9 @@ public class MapButtonsController extends Fragment
         tab.setOnClickListener(v -> button.performClick());
     }
     initTopSearch();
+    Motion.pressFeedback(searchButton, bookmarksButton, menuButton, helpButton, myPosition, mToggleMapLayerButton,
+                         mTrackRecordingStatusButton, mFrame.findViewById(R.id.nav_zoom_in),
+                         mFrame.findViewById(R.id.nav_zoom_out));
 
     // Used to get the maximum height the buttons will evolve in
     mFrame.addOnLayoutChangeListener(new MapButtonsController.ContentViewLayoutChangeListener(mFrame));
@@ -198,6 +202,7 @@ public class MapButtonsController extends Fragment
       return;
     mTopSearchFrame.findViewById(R.id.map_search_pill)
         .setOnClickListener(v -> mMapButtonClickListener.onMapButtonClick(MapButtons.search));
+    Motion.pressFeedback(mTopSearchFrame.findViewById(R.id.map_search_pill));
     final int[][] chips = {{R.id.map_chip_eat, R.string.category_eat},
                            {R.id.map_chip_hotel, R.string.category_hotel},
                            {R.id.map_chip_tourism, R.string.category_tourism},
@@ -206,8 +211,9 @@ public class MapButtonsController extends Fragment
     for (int[] chip : chips)
     {
       final String query = getString(chip[1]) + ' ';
-      mTopSearchFrame.findViewById(chip[0]).setOnClickListener(
-          v -> mMapButtonClickListener.onSearchCategoryClick(query));
+      final View chipView = mTopSearchFrame.findViewById(chip[0]);
+      chipView.setOnClickListener(v -> mMapButtonClickListener.onSearchCategoryClick(query));
+      Motion.pressFeedback(chipView);
     }
   }
 
@@ -234,11 +240,14 @@ public class MapButtonsController extends Fragment
       return;
     final boolean hidden = Boolean.TRUE.equals(mMapButtonsViewModel.getBottomButtonsHidden().getValue())
                         || Boolean.TRUE.equals(mSearchPageViewModel.getSearchEnabled().getValue());
-    mBottomButtonsFrame.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+    final float slide = getResources().getDimension(R.dimen.motion_slide_distance);
+    Motion.slideIf(!hidden, mBottomButtonsFrame, slide, View.INVISIBLE);
     if (mTopSearchFrame != null)
     {
-      final boolean regular = mMapButtonsViewModel.getLayoutMode().getValue() == LayoutMode.regular;
-      UiUtils.showIf(regular && !hidden, mTopSearchFrame);
+      if (mMapButtonsViewModel.getLayoutMode().getValue() == LayoutMode.regular)
+        Motion.slideIf(!hidden, mTopSearchFrame, -slide, View.INVISIBLE);
+      else
+        UiUtils.hide(mTopSearchFrame);
     }
   }
 
@@ -250,10 +259,10 @@ public class MapButtonsController extends Fragment
       return;
     switch (button)
     {
-    case zoom: UiUtils.showIf(show && Config.showZoomButtons(), buttonView); break;
+    case zoom: Motion.popIf(show && Config.showZoomButtons(), buttonView); break;
     case toggleMapLayer:
       if (mToggleMapLayerButton != null)
-        UiUtils.showIf(show && !isInNavigationMode(), mToggleMapLayerButton);
+        Motion.popIf(show && !isInNavigationMode(), mToggleMapLayerButton);
       break;
     case myPosition:
       if (mNavMyPosition != null)
@@ -261,9 +270,9 @@ public class MapButtonsController extends Fragment
       break;
     case search: mSearchWheel.show(show);
     case bookmarks:
-    case menu: UiUtils.showIf(show, tabOf(buttonView)); break;
+    case menu: Motion.popIf(show, tabOf(buttonView)); break;
     case trackRecordingStatus:
-      UiUtils.showIf(show, buttonView);
+      Motion.popIf(show, buttonView);
       animateIconBlinking(show, (FloatingActionButton) buttonView);
     }
   }

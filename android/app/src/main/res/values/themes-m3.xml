@@ -2,6 +2,7 @@
 <resources>
   <!-- Material 3 base shared by the light and night MwmTheme. Night colors come from values-night/colors_m3.xml. -->
   <style name="Theme.MwmBase" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="android:windowAnimationStyle">@style/MwmAnimation.Activity</item>
     <item name="colorPrimary">@color/m3_primary</item>
     <item name="colorOnPrimary">@color/m3_on_primary</item>
     <item name="colorPrimaryContainer">@color/m3_primary_container</item>

@@ -19,6 +19,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import app.organicmaps.R;
 import app.organicmaps.sdk.routing.RoutingController;
+import app.organicmaps.util.Motion;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.WindowInsetUtils.PaddingInsetsListener;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
@@ -113,6 +114,7 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     }
     // Without a primary pill the round buttons are centered.
     mButtonsContainer.setGravity(hasPrimary ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
+    Motion.staggerIn(mButtonsContainer);
   }
 
   // A followed track has no route marks: its missing start point is not a step left to plan.
@@ -180,6 +182,7 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
       else
         mItemListener.onPlacePageButtonClick(current.getType());
     });
+    Motion.pressFeedback(button);
     return button;
   }
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Screens rise and fade in, and sink and fade out on close. -->
+  <style name="MwmAnimation.Activity" parent="@android:style/Animation.Activity">
+    <item name="android:activityOpenEnterAnimation">@anim/activity_open_enter</item>
+    <item name="android:activityOpenExitAnimation">@anim/activity_hold</item>
+    <item name="android:activityCloseEnterAnimation">@anim/activity_hold</item>
+    <item name="android:activityCloseExitAnimation">@anim/activity_close_exit</item>
+  </style>
+</resources>

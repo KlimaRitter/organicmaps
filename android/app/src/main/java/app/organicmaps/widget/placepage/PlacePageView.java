@@ -64,6 +64,7 @@ import app.organicmaps.sdk.util.StringUtils;
 import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.sdk.widget.placepage.CoordinatesFormatEntry;
 import app.organicmaps.sdk.widget.placepage.RouteInfo;
+import app.organicmaps.util.Motion;
 import app.organicmaps.util.SharingUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
@@ -1123,8 +1124,12 @@ public class PlacePageView extends Fragment implements View.OnClickListener, Vie
     // restored sheet is kept. A later switch (e.g. a geo: intent) is real and closes the sheet;
     // one that coincides with the recreation is indistinguishable here, hence the instanceof
     // guard in onShareTrackSelected.
-    if (mMapObject != null && !mapObject.sameAs(mMapObject))
+    final boolean switched = mMapObject != null && !mapObject.sameAs(mMapObject);
+    if (switched)
+    {
       dismissTrackShareMenu();
+      Motion.contentChange(mFrame);
+    }
     setCurrentCountry();
 
     mMapObject = mapObject;
