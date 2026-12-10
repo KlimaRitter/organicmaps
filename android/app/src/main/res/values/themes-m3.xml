@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Material 3 base shared by the light and night MwmTheme. Night colors come from values-night/colors_m3.xml. -->
+  <style name="Theme.MwmBase" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="colorPrimary">@color/m3_primary</item>
+    <item name="colorOnPrimary">@color/m3_on_primary</item>
+    <item name="colorPrimaryContainer">@color/m3_primary_container</item>
+    <item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+    <item name="colorPrimaryInverse">@color/m3_inverse_primary</item>
+    <item name="colorSecondary">@color/m3_secondary</item>
+    <item name="colorOnSecondary">@color/m3_on_secondary</item>
+    <item name="colorSecondaryContainer">@color/m3_secondary_container</item>
+    <item name="colorOnSecondaryContainer">@color/m3_on_secondary_container</item>
+    <item name="colorTertiary">@color/m3_tertiary</item>
+    <item name="colorOnTertiary">@color/m3_on_tertiary</item>
+    <item name="colorTertiaryContainer">@color/m3_tertiary_container</item>
+    <item name="colorOnTertiaryContainer">@color/m3_on_tertiary_container</item>
+    <item name="colorError">@color/m3_error</item>
+    <item name="colorOnError">@color/m3_on_error</item>
+    <item name="colorErrorContainer">@color/m3_error_container</item>
+    <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+    <item name="android:colorBackground">@color/m3_surface</item>
+    <item name="colorOnBackground">@color/m3_on_surface</item>
+    <item name="colorSurface">@color/m3_surface</item>
+    <item name="colorOnSurface">@color/m3_on_surface</item>
+    <item name="colorSurfaceVariant">@color/m3_surface_variant</item>
+    <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant</item>
+    <item name="colorSurfaceInverse">@color/m3_inverse_surface</item>
+    <item name="colorOnSurfaceInverse">@color/m3_inverse_on_surface</item>
+    <item name="colorSurfaceDim">@color/m3_surface_dim</item>
+    <item name="colorSurfaceBright">@color/m3_surface_bright</item>
+    <item name="colorSurfaceContainerLowest">@color/m3_surface_container_lowest</item>
+    <item name="colorSurfaceContainerLow">@color/m3_surface_container_low</item>
+    <item name="colorSurfaceContainer">@color/m3_surface_container</item>
+    <item name="colorSurfaceContainerHigh">@color/m3_surface_container_high</item>
+    <item name="colorSurfaceContainerHighest">@color/m3_surface_container_highest</item>
+    <item name="colorOutline">@color/m3_outline</item>
+    <item name="colorOutlineVariant">@color/m3_outline_variant</item>
+    <item name="elevationOverlayEnabled">false</item>
+
+    <!-- Keep the previous Bridge behavior for widgets that are not migrated yet: plain <Button>, <CheckBox>, etc.
+         are inflated by AppCompat, and widgets without an explicit style keep their pre-Material 3 defaults.
+         Screens adopt Material 3 widget styles one by one. -->
+    <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
+    <item name="actionBarSize">@dimen/action_bar_height</item>
+    <item name="android:textColorLink">?colorAccent</item>
+    <item name="toolbarStyle">@style/Widget.AppCompat.Toolbar</item>
+    <item name="actionModeStyle">@style/Widget.AppCompat.ActionMode</item>
+    <item name="borderlessButtonStyle">@style/Widget.AppCompat.Button.Borderless</item>
+    <item name="buttonBarButtonStyle">@style/Widget.AppCompat.Button.ButtonBar.AlertDialog</item>
+    <item name="checkboxStyle">@style/Widget.AppCompat.CompoundButton.CheckBox</item>
+    <item name="radioButtonStyle">@style/Widget.AppCompat.CompoundButton.RadioButton</item>
+    <item name="switchStyle">@style/Widget.AppCompat.CompoundButton.Switch</item>
+    <item name="floatingActionButtonStyle">@style/Widget.Design.FloatingActionButton</item>
+    <item name="extendedFloatingActionButtonStyle">@style/Widget.MaterialComponents.ExtendedFloatingActionButton.Icon</item>
+    <item name="materialButtonStyle">@style/Widget.MaterialComponents.Button</item>
+    <item name="materialButtonOutlinedStyle">@style/Widget.MaterialComponents.Button.OutlinedButton</item>
+    <item name="materialCardViewStyle">@style/Widget.MaterialComponents.CardView</item>
+    <item name="textInputStyle">@style/Widget.Design.TextInputLayout</item>
+    <item name="tabStyle">@style/Widget.Design.TabLayout</item>
+    <item name="sliderStyle">@style/Widget.MaterialComponents.Slider</item>
+    <item name="linearProgressIndicatorStyle">@style/Widget.MaterialComponents.LinearProgressIndicator</item>
+    <item name="circularProgressIndicatorStyle">@style/Widget.MaterialComponents.CircularProgressIndicator</item>
+  </style>
+</resources>

@@ -73,7 +73,7 @@ public abstract class BaseMwmFragmentActivity extends AppCompatActivity
 
   /**
    * Status-bar style passed to {@link EdgeToEdge#enable}. The default uses light (white)
-   * icons, which contrast with the dark {@code ?colorPrimary} toolbar that most activities show
+   * icons, which contrast with the dark {@code @color/bg_primary} toolbar that most activities show
    * behind the transparent status bar. Override in activities whose status bar overlays a
    * different background (e.g. the map surface).
    */

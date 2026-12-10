@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Material 3 color roles, derived from the Organic Maps green (@color/bg_primary). -->
+  <color name="m3_primary">@color/bg_primary</color>
+  <color name="m3_on_primary">#FFFFFFFF</color>
+  <color name="m3_primary_container">#FFB7F0C3</color>
+  <color name="m3_on_primary_container">#FF00210D</color>
+  <color name="m3_inverse_primary">#FF8DD7A0</color>
+
+  <color name="m3_secondary">#FF506352</color>
+  <color name="m3_on_secondary">#FFFFFFFF</color>
+  <color name="m3_secondary_container">#FFD3E8D3</color>
+  <color name="m3_on_secondary_container">#FF0E1F12</color>
+
+  <color name="m3_tertiary">#FF3A646F</color>
+  <color name="m3_on_tertiary">#FFFFFFFF</color>
+  <color name="m3_tertiary_container">#FFBEEAF6</color>
+  <color name="m3_on_tertiary_container">#FF001F26</color>
+
+  <color name="m3_error">#FFBA1A1A</color>
+  <color name="m3_on_error">#FFFFFFFF</color>
+  <color name="m3_error_container">#FFFFDAD6</color>
+  <color name="m3_on_error_container">#FF410002</color>
+
+  <color name="m3_surface">#FFFBFCF8</color>
+  <color name="m3_surface_dim">#FFD8DCD6</color>
+  <color name="m3_surface_bright">#FFFBFCF8</color>
+  <color name="m3_surface_container_lowest">#FFFFFFFF</color>
+  <color name="m3_surface_container_low">#FFF4F7F2</color>
+  <color name="m3_surface_container">#FFEEF2EC</color>
+  <color name="m3_surface_container_high">#FFE8ECE6</color>
+  <color name="m3_surface_container_highest">#FFE2E6E0</color>
+  <color name="m3_surface_variant">#FFDDE5DA</color>
+  <color name="m3_on_surface">#FF191D19</color>
+  <color name="m3_on_surface_variant">#FF414941</color>
+  <color name="m3_inverse_surface">#FF2E322E</color>
+  <color name="m3_inverse_on_surface">#FFEFF2EC</color>
+  <color name="m3_outline">#FF717970</color>
+  <color name="m3_outline_variant">#FFC1C9BF</color>
+</resources>

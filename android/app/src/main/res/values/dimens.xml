@@ -210,6 +210,8 @@
 
   <dimen name="margin_dialog_title">20dp</dimen>
 
+  <!-- Material 3 toolbars are 64dp; keep the 56dp layouts were designed for. -->
+  <dimen name="action_bar_height">56dp</dimen>
   <dimen name="action_bar_extended_height">72dp</dimen>
 
   <dimen name="divider_height">1dp</dimen>
