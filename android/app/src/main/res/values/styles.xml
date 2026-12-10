@@ -327,7 +327,7 @@
     <item name="android:textAppearance">@style/MwmTextAppearance.Body2</item>
     <item name="android:textColor">?android:textColorPrimary</item>
     <item name="android:singleLine">true</item>
-    <item name="android:background">?clickableBackground</item>
+    <item name="android:background">@drawable/bg_list_item_rounded</item>
     <item name="android:drawablePadding">@dimen/margin_base_plus</item>
   </style>
 
@@ -426,9 +426,13 @@
     <item name="tabMode">fixed</item>
     <item name="tabGravity">fill</item>
     <item name="tabBackground">@android:color/transparent</item>
-    <item name="tabIndicatorColor">?android:textColorPrimary</item>
-    <item name="tabRippleColor">@android:color/transparent</item>
-    <item name="tabSelectedTextColor">?android:textColorPrimary</item>
+    <item name="tabIndicator">@drawable/bg_tab_indicator</item>
+    <item name="tabIndicatorHeight">@dimen/tab_indicator_height</item>
+    <item name="tabIndicatorFullWidth">false</item>
+    <item name="tabIndicatorColor">?colorPrimary</item>
+    <item name="tabIndicatorAnimationMode">elastic</item>
+    <item name="tabRippleColor">?colorControlHighlight</item>
+    <item name="tabSelectedTextColor">?colorPrimary</item>
   </style>
 
   <style name="MwmWidget.MaterialCalendar.Theme.FullScreen.Dark"

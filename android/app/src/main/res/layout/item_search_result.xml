@@ -4,9 +4,10 @@
   xmlns:tools="http://schemas.android.com/tools"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
-  android:background="?selectableItemBackground"
+  android:background="@drawable/bg_list_item_rounded"
   android:minHeight="@dimen/search_item_height"
-  android:padding="@dimen/margin_base">
+  android:paddingHorizontal="@dimen/margin_base_plus"
+  android:paddingVertical="@dimen/margin_base">
 
   <TextView
       android:id="@+id/title"
@@ -15,6 +16,7 @@
       android:layout_height="wrap_content"
       android:layout_alignParentStart="true"
       android:textAppearance="@style/MwmTextAppearance.Body1"
+      android:fontFamily="@string/robotoMedium"
       android:ellipsize="end"
       android:maxLines="2"
       tools:text="Long long title that wraps to multiple lines"/>
@@ -55,7 +57,6 @@
       android:layout_marginTop="@dimen/margin_quarter"
       android:layout_marginEnd="@dimen/margin_half"
       android:textAppearance="@style/MwmTextAppearance.Body3"
-      android:textStyle="italic"
       android:maxLines="2"
       android:ellipsize="end"
       tools:text="Russia, Moscow &amp; Central, Moscow"/>
@@ -68,6 +69,6 @@
     android:layout_alignBaseline="@id/region"
     android:layout_below="@id/description"
     android:textAppearance="@style/MwmTextAppearance.Body3"
-    android:textColor="?colorAccent"
+    android:fontFeatureSettings="tnum"
     tools:text="500 km"/>
 </RelativeLayout>

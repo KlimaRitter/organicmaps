@@ -1,6 +1,5 @@
 package app.organicmaps.search;
 
-import android.content.Context;
 import android.content.res.Resources;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.R;
 import app.organicmaps.sdk.search.SearchResult;
 import app.organicmaps.util.Graphics;
-import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 
 class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.SearchDataViewHolder>
@@ -135,7 +133,6 @@ class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.SearchDataViewHol
     void bind(@NonNull SearchResult result, int order)
     {
       super.bind(result, order);
-      setBackground();
 
       formatOpeningHours(mResult);
       UiUtils.setTextAndHideIfEmpty(mDescription, mResult.description.description);
@@ -183,13 +180,6 @@ class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.SearchDataViewHol
       }
       default -> UiUtils.hide(mOpen);
       }
-    }
-
-    private void setBackground()
-    {
-      final Context context = mSearchFragment.requireActivity();
-      final int itemBg = ThemeUtils.getResource(context, R.attr.clickableBackground);
-      mFrame.setBackgroundResource(itemBg);
     }
 
     @Override
