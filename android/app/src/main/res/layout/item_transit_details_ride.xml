@@ -63,7 +63,7 @@
       android:layout_marginStart="@dimen/margin_half"
       android:layout_marginTop="@dimen/margin_half"
       android:layout_marginBottom="@dimen/margin_half"
-      android:fontFamily="@string/robotoMedium"
+      android:fontFamily="@font/ui_medium"
       android:textColor="?android:attr/textColorPrimary"
       android:textSize="@dimen/transit_details_stop_text_size"
       tools:text="Unter den Linden" />
@@ -99,7 +99,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_half"
-        android:fontFamily="@string/robotoMedium"
+        android:fontFamily="@font/ui_medium"
         android:textColor="?android:attr/textColorPrimary"
         android:textSize="@dimen/transit_details_stop_text_size"
         tools:text="Sadovaya" />
@@ -155,7 +155,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/transit_details_stop_top_margin"
-        android:fontFamily="@string/robotoMedium"
+        android:fontFamily="@font/ui_medium"
         android:textColor="?android:attr/textColorPrimary"
         android:textSize="@dimen/transit_details_stop_text_size"
         tools:text="Tekstilshiki" />

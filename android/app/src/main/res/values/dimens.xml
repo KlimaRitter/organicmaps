@@ -120,7 +120,7 @@
   <dimen name="map_button_icon_size">32dp</dimen>
   <dimen name="map_button_arrow_icon_size">34dp</dimen>
   <dimen name="map_button_corner_radius">16dp</dimen>
-  <dimen name="map_button_elevation">3dp</dimen>
+  <dimen name="map_button_elevation">1.5dp</dimen>
   <dimen name="map_button_elevation_hovered">1dp</dimen>
   <dimen name="map_button_elevation_pressed">3dp</dimen>
   <dimen name="map_button_group_corner_radius">24dp</dimen>
@@ -130,10 +130,11 @@
   <dimen name="map_search_pill_radius">28dp</dimen>
   <dimen name="map_chip_height">36dp</dimen>
   <dimen name="map_chip_radius">18dp</dimen>
-  <dimen name="map_chip_elevation">1dp</dimen>
+  <dimen name="map_chip_elevation">0.5dp</dimen>
+  <dimen name="map_ink_outline_width">1dp</dimen>
   <dimen name="motion_slide_distance">24dp</dimen>
   <dimen name="motion_rise_distance">8dp</dimen>
-  <dimen name="map_dock_elevation">6dp</dimen>
+  <dimen name="map_dock_elevation">2dp</dimen>
   <dimen name="list_item_highlight_inset">@dimen/margin_half</dimen>
   <dimen name="list_item_highlight_corner_radius">16dp</dimen>
   <dimen name="tab_indicator_height">3dp</dimen>

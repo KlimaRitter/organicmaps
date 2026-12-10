@@ -3,46 +3,48 @@
   <!-- Surfaces stay neutral to match the existing dark palette (@color/bg_window, @color/bg_cards). -->
   <color name="m3_primary">#FF8DD7A0</color>
   <color name="m3_on_primary">#FF00391A</color>
-  <color name="m3_primary_container">#FF0F5229</color>
-  <color name="m3_on_primary_container">#FFA9F2BB</color>
-  <color name="m3_inverse_primary">#FF006C35</color>
+  <color name="m3_primary_container">#FF3C4A25</color>
+  <color name="m3_on_primary_container">#FFDCE3BE</color>
+  <color name="m3_inverse_primary">#FF55693A</color>
 
-  <color name="m3_secondary">#FFB7CCB8</color>
+  <color name="m3_secondary">#FFD9C29C</color>
   <color name="m3_on_secondary">#FF223526</color>
-  <color name="m3_secondary_container">#FF394B3C</color>
-  <color name="m3_on_secondary_container">#FFD3E8D3</color>
+  <color name="m3_secondary_container">#FF4A3C29</color>
+  <color name="m3_on_secondary_container">#FFF0E0C2</color>
 
-  <color name="m3_tertiary">#FFA2CEDA</color>
+  <color name="m3_tertiary">#FFE3A383</color>
   <color name="m3_on_tertiary">#FF023640</color>
-  <color name="m3_tertiary_container">#FF214C57</color>
-  <color name="m3_on_tertiary_container">#FFBEEAF6</color>
+  <color name="m3_tertiary_container">#FF6B3520</color>
+  <color name="m3_on_tertiary_container">#FFF8DCCB</color>
 
   <color name="m3_error">#FFFFB4AB</color>
   <color name="m3_on_error">#FF690005</color>
   <color name="m3_error_container">#FF93000A</color>
   <color name="m3_on_error_container">#FFFFDAD6</color>
 
-  <color name="m3_surface">#FF1E2226</color>
-  <color name="m3_surface_dim">#FF1E2226</color>
-  <color name="m3_surface_bright">#FF44494E</color>
-  <color name="m3_surface_container_lowest">#FF181B1F</color>
-  <color name="m3_surface_container_low">#FF24282C</color>
-  <color name="m3_surface_container">#FF2A2E32</color>
-  <color name="m3_surface_container_high">#FF32363A</color>
-  <color name="m3_surface_container_highest">#FF3C4044</color>
-  <color name="m3_surface_variant">#FF43484C</color>
-  <color name="m3_on_surface">#FFE2E3E1</color>
-  <color name="m3_on_surface_variant">#FFC1C7C9</color>
-  <color name="m3_inverse_surface">#FFE2E3E1</color>
-  <color name="m3_inverse_on_surface">#FF2A2E32</color>
-  <color name="m3_outline">#FF8B9196</color>
-  <color name="m3_outline_variant">#FF43484C</color>
+  <color name="m3_surface">#FF221C15</color>
+  <color name="m3_surface_dim">#FF1B160F</color>
+  <color name="m3_surface_bright">#FF3B3226</color>
+  <color name="m3_surface_container_lowest">#FF18130D</color>
+  <color name="m3_surface_container_low">#FF2A231A</color>
+  <color name="m3_surface_container">#FF2F271D</color>
+  <color name="m3_surface_container_high">#FF3A3125</color>
+  <color name="m3_surface_container_highest">#FF453A2C</color>
+  <color name="m3_surface_variant">#FF4A3F30</color>
+  <color name="m3_on_surface">#FFEDE0C6</color>
+  <color name="m3_on_surface_variant">#FFCDBB9C</color>
+  <color name="m3_inverse_surface">#FFEDE0C6</color>
+  <color name="m3_inverse_on_surface">#FF2F271D</color>
+  <color name="m3_outline">#FF9A8869</color>
+  <color name="m3_outline_variant">#FF4D4233</color>
 
   <!-- Surface of the controls that float on the map. -->
-  <color name="map_button_background">#FF2A2E32</color>
+  <color name="map_button_background">#FF2F271D</color>
 
   <!-- Flat band between place page sections. -->
   <color name="pp_section_gap">@android:color/transparent</color>
   <!-- Tonal buttons and grouped cards on the place page. -->
-  <color name="pp_tonal">#FF484C51</color>
+  <color name="pp_tonal">#FF3A3125</color>
+  <color name="map_ink_outline">#33EDE0C6</color>
+  <color name="annotation">#FFE3A383</color>
 </resources>

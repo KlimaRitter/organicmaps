@@ -41,8 +41,10 @@
       android:ellipsize="end"
       android:importantForAccessibility="no"
       android:maxLines="1"
+      android:fontFamily="@font/display_italic"
       android:text="@string/search"
-      android:textAppearance="@style/MwmTextAppearance.Body1.Secondary" />
+      android:textAppearance="@style/MwmTextAppearance.Body1.Secondary"
+      android:textSize="17sp" />
   </LinearLayout>
 
   <HorizontalScrollView

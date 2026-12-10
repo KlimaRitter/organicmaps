@@ -14,7 +14,7 @@
     <item name="android:windowBackground">?windowBackgroundForced</item>
     <item name="android:colorPrimaryDark">@color/bg_primary_dark</item>
     <item name="android:windowSoftInputMode">stateUnspecified|adjustPan</item>
-    <item name="android:fontFamily">@string/robotoRegular</item>
+    <item name="android:fontFamily">@font/ui_regular</item>
     <item name="android:colorBackgroundCacheHint">@null</item>
     <item name="android:windowActionBarOverlay">true</item>
     <item name="clickableBackground">?selectableItemBackground</item>
@@ -29,8 +29,8 @@
     <item name="cardBackground">@color/bg_cards</item>
     <item name="searchToolbarTextAppearance">@style/MwmTextAppearance.Toolbar.Search</item>
     <item name="searchToolbarEndIconTint">@android:color/white</item>
-    <item name="titleDialogTheme">@color/white_primary</item>
-    <item name="textDialogTheme">@color/white_secondary</item>
+    <item name="titleDialogTheme">@color/text_light</item>
+    <item name="textDialogTheme">@color/text_light_subtitle</item>
     <item name="fullscreenDialogTheme">@style/MwmTheme.DialogFragment.Fullscreen</item>
     <item name="colorControlNormal">?secondary</item>
     <item name="colorAccent">@color/base_accent</item>
@@ -38,7 +38,7 @@
     <item name="colorBtnHighlight">@color/white_24</item>
     <item name="panel">@color/bg_panel</item>
     <item name="colorLogo">@color/white_primary</item>
-    <item name="iconTint">@color/white_secondary</item>
+    <item name="iconTint">@color/ink_icon</item>
     <item name="iconTintDisabled">@color/white_12</item>
     <item name="iconTintActive">@color/yellow</item>
     <item name="iconTintLight">@color/icon_tint_light</item>
@@ -49,7 +49,7 @@
     <item name="textSearchFieldHint">@color/text_light_hint</item>
     <item name="ppBackground">@color/bg_cards</item>
     <item name="ppButtonsBackground">?cardBackground</item>
-    <item name="ppFloatingMarkerIconColor">@color/white_54</item>
+    <item name="ppFloatingMarkerIconColor">@color/ink_icon</item>
 
     <item name="navNextTurnFrame">@drawable/bg_nav_next_turn</item>
     <item name="navNextNextTurnFrame">@drawable/bg_nav_next_next_turn</item>

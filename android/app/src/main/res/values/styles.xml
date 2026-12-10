@@ -82,7 +82,7 @@
     <item name="android:importantForAccessibility">no</item>
     <item name="android:maxLines">1</item>
     <item name="android:ellipsize">end</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
     <item name="android:textSize">12sp</item>
     <item name="android:textColor">?android:textColorSecondary</item>
   </style>
@@ -100,10 +100,10 @@
     <item name="android:clickable">true</item>
     <item name="android:focusable">true</item>
     <item name="android:maxLines">1</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
     <item name="android:textSize">14sp</item>
     <item name="android:textColor">?android:textColorPrimary</item>
-    <item name="drawableTint">?colorAccent</item>
+    <item name="drawableTint">@color/annotation</item>
   </style>
 
   <style name="MwmWidget.MapButton.Square.bottom">
@@ -123,7 +123,7 @@
     <item name="android:layout_height">wrap_content</item>
     <item name="android:background">?buttonBackground</item>
     <item name="android:stateListAnimator">@null</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
     <item name="android:textAllCaps">true</item>
     <item name="android:letterSpacing">0.04</item>
   </style>
@@ -142,7 +142,7 @@
     <item name="android:textSize">@dimen/text_size_button</item>
     <item name="android:textColor">?buttonDialogTextColor</item>
     <item name="android:textAllCaps">true</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
     <item name="android:lines">2</item>
     <item name="android:gravity">center_vertical|end</item>
   </style>
@@ -153,7 +153,7 @@
     <item name="android:layout_marginBottom">@dimen/margin_dialog_title</item>
     <item name="android:textAppearance">@style/MwmTextAppearance.Body1</item>
     <item name="android:textColor">?titleDialogTheme</item>
-    <item name="android:fontFamily">@string/robotoMedium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
   </style>
 
   <style name="MwmWidget.StackedButtonsDialogMessage">

@@ -3,6 +3,22 @@
   <!-- Material 3 base shared by the light and night MwmTheme. Night colors come from values-night/colors_m3.xml. -->
   <style name="Theme.MwmBase" parent="Theme.Material3.DayNight.NoActionBar">
     <item name="android:windowAnimationStyle">@style/MwmAnimation.Activity</item>
+    <item name="fontFamily">@font/ui_regular</item>
+    <item name="textAppearanceDisplayLarge">@style/TextAppearance.Mwm.DisplayLarge</item>
+    <item name="textAppearanceDisplayMedium">@style/TextAppearance.Mwm.DisplayMedium</item>
+    <item name="textAppearanceDisplaySmall">@style/TextAppearance.Mwm.DisplaySmall</item>
+    <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Mwm.HeadlineLarge</item>
+    <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Mwm.HeadlineMedium</item>
+    <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Mwm.HeadlineSmall</item>
+    <item name="textAppearanceTitleLarge">@style/TextAppearance.Mwm.TitleLarge</item>
+    <item name="textAppearanceTitleMedium">@style/TextAppearance.Mwm.TitleMedium</item>
+    <item name="textAppearanceTitleSmall">@style/TextAppearance.Mwm.TitleSmall</item>
+    <item name="textAppearanceBodyLarge">@style/TextAppearance.Mwm.BodyLarge</item>
+    <item name="textAppearanceBodyMedium">@style/TextAppearance.Mwm.BodyMedium</item>
+    <item name="textAppearanceBodySmall">@style/TextAppearance.Mwm.BodySmall</item>
+    <item name="textAppearanceLabelLarge">@style/TextAppearance.Mwm.LabelLarge</item>
+    <item name="textAppearanceLabelMedium">@style/TextAppearance.Mwm.LabelMedium</item>
+    <item name="textAppearanceLabelSmall">@style/TextAppearance.Mwm.LabelSmall</item>
     <item name="colorPrimary">@color/m3_primary</item>
     <item name="colorOnPrimary">@color/m3_on_primary</item>
     <item name="colorPrimaryContainer">@color/m3_primary_container</item>
@@ -62,5 +78,67 @@
     <item name="sliderStyle">@style/Widget.MaterialComponents.Slider</item>
     <item name="linearProgressIndicatorStyle">@style/Widget.MaterialComponents.LinearProgressIndicator</item>
     <item name="circularProgressIndicatorStyle">@style/Widget.MaterialComponents.CircularProgressIndicator</item>
+  </style>
+
+  <!-- Type scale: Fraunces for display and headline roles, Source Sans 3 for everything else. -->
+  <style name="TextAppearance.Mwm.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+    <item name="fontFamily">@font/display</item>
+    <item name="android:fontFamily">@font/display</item>
+  </style>
+  <style name="TextAppearance.Mwm.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+    <item name="fontFamily">@font/ui_medium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
+  </style>
+  <style name="TextAppearance.Mwm.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+    <item name="fontFamily">@font/ui_medium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
+  </style>
+  <style name="TextAppearance.Mwm.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+    <item name="fontFamily">@font/ui_regular</item>
+    <item name="android:fontFamily">@font/ui_regular</item>
+  </style>
+  <style name="TextAppearance.Mwm.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+    <item name="fontFamily">@font/ui_regular</item>
+    <item name="android:fontFamily">@font/ui_regular</item>
+  </style>
+  <style name="TextAppearance.Mwm.BodySmall" parent="TextAppearance.Material3.BodySmall">
+    <item name="fontFamily">@font/ui_regular</item>
+    <item name="android:fontFamily">@font/ui_regular</item>
+  </style>
+  <style name="TextAppearance.Mwm.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+    <item name="fontFamily">@font/ui_medium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
+  </style>
+  <style name="TextAppearance.Mwm.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+    <item name="fontFamily">@font/ui_medium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
+  </style>
+  <style name="TextAppearance.Mwm.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+    <item name="fontFamily">@font/ui_medium</item>
+    <item name="android:fontFamily">@font/ui_medium</item>
   </style>
 </resources>

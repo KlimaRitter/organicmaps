@@ -5,6 +5,9 @@
     <shape android:shape="rectangle">
       <corners android:radius="@dimen/map_search_pill_radius" />
       <solid android:color="@color/map_button_background" />
+      <stroke
+        android:width="@dimen/map_ink_outline_width"
+        android:color="@color/map_ink_outline" />
     </shape>
   </item>
 </ripple>
