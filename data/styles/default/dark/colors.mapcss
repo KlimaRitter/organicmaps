@@ -116,6 +116,10 @@
 @pedestrian: #3A3F46;
 @footway: #3A3F46;
 @cycleway: #6E3D47;
+@trunk_casing: #5E3414;
+@primary_casing: #5A3816;
+@secondary_casing: #50421A;
+@road_casing: #2B2F35;
 @construction: #332F2D;
 @track: #5F532D;
 @path: #944A12;

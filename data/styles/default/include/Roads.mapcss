@@ -71,6 +71,28 @@ line|z9[highway=world_towns_level],
 line|z9[highway=world_level]
 {width: 0.8;}
 
+/* 2.1 Road casings 15-22 ZOOM: thin edges keep the calm road fills readable.
+   Tunnel rules below override them with dashed casings. */
+
+line|z15-[highway=motorway],
+line|z15-[highway=trunk],
+line|z15-[highway=motorway_link],
+line|z15-[highway=trunk_link],
+{casing-width: 0.5; casing-color: @trunk_casing; casing-linecap: butt;}
+line|z15-[highway=primary],
+line|z15-[highway=primary_link],
+{casing-width: 0.5; casing-color: @primary_casing; casing-linecap: butt;}
+line|z15-[highway=secondary],
+line|z15-[highway=secondary_link],
+{casing-width: 0.5; casing-color: @secondary_casing; casing-linecap: butt;}
+line|z15-[highway=tertiary],
+line|z15-[highway=tertiary_link],
+line|z15-[highway=unclassified],
+line|z15-[highway=residential],
+line|z15-[highway=road],
+line|z15-[highway=living_street],
+{casing-width: 0.5; casing-color: @road_casing; casing-linecap: butt;}
+
 /* 3.TRUNK & MOTORWAY 6-22 ZOOM */
 
 line|z6[highway=trunk],
