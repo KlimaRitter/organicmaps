@@ -30,6 +30,7 @@ import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.routing.TransitRouteInfo
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -86,6 +87,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     /** Set when the core refused one more stop. */
     var stopLimitReached by mutableStateOf(false)
+        private set
+
+    /** The routes the core offers for this plan, when there is more than one to choose from. */
+    var variants by mutableStateOf<List<RouteVariant>>(emptyList())
         private set
 
     /** Elevation along the built route; only walking and cycling routes carry it. */
@@ -360,8 +365,22 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
             transit = null
             transitSeconds = 0
         }
+        variants = if (planning && controller.isBuilt) loadVariants() else emptyList()
         if (!planning && !navigating) error = null
         if (!controller.isBuilt) clearDetails()
+    }
+
+    private fun loadVariants(): List<RouteVariant> {
+        val flat = Framework.nativeGetRouteVariants()
+        if (flat.size < 6) return emptyList()
+        return List(flat.size / 3) { i ->
+            RouteVariant(i, flat[i * 3].roundToInt(), flat[i * 3 + 1], flat[i * 3 + 2] > 0.5)
+        }
+    }
+
+    /** Makes another offered route the chosen one; the core reports it as built again. */
+    fun selectVariant(variant: RouteVariant) {
+        if (!variant.active) Framework.nativeSelectRouteVariant(variant.index)
     }
 
     private fun loadDetails() {
@@ -482,3 +501,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         if (granted) NavigationService.startForegroundService(context)
     }
 }
+
+/** One of the routes offered for a plan; [index] is the core's. */
+data class RouteVariant(val index: Int, val seconds: Int, val meters: Double, val active: Boolean)

@@ -277,7 +277,13 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .onPlaced { onPeekEnd((it.positionInParent().y + it.size.height).toInt()) },
+            .onPlaced {
+                if (model.variants.size < 2 ||
+                    model.reordering
+                ) {
+                    onPeekEnd((it.positionInParent().y + it.size.height).toInt())
+                }
+            },
     ) {
         Modes.forEachIndexed { i, (router, icon, label) ->
             SegmentedButton(
@@ -288,6 +294,15 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
                 label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
             )
         }
+    }
+    // Several routes on offer: they are the choice to make before anything else, so they stay in view too.
+    if (model.variants.size > 1 && !model.reordering) {
+        RouteVariants(
+            model,
+            Modifier
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp)
+                .onPlaced { onPeekEnd((it.positionInParent().y + it.size.height).toInt()) },
+        )
     }
     Spacer(Modifier.height(8.dp))
     if (model.reordering) StopOrderEditor(model) else Endpoints(model)

@@ -259,4 +259,7 @@
   <string name="route_tile_surface">Belag</string>
   <string name="route_tile_weather_off">Einschalten</string>
   <string name="route_tile_paved">%1$d %% fest</string>
+  <string name="route_variant_fastest">Schnellste</string>
+  <string name="route_variant_shortest">Kürzeste</string>
+  <string name="route_variant_slower">%1$s länger</string>
 </resources>
