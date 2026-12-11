@@ -279,7 +279,12 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     Box(Modifier.fillMaxSize()) {
         MapHost(
             sdk = sdk,
-            style = mapStyleFor(dark, prefs.outdoors, vehicle = navigating && route.router == Router.Vehicle),
+            // Navigation on foot or by bike uses the calm outdoors look: no house numbers, few places, soft lines.
+            style = mapStyleFor(
+                dark,
+                outdoors = prefs.outdoors || (navigating && route.router != Router.Vehicle),
+                vehicle = navigating && route.router == Router.Vehicle,
+            ),
             widgetInsets = widgetInsets,
             modifier = Modifier.fillMaxSize(),
         )
