@@ -4,6 +4,13 @@
   <string name="init_failed_title">Die App kann nicht starten</string>
   <string name="init_failed_body">Es ist nicht genug Speicher frei, um die Karten einzurichten. Gib etwas Speicher frei und öffne die App erneut.</string>
 
+  <string name="back">Zurück</string>
+  <string name="close">Schließen</string>
+  <string name="more">Mehr</string>
+  <string name="save">Speichern</string>
+  <string name="cancel">Abbrechen</string>
+  <string name="delete">Löschen</string>
+
   <string name="tab_map">Karte</string>
   <string name="tab_search">Suche</string>
   <string name="tab_saved">Gespeichert</string>
@@ -31,11 +38,106 @@
   <string name="zoom_out">Verkleinern</string>
   <string name="my_position">Mein Standort</string>
 
-  <string name="saved_title">Gespeichert</string>
-  <string name="saved_empty_title">Noch nichts gespeichert</string>
-  <string name="saved_empty_body">Tippe auf einen Ort auf der Karte und speichere ihn. Deine Listen findest du hier, auch offline.</string>
+  <string name="place_dropped_pin">Markierter Ort</string>
+  <string name="place_route">Route</string>
+  <string name="place_save">Speichern</string>
+  <string name="place_saved">Gespeichert</string>
+  <string name="place_share">Teilen</string>
+  <string name="place_call">Anrufen</string>
+  <string name="place_website">Website</string>
+  <string name="place_wifi">WLAN verfügbar</string>
+  <string name="place_hours_today">Heute %1$s</string>
+  <string name="place_hours_closed_today">Heute geschlossen</string>
+  <string name="place_hours_all_day">24 Stunden geöffnet</string>
+  <string name="place_hours_every_day">Täglich</string>
+
   <string name="route_title">Wohin?</string>
-  <string name="route_empty_body">Wähle ein Ziel über die Suche oder die Karte. Die Routenplanung kommt mit der nächsten Version.</string>
+  <string name="route_search_destination">Ziel suchen</string>
+  <string name="route_empty_title">Noch nichts geplant</string>
+  <string name="route_empty_body">Such einen Ort oder tippe auf der Karte auf einen und wähle dann Route. Gespeicherte Orte erscheinen hier für Routen mit einem Tipp.</string>
+  <string name="route_my_position">Mein Standort</string>
+  <string name="route_choose_start">Startpunkt wählen</string>
+  <string name="route_choose_end">Ziel wählen</string>
+  <string name="route_swap">Start und Ziel tauschen</string>
+  <string name="route_building">Beste Route wird gesucht…</string>
+  <string name="route_arrive">Ankunft %1$s</string>
+  <string name="route_start">Los</string>
+  <string name="route_retry">Erneut versuchen</string>
+  <string name="route_download_maps">Karten laden</string>
+  <string name="route_pick_hint">Tippe auf der Karte auf einen Ort, um dein Ziel festzulegen.</string>
+  <string name="route_error_no_position">Dein Standort ist noch nicht bekannt. Schalte die Ortung ein oder wähle einen Startpunkt.</string>
+  <string name="route_error_maps">Karten entlang der Strecke fehlen oder sind veraltet.</string>
+  <string name="route_error_point">Start oder Ziel liegt zu weit von einer Straße entfernt.</string>
+  <string name="route_error_transit">Für diese Gegend gibt es noch keine ÖPNV-Daten.</string>
+  <string name="route_error_generic">Zwischen diesen Orten wurde keine Route gefunden.</string>
+  <string name="mode_car">Auto</string>
+  <string name="mode_walk">Zu Fuß</string>
+  <string name="mode_bike">Fahrrad</string>
+  <string name="mode_transit">ÖPNV</string>
+
+  <string name="nav_then">Danach</string>
+  <string name="nav_end">Beenden</string>
+  <string name="duration_min">%1$d Min.</string>
+  <string name="duration_h_min">%1$d Std. %2$d Min.</string>
+
+  <string name="saved_title">Gespeichert</string>
+  <string name="saved_new_list">Neue Liste</string>
+  <string name="saved_list_name">Name</string>
+  <string name="saved_rename">Umbenennen</string>
+  <string name="saved_delete_list">Liste löschen</string>
+  <string name="saved_delete_list_title">„%1$s“ löschen?</string>
+  <string name="saved_delete_list_body">Alle Orte und Tracks dieser Liste werden von diesem Gerät entfernt.</string>
+  <string name="saved_toggle_visible">Auf der Karte zeigen</string>
+  <string name="saved_empty_title">Noch nichts gespeichert</string>
+  <string name="saved_list_empty_title">Diese Liste ist leer</string>
+  <string name="saved_empty_body">Tippe auf der Karte auf einen Ort und speichere ihn. Deine Listen findest du hier, auch offline.</string>
+  <plurals name="saved_places">
+    <item quantity="one">%1$d Ort</item>
+    <item quantity="other">%1$d Orte</item>
+  </plurals>
+  <plurals name="saved_tracks">
+    <item quantity="one">%1$d Track</item>
+    <item quantity="other">%1$d Tracks</item>
+  </plurals>
+
+  <string name="downloads_title">Offline-Karten</string>
+  <string name="downloads_add">Karten hinzufügen</string>
+  <string name="downloads_all_maps">Alle Karten</string>
+  <string name="downloads_near_you">In deiner Nähe</string>
+  <string name="downloads_on_device">Auf diesem Gerät</string>
+  <string name="downloads_filter">Land oder Region finden</string>
+  <string name="downloads_download">Laden</string>
+  <string name="downloads_downloading">Wird geladen…</string>
+  <string name="downloads_prompt">Karte für offline · %1$s</string>
+  <string name="downloads_update">Aktualisieren</string>
+  <string name="downloads_update_all">Alle aktualisieren</string>
+  <string name="downloads_updates">%1$d Karten können aktualisiert werden</string>
+  <string name="downloads_update_available">Update verfügbar</string>
+  <string name="downloads_failed">Laden fehlgeschlagen</string>
+  <string name="downloads_regions">%1$d Regionen</string>
+  <string name="downloads_empty_title">Keine Karten auf diesem Gerät</string>
+  <string name="downloads_empty_body">Lade die Gegenden, in denen du unterwegs bist. Suche, Routen und Navigation funktionieren dann ohne Verbindung.</string>
+
+  <string name="settings_title">Einstellungen</string>
+  <string name="settings_downloads_body">Karten laden und aktualisieren</string>
+  <string name="settings_appearance">Darstellung</string>
+  <string name="settings_theme">Design</string>
+  <string name="settings_theme_system">System</string>
+  <string name="settings_theme_light">Hell</string>
+  <string name="settings_theme_dark">Dunkel</string>
+  <string name="settings_units">Einheiten</string>
+  <string name="settings_units_metric">Metrisch</string>
+  <string name="settings_units_imperial">Imperial</string>
+  <string name="settings_navigation">Navigation</string>
+  <string name="settings_voice">Sprachansagen</string>
+  <string name="settings_voice_body">Abbiegehinweise während der Navigation vorlesen</string>
+  <string name="settings_avoid_tolls">Mautstraßen meiden</string>
+  <string name="settings_avoid_motorways">Autobahnen meiden</string>
+  <string name="settings_avoid_ferries">Fähren meiden</string>
+  <string name="settings_avoid_unpaved">Unbefestigte Wege meiden</string>
+  <string name="settings_about">Über</string>
+  <string name="settings_version">Version %1$s</string>
+  <string name="settings_credits">Kartendaten © OpenStreetMap-Mitwirkende. Karten-Engine von Organic Maps, Apache-Lizenz 2.0.</string>
 
   <string name="cat_eat">Essen</string>
   <string name="cat_eat_query">Essmöglichkeiten </string>

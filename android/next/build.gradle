@@ -48,6 +48,8 @@ android {
 dependencies {
   implementation project(':sdk')
   implementation project(':sdk:maps:world')
+  // Foreground service that keeps navigation and voice guidance alive in the background.
+  implementation project(':libs:routing')
 
   coreLibraryDesugaring libs.android.tools.desugaring
 

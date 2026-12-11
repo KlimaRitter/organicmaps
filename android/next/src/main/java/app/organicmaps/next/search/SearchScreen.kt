@@ -65,6 +65,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
+import app.organicmaps.next.ui.components.ListRow
+import app.organicmaps.next.ui.components.SectionTitle
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.search.SearchResult
 
@@ -294,7 +296,7 @@ private fun ResultRow(hit: Hit, onClick: () -> Unit) {
         },
         title = hit.result.getTitle(context),
         subtitle = { ResultSubtitle(hit.result) },
-        trailing = distance,
+        trailingText = distance,
         onClick = onClick,
     )
 }
@@ -373,49 +375,4 @@ private fun NothingFound() {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
-}
-
-@Composable
-internal fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp),
-    )
-}
-
-@Composable
-internal fun ListRow(
-    icon: @Composable () -> Unit,
-    title: String,
-    onClick: () -> Unit,
-    subtitle: (@Composable () -> Unit)? = null,
-    trailing: String? = null,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(
-            min = 64.dp,
-        ).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp),
-    ) {
-        icon()
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            subtitle?.invoke()
-        }
-        if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
-            Text(
-                trailing,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    HorizontalDivider(
-        Modifier.padding(start = 76.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-    )
 }

@@ -28,11 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
 import app.organicmaps.next.home.HomeScreen
+import app.organicmaps.next.settings.Prefs
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.sdk.settings.UnitLocale
 
 @Composable
-fun AppRoot(sdk: OrganicMaps, initFailed: Boolean) {
+fun AppRoot(sdk: OrganicMaps, prefs: Prefs, dark: Boolean, initFailed: Boolean) {
     if (initFailed) {
         CenteredMessage(
             icon = {
@@ -46,14 +48,18 @@ fun AppRoot(sdk: OrganicMaps, initFailed: Boolean) {
 
     var ready by remember { mutableStateOf(false) }
     DisposableEffect(sdk) {
-        val task = Runnable { ready = true }
+        val task =
+            Runnable {
+                UnitLocale.initializeCurrentUnits()
+                ready = true
+            }
         sdk.mapsReadiness.runWhenReady(task)
         onDispose { sdk.mapsReadiness.cancel(task) }
     }
 
     Crossfade(ready, animationSpec = Motion.standard(), label = "root") { isReady ->
         if (isReady) {
-            HomeScreen(sdk)
+            HomeScreen(sdk, prefs, dark)
         } else {
             CenteredMessage(
                 icon = { CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp) },

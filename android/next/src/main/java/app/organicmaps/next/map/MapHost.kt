@@ -16,7 +16,9 @@ import app.organicmaps.sdk.OrganicMaps
 /** Engine widget offsets in screen pixels: compass from the top-right, ruler and copyright from the bottom-left. */
 data class MapWidgetInsets(val compassRight: Int, val compassTop: Int, val bottomLeft: Int, val bottom: Int)
 
-fun mapStyleFor(dark: Boolean, outdoors: Boolean): MapStyle = when {
+fun mapStyleFor(dark: Boolean, outdoors: Boolean, vehicle: Boolean): MapStyle = when {
+    vehicle && dark -> MapStyle.VehicleDark
+    vehicle -> MapStyle.VehicleClear
     outdoors && dark -> MapStyle.OutdoorsDark
     outdoors -> MapStyle.OutdoorsClear
     dark -> MapStyle.Dark

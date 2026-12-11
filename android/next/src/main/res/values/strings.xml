@@ -7,6 +7,13 @@
   <string name="init_failed_title">The app can\'t start</string>
   <string name="init_failed_body">There isn\'t enough free storage to set up the maps. Free some space and open the app again.</string>
 
+  <string name="back">Back</string>
+  <string name="close">Close</string>
+  <string name="more">More</string>
+  <string name="save">Save</string>
+  <string name="cancel">Cancel</string>
+  <string name="delete">Delete</string>
+
   <string name="tab_map">Map</string>
   <string name="tab_search">Search</string>
   <string name="tab_saved">Saved</string>
@@ -34,11 +41,108 @@
   <string name="zoom_out">Zoom out</string>
   <string name="my_position">My position</string>
 
-  <string name="saved_title">Saved</string>
-  <string name="saved_empty_title">Nothing saved yet</string>
-  <string name="saved_empty_body">Tap a place on the map and save it. Your lists will live here, offline.</string>
+  <string name="place_dropped_pin">Dropped pin</string>
+  <string name="place_route">Route</string>
+  <string name="place_save">Save</string>
+  <string name="place_saved">Saved</string>
+  <string name="place_share">Share</string>
+  <string name="place_call">Call</string>
+  <string name="place_website">Website</string>
+  <string name="place_wifi">Wi-Fi available</string>
+  <string name="place_hours_today">Today %1$s</string>
+  <string name="place_hours_closed_today">Closed today</string>
+  <string name="place_hours_all_day">Open 24 hours</string>
+  <string name="place_hours_every_day">Every day</string>
+
   <string name="route_title">Where to?</string>
-  <string name="route_empty_body">Pick a destination from search or the map. Routing arrives in the next build.</string>
+  <string name="route_search_destination">Search for a destination</string>
+  <string name="route_empty_title">Nowhere planned yet</string>
+  <string name="route_empty_body">Search for a place or tap one on the map, then choose Route. Saved places show up here for one-tap routes.</string>
+  <string name="route_my_position">My position</string>
+  <string name="route_choose_start">Choose a starting point</string>
+  <string name="route_choose_end">Choose a destination</string>
+  <string name="route_swap">Swap start and destination</string>
+  <string name="route_building">Finding the best route…</string>
+  <string name="route_arrive">arrive %1$s</string>
+  <string name="route_start">Start</string>
+  <string name="route_retry">Try again</string>
+  <string name="route_download_maps">Download maps</string>
+  <string name="route_pick_hint">Tap a place on the map to set where you\'re going.</string>
+  <string name="route_error_no_position">Your position isn\'t known yet. Turn on location or pick a starting point.</string>
+  <string name="route_error_maps">Maps along the way are missing or out of date.</string>
+  <string name="route_error_point">Start or destination is too far from a road.</string>
+  <string name="route_error_transit">There\'s no public transport data for this area yet.</string>
+  <string name="route_error_generic">A route couldn\'t be found between these places.</string>
+  <string name="mode_car">Car</string>
+  <string name="mode_walk">Walk</string>
+  <string name="mode_bike">Bike</string>
+  <string name="mode_transit">Public transport</string>
+
+  <string name="nav_then">Then</string>
+  <string name="nav_end">End</string>
+  <string name="duration_min">%1$d min</string>
+  <string name="duration_h_min">%1$d h %2$d min</string>
+  <string name="unit_kmh">km/h</string>
+  <string name="unit_mph">mph</string>
+
+  <string name="saved_title">Saved</string>
+  <string name="saved_new_list">New list</string>
+  <string name="saved_list_name">Name</string>
+  <string name="saved_rename">Rename</string>
+  <string name="saved_delete_list">Delete list</string>
+  <string name="saved_delete_list_title">Delete “%1$s”?</string>
+  <string name="saved_delete_list_body">All places and tracks in this list will be removed from this device.</string>
+  <string name="saved_toggle_visible">Show on map</string>
+  <string name="saved_empty_title">Nothing saved yet</string>
+  <string name="saved_list_empty_title">This list is empty</string>
+  <string name="saved_empty_body">Tap a place on the map and save it. Your lists live here, offline.</string>
+  <plurals name="saved_places">
+    <item quantity="one">%1$d place</item>
+    <item quantity="other">%1$d places</item>
+  </plurals>
+  <plurals name="saved_tracks">
+    <item quantity="one">%1$d track</item>
+    <item quantity="other">%1$d tracks</item>
+  </plurals>
+
+  <string name="downloads_title">Offline maps</string>
+  <string name="downloads_add">Add maps</string>
+  <string name="downloads_all_maps">All maps</string>
+  <string name="downloads_near_you">Near you</string>
+  <string name="downloads_on_device">On this device</string>
+  <string name="downloads_filter">Find a country or region</string>
+  <string name="downloads_download">Download</string>
+  <string name="downloads_downloading">Downloading…</string>
+  <string name="downloads_prompt">Map for offline use · %1$s</string>
+  <string name="downloads_update">Update</string>
+  <string name="downloads_update_all">Update all</string>
+  <string name="downloads_updates">%1$d maps can be updated</string>
+  <string name="downloads_update_available">update available</string>
+  <string name="downloads_failed">download failed</string>
+  <string name="downloads_regions">%1$d regions</string>
+  <string name="downloads_empty_title">No maps on this device</string>
+  <string name="downloads_empty_body">Download the places you go. Search, routes and navigation then work without a connection.</string>
+
+  <string name="settings_title">Settings</string>
+  <string name="settings_downloads_body">Download and update maps</string>
+  <string name="settings_appearance">Appearance</string>
+  <string name="settings_theme">Theme</string>
+  <string name="settings_theme_system">System</string>
+  <string name="settings_theme_light">Light</string>
+  <string name="settings_theme_dark">Dark</string>
+  <string name="settings_units">Units</string>
+  <string name="settings_units_metric">Metric</string>
+  <string name="settings_units_imperial">Imperial</string>
+  <string name="settings_navigation">Navigation</string>
+  <string name="settings_voice">Voice guidance</string>
+  <string name="settings_voice_body">Spoken turn instructions while navigating</string>
+  <string name="settings_avoid_tolls">Avoid tolls</string>
+  <string name="settings_avoid_motorways">Avoid motorways</string>
+  <string name="settings_avoid_ferries">Avoid ferries</string>
+  <string name="settings_avoid_unpaved">Avoid unpaved roads</string>
+  <string name="settings_about">About</string>
+  <string name="settings_version">Version %1$s</string>
+  <string name="settings_credits">Map data © OpenStreetMap contributors. Map engine by Organic Maps, Apache License 2.0.</string>
 
   <!-- Chips and tiles. Each query must match a category name in data/categories.txt. -->
   <string name="cat_eat">Food</string>

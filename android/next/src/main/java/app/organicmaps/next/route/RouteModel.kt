@@ -1,0 +1,206 @@
+package app.organicmaps.next.route
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import app.organicmaps.routing.NavigationService
+import app.organicmaps.sdk.Framework
+import app.organicmaps.sdk.OrganicMaps
+import app.organicmaps.sdk.Router
+import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.downloader.MapManager
+import app.organicmaps.sdk.location.LocationListener
+import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.routing.RoutingController
+import app.organicmaps.sdk.routing.RoutingInfo
+
+/** Why a route could not be built, and the maps that would fix it. */
+data class RouteError(val code: Int, val missingMaps: List<String>)
+
+/**
+ * The app's single routing host: mirrors RoutingController into Compose state and runs the navigation service
+ * while turn-by-turn guidance is active.
+ */
+class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
+    RoutingController.Container,
+    LocationListener,
+    DefaultLifecycleObserver {
+    private val controller get() = RoutingController.get()
+
+    var planning by mutableStateOf(false)
+        private set
+    var navigating by mutableStateOf(false)
+        private set
+    var building by mutableStateOf(false)
+        private set
+    var progress by mutableIntStateOf(0)
+        private set
+    var router by mutableStateOf(Router.Vehicle)
+        private set
+    var summary by mutableStateOf<RoutingInfo?>(null)
+        private set
+    var transitSeconds by mutableIntStateOf(0)
+        private set
+    var error by mutableStateOf<RouteError?>(null)
+        private set
+    var start by mutableStateOf<MapObject?>(null)
+        private set
+    var end by mutableStateOf<MapObject?>(null)
+        private set
+
+    /** Live guidance while navigating. */
+    var info by mutableStateOf<RoutingInfo?>(null)
+        private set
+
+    /** Current speed in m/s, or a negative value when unknown. */
+    var speed by mutableFloatStateOf(-1f)
+        private set
+
+    override fun onStart(owner: LifecycleOwner) {
+        controller.attach(this)
+        controller.restore()
+        sdk.locationHelper.addListener(this)
+        refresh()
+    }
+
+    override fun onStop(owner: LifecycleOwner) {
+        controller.onSaveState(this)
+        controller.detach(this)
+        sdk.locationHelper.removeListener(this)
+    }
+
+    /** Plans a route from the current position to [destination]. */
+    fun routeTo(destination: MapObject) {
+        if (LocationState.getMode() == LocationState.NOT_FOLLOW_NO_POSITION) LocationState.nativeSwitchToNextMode()
+        controller.prepare(sdk.locationHelper.myPosition, destination)
+        Framework.nativeDeactivatePopup()
+        refresh()
+    }
+
+    fun selectRouter(value: Router) {
+        if (value == router) return
+        controller.setRouterType(value)
+        refresh()
+    }
+
+    fun swap() {
+        controller.swapPoints()
+        refresh()
+    }
+
+    fun startNavigation() {
+        controller.start()
+        refresh()
+    }
+
+    fun cancel() {
+        controller.cancel()
+        refresh()
+    }
+
+    fun retry() {
+        error = null
+        controller.rebuildLastRoute()
+    }
+
+    fun downloadMissingMaps() {
+        val maps = error?.missingMaps ?: return
+        MapManager.startDownload(maps.toTypedArray(), true)
+    }
+
+    private fun refresh() {
+        planning = controller.isPlanning
+        navigating = controller.isNavigating
+        building = controller.isBuilding
+        router = controller.lastRouterType
+        start = controller.startPoint
+        end = controller.endPoint
+        if (controller.isBuilt) {
+            summary = controller.cachedRoutingInfo
+            transitSeconds = controller.cachedTransitInfo?.totalTime ?: 0
+        } else {
+            summary = null
+            transitSeconds = 0
+        }
+        if (!planning && !navigating) error = null
+    }
+
+    override fun showRoutePlan(show: Boolean) = refresh()
+
+    override fun showNavigation(show: Boolean) {
+        refresh()
+        if (show) {
+            info = Framework.nativeGetRouteFollowingInfo()
+            startService()
+        }
+    }
+
+    override fun onNavigationStarted() {
+        refresh()
+        startService()
+    }
+
+    override fun onNavigationCancelled() {
+        info = null
+        NavigationService.stopService(context)
+        refresh()
+    }
+
+    override fun onPlanningCancelled() = refresh()
+
+    override fun onPlanningStarted() = refresh()
+
+    override fun onResetToPlanningState() = refresh()
+
+    override fun updateMenu() = refresh()
+
+    override fun onStartRouteBuilding() {
+        error = null
+        progress = 0
+        refresh()
+        building = true
+    }
+
+    override fun updateBuildProgress(progress: Int, router: Router) {
+        this.progress = progress
+        building = controller.isBuilding
+    }
+
+    override fun onBuiltRoute() {
+        error = null
+        refresh()
+    }
+
+    override fun onCommonBuildError(lastResultCode: Int, lastMissingMaps: Array<String>) {
+        refresh()
+        error = RouteError(lastResultCode, lastMissingMaps.toList())
+    }
+
+    override fun onDrivingOptionsBuildError() {
+        refresh()
+        error = RouteError(-1, emptyList())
+    }
+
+    override fun onLocationUpdated(location: Location) {
+        speed = if (location.hasSpeed()) location.speed else -1f
+        if (controller.isNavigating) info = Framework.nativeGetRouteFollowingInfo()
+    }
+
+    @SuppressLint("MissingPermission") // Checked right before.
+    private fun startService() {
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        if (granted) NavigationService.startForegroundService(context)
+    }
+}

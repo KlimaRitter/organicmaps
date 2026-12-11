@@ -83,6 +83,7 @@ class SearchModel(private val context: Context, private val sdk: OrganicMaps) : 
     fun show(hit: Hit) {
         if (query.isNotBlank()) SearchRecents.add(query.trim(), context)
         SearchEngine.INSTANCE.showResult(hit.index)
+        refreshRecents()
     }
 
     fun showAllOnMap() {
@@ -90,7 +91,7 @@ class SearchModel(private val context: Context, private val sdk: OrganicMaps) : 
         SearchEngine.INSTANCE.updateViewportWithLastResults()
     }
 
-    private fun refreshRecents() {
+    fun refreshRecents() {
         SearchRecents.refresh()
         recents = (0 until SearchRecents.getSize()).map { SearchRecents.get(it) }
     }
