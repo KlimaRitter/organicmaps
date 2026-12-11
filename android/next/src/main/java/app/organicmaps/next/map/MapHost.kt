@@ -14,7 +14,14 @@ import app.organicmaps.sdk.MapView
 import app.organicmaps.sdk.OrganicMaps
 
 /** Engine widget offsets in screen pixels: compass from the top-right, ruler and copyright from the bottom-left. */
-data class MapWidgetInsets(val compassRight: Int, val compassTop: Int, val bottomLeft: Int, val bottom: Int)
+/** Pixels the UI covers; [arrowBottom] keeps the navigation arrow clear of the bottom card. */
+data class MapWidgetInsets(
+    val compassRight: Int,
+    val compassTop: Int,
+    val bottomLeft: Int,
+    val bottom: Int,
+    val arrowBottom: Int,
+)
 
 fun mapStyleFor(dark: Boolean, outdoors: Boolean, vehicle: Boolean): MapStyle = when {
     vehicle && dark -> MapStyle.VehicleDark
@@ -46,6 +53,7 @@ fun MapHost(sdk: OrganicMaps, style: MapStyle, widgetInsets: MapWidgetInsets, mo
             holder[0]?.let { controller ->
                 controller.updateCompassOffset(widgetInsets.compassRight, widgetInsets.compassTop)
                 controller.updateBottomWidgetsOffset(widgetInsets.bottomLeft, widgetInsets.bottom)
+                controller.updateMyPositionRoutingOffset(widgetInsets.arrowBottom)
             }
         },
     )

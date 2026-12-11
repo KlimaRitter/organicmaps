@@ -232,6 +232,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val density = LocalDensity.current
     var sheetHeight by remember { mutableIntStateOf(0) }
     var barHeight by remember { mutableIntStateOf(0) }
+    var navCovered by remember { mutableIntStateOf(0) }
     val bottomPx = maxOf(
         if (showBottomBar) barHeight else 0,
         if (selected != null || planning ||
@@ -261,6 +262,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 compassTop = statusTop + (if (navigating) 196.dp else 176.dp).roundToPx(),
                 bottomLeft = 0,
                 bottom = maxOf(bottomPx, navBottom) + 8.dp.roundToPx(),
+                // Room between the arrival card and the arrow while navigating.
+                arrowBottom = maxOf(navCovered, bottomPx, navBottom) + 24.dp.roundToPx(),
             )
         }
 
@@ -316,6 +319,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 route,
                 following = location.mode == LocationState.FOLLOW_AND_ROTATE || location.mode == LocationState.FOLLOW,
                 onRecenter = location::onPositionButton,
+                onCovered = { navCovered = it },
             )
         }
 

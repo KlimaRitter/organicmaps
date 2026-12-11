@@ -48,6 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -74,7 +77,12 @@ import app.organicmaps.sdk.routing.RoutingInfo
  * way back to following once the user has panned away.
  */
 @Composable
-fun BoxScope.NavigationOverlay(model: RouteModel, following: Boolean, onRecenter: () -> Unit) {
+fun BoxScope.NavigationOverlay(
+    model: RouteModel,
+    following: Boolean,
+    onRecenter: () -> Unit,
+    onCovered: (Int) -> Unit = {},
+) {
     val info = model.info
     val pedestrian = model.router != Router.Vehicle
 
@@ -104,7 +112,15 @@ fun BoxScope.NavigationOverlay(model: RouteModel, following: Boolean, onRecenter
                 RecenterPill(onRecenter)
             }
         }
-        ArrivalCard(info, model.altitude, onEnd = model::cancel)
+        // Reports how much of the screen bottom the card covers, so the position arrow stays above it.
+        Box(
+            Modifier.onGloballyPositioned {
+                val root = it.findRootCoordinates().size.height
+                onCovered((root - it.positionInRoot().y).toInt())
+            },
+        ) {
+            ArrivalCard(info, model.altitude, onEnd = model::cancel)
+        }
     }
 }
 
