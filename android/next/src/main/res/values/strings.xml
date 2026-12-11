@@ -251,4 +251,12 @@
   <string name="nav_details_weather">Weather</string>
   <string name="nav_edit_route">Edit route</string>
   <string name="nav_edit_route_hint">Navigation pauses while you change points, stops or the way of travel.</string>
+  <string name="route_reorder">Reorder</string>
+  <string name="route_reorder_hint">Drag the handles. The first point is the start, the last one the destination.</string>
+  <string name="route_reorder_done">Done</string>
+  <string name="route_optimize">Shortest order</string>
+  <string name="route_reverse">Reverse</string>
+  <string name="route_drag">Drag to move</string>
+  <string name="route_move_up">Move up</string>
+  <string name="route_move_down">Move down</string>
 </resources>

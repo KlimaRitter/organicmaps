@@ -25,6 +25,7 @@ import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.routing.JunctionInfo
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteMarkData
+import app.organicmaps.sdk.routing.RouteMarkType
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
@@ -77,6 +78,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     /** Waiting for the user to pick a place on the map or in search as a new stop. */
     var pickingStop by mutableStateOf(false)
+        private set
+
+    /** Start, stops and destination are being put in a new order; nothing is rebuilt until it is applied. */
+    var reordering by mutableStateOf(false)
         private set
 
     /** Set when the core refused one more stop. */
@@ -265,6 +270,42 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
+    fun startReorder() {
+        closeSections()
+        reordering = true
+    }
+
+    fun cancelReorder() {
+        reordering = false
+    }
+
+    /** Puts the points in [order]: the first starts the route, the last ends it, the rest are stops in between. */
+    fun applyOrder(order: List<RouteMarkData>) {
+        reordering = false
+        if (order.map { it.mLat to it.mLon } == points.map { it.mLat to it.mLon }) return
+        order.forEachIndexed { i, point ->
+            point.mPointType = when (i) {
+                0 -> RouteMarkType.Start
+                order.lastIndex -> RouteMarkType.Finish
+                else -> RouteMarkType.Intermediate
+            }
+            point.mIntermediateIndex = if (point.mPointType == RouteMarkType.Intermediate) i - 1 else 0
+        }
+        Framework.nativeRemoveRoutePoints()
+        order.forEach { Framework.addRoutePoint(it, false) }
+        controller.launchPlanning()
+        refresh()
+    }
+
+    /** Applies [order], then lets the core put the stops in the order with the shortest way; returns the result. */
+    fun optimizeOrder(order: List<RouteMarkData>): List<RouteMarkData> {
+        applyOrder(order)
+        reordering = true
+        if (controller.optimizeRoutePoints()) controller.launchPlanning()
+        refresh()
+        return points
+    }
+
     override fun onAddedStop() = refresh()
 
     override fun onRemovedStop() = refresh()
@@ -306,7 +347,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         start = controller.startPoint
         end = controller.endPoint
         points = if (planning || navigating) Framework.nativeGetRoutePoints().toList() else emptyList()
-        if (!planning) pickingStop = false
+        if (!planning) {
+            pickingStop = false
+            reordering = false
+        }
         if (controller.isBuilt) {
             summary = controller.cachedRoutingInfo
             transit = controller.cachedTransitInfo.takeIf { router == Router.Transit }

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Reorder
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
@@ -229,7 +230,7 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
                     )
                 }
             }
-            if (model.summary != null || model.transitSeconds > 0) {
+            if ((model.summary != null || model.transitSeconds > 0) && !model.reordering) {
                 Spacer(Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -285,7 +286,7 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         }
     }
     Spacer(Modifier.height(8.dp))
-    Endpoints(model)
+    if (model.reordering) StopOrderEditor(model) else Endpoints(model)
     val altitude = model.altitude
     val surfaces = model.surfaces
     Column(
@@ -347,14 +348,20 @@ private fun Endpoints(model: RouteModel) {
         }
         IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
     }
-    if (model.canAddStop && model.end != null) {
-        TextButton(
-            onClick = model::startStopPick,
-            modifier = Modifier.padding(start = 8.dp),
-        ) {
-            Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.route_add_stop))
+    Row(Modifier.padding(start = 8.dp)) {
+        if (model.canAddStop && model.end != null) {
+            TextButton(onClick = model::startStopPick) {
+                Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.route_add_stop))
+            }
+        }
+        if (stops.isNotEmpty()) {
+            TextButton(onClick = model::startReorder) {
+                Icon(Icons.Outlined.Reorder, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.route_reorder))
+            }
         }
     }
     if (model.stopLimitReached) {

@@ -233,6 +233,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     BackHandler(enabled = stack.isNotEmpty()) { back() }
     BackHandler(enabled = stack.isEmpty() && selected != null) { place.close() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
+    BackHandler(enabled = stack.isEmpty() && selected == null && route.reordering) { route.cancelReorder() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
         if (route.sections != null) route.closeSections() else route.cancel()
     }

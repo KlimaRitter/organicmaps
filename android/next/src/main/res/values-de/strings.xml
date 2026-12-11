@@ -245,4 +245,12 @@
   <string name="nav_details_weather">Wetter</string>
   <string name="nav_edit_route">Route bearbeiten</string>
   <string name="nav_edit_route_hint">Die Navigation pausiert, solange du Punkte, Zwischenstopps oder die Fortbewegung änderst.</string>
+  <string name="route_reorder">Anordnen</string>
+  <string name="route_reorder_hint">Zieh an den Griffen. Der erste Punkt ist der Start, der letzte das Ziel.</string>
+  <string name="route_reorder_done">Fertig</string>
+  <string name="route_optimize">Kürzeste Reihenfolge</string>
+  <string name="route_reverse">Umkehren</string>
+  <string name="route_drag">Zum Verschieben ziehen</string>
+  <string name="route_move_up">Nach oben</string>
+  <string name="route_move_down">Nach unten</string>
 </resources>
