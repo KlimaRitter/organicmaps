@@ -37,6 +37,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +60,8 @@ import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The details of a route that open from a tile. */
 enum class RouteTile(@StringRes val label: Int) {
@@ -264,6 +268,7 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
             )
         }
         RouteTile.Ways -> model.surfaces?.let {
+            Sketch(it, SectionKind.Way)
             BreakdownSection(it, SectionKind.Way, summary = null, onShowOnMap = showOnMap, startOpen = true)
         }
         RouteTile.Surface -> model.surfaces?.let {
@@ -272,6 +277,7 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
                 it.surfaceMeters[RouteSurfaceStats.SURFACE_PAVED_BAD]
             val unpaved = it.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_GOOD] +
                 it.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_BAD]
+            Sketch(it, SectionKind.Surface)
             BreakdownSection(
                 it,
                 SectionKind.Surface,
@@ -285,4 +291,16 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
             )
         }
     }
+}
+
+/** The route's outline above a breakdown, when the route can be read; it is the same for every tile. */
+@Composable
+private fun Sketch(stats: RouteSurfaceStats, kind: SectionKind) {
+    val shape = remember(stats) { loadRouteShape() } ?: return
+    // Map context is read off the main thread and fades in when it's there.
+    val outline by produceState(emptyList<OutlineFeature>(), shape) {
+        value = withContext(Dispatchers.Default) { loadMapOutline(shape) }
+    }
+    RouteSketch(shape, outline, stats, kind)
+    Spacer(Modifier.height(14.dp))
 }
