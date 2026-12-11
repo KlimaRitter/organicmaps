@@ -319,6 +319,14 @@ public class Framework
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteSurfaceStats nativeGetRouteSurfaceStats();
 
+  /**
+   * Water, woods, major roads, railways and built-up land in the given bounds, coarse enough for a sketch:
+   * {int[] kinds, int[] point counts, double[] lat/lon pairs}. Areas come as triangles, lines as polylines.
+   * Kinds: 0 water, 1 river, 2 wood or park, 3 major road, 4 railway, 5 built-up.
+   */
+  @NonNull
+  public static native Object[] nativeGetMapOutline(double minLat, double minLon, double maxLat, double maxLon);
+
   /// The routes offered for the current plan as (time in seconds, distance in meters, 1 if chosen) triples.
   @NonNull
   public static native double[] nativeGetRouteVariants();

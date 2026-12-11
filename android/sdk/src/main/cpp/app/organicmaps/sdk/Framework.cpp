@@ -33,9 +33,13 @@
 #include "geometry/mercator.hpp"
 #include "geometry/point_with_altitude.hpp"
 
+#include "indexer/classificator.hpp"
 #include "indexer/data_source.hpp"
+#include "indexer/feature.hpp"
 #include "indexer/feature_altitude.hpp"
+#include "indexer/feature_data.hpp"
 #include "indexer/feature_meta.hpp"
+#include "indexer/scales.hpp"
 #include "indexer/validate_and_format_contacts.hpp"
 
 #include "routing/following_info.hpp"
@@ -1490,6 +1494,102 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
   jni::TScopedLocalRef runWaysArray(env, toIntArray(runWays));
   return env->NewObject(statsClass, constructor, surfaces.get(), ways.get(), ends.get(), runSurfacesArray.get(),
                         runWaysArray.get());
+}
+
+// Kinds of map context for nativeGetMapOutline, in the order the Java side lists them.
+enum class OutlineKind : jint
+{
+  WaterArea,
+  Waterway,
+  Green,
+  Road,
+  Railway,
+  Settlement
+};
+
+JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGetMapOutline(JNIEnv * env, jclass, jdouble minLat,
+                                                                              jdouble minLon, jdouble maxLat,
+                                                                              jdouble maxLon)
+{
+  auto const & c = classif();
+  std::vector<std::pair<uint32_t, OutlineKind>> const kinds = {
+      {c.GetTypeByPath({"natural", "water"}), OutlineKind::WaterArea},
+      {c.GetTypeByPath({"waterway", "river"}), OutlineKind::Waterway},
+      {c.GetTypeByPath({"waterway", "canal"}), OutlineKind::Waterway},
+      {c.GetTypeByPath({"landuse", "forest"}), OutlineKind::Green},
+      {c.GetTypeByPath({"natural", "wood"}), OutlineKind::Green},
+      {c.GetTypeByPath({"leisure", "park"}), OutlineKind::Green},
+      {c.GetTypeByPath({"highway", "motorway"}), OutlineKind::Road},
+      {c.GetTypeByPath({"highway", "trunk"}), OutlineKind::Road},
+      {c.GetTypeByPath({"highway", "primary"}), OutlineKind::Road},
+      {c.GetTypeByPath({"highway", "secondary"}), OutlineKind::Road},
+      {c.GetTypeByPath({"railway", "rail"}), OutlineKind::Railway},
+      {c.GetTypeByPath({"landuse", "residential"}), OutlineKind::Settlement},
+  };
+
+  m2::RectD const rect(mercator::FromLatLon(minLat, minLon), mercator::FromLatLon(maxLat, maxLon));
+  // Coarse geometry is enough for a sketch and keeps the read short.
+  int const scale = std::clamp(scales::GetScaleLevel(rect) - 1, 10, 14);
+  size_t constexpr kMaxPoints = 40000;
+
+  std::vector<jint> outKinds;
+  std::vector<jint> outCounts;
+  std::vector<double> coords;
+  auto const add = [&](m2::PointD const & p)
+  {
+    auto const ll = mercator::ToLatLon(p);
+    coords.push_back(ll.m_lat);
+    coords.push_back(ll.m_lon);
+  };
+  frm()->GetDataSource().ForEachInRect([&](FeatureType & ft)
+  {
+    if (coords.size() / 2 > kMaxPoints)
+      return;
+    std::optional<OutlineKind> kind;
+    for (uint32_t type : feature::TypesHolder(ft))
+    {
+      ftype::TruncValue(type, 2);
+      for (auto const & [t, k] : kinds)
+        if (t == type)
+          kind = k;
+    }
+    if (!kind)
+      return;
+    size_t const before = coords.size();
+    auto const geom = ft.GetGeomType();
+    bool const area =
+        *kind == OutlineKind::WaterArea || *kind == OutlineKind::Green || *kind == OutlineKind::Settlement;
+    if (area && geom == feature::GeomType::Area)
+    {
+      ft.ForEachTriangle([&](m2::PointD const & a, m2::PointD const & b, m2::PointD const & d)
+      {
+        add(a);
+        add(b);
+        add(d);
+      }, scale);
+    }
+    else if (!area && geom == feature::GeomType::Line)
+    {
+      ft.ForEachPoint(add, scale);
+    }
+    if (coords.size() == before)
+      return;
+    outKinds.push_back(static_cast<jint>(*kind));
+    outCounts.push_back(static_cast<jint>((coords.size() - before) / 2));
+  }, rect, scale);
+
+  jintArray const jKinds = env->NewIntArray(static_cast<jsize>(outKinds.size()));
+  env->SetIntArrayRegion(jKinds, 0, static_cast<jsize>(outKinds.size()), outKinds.data());
+  jintArray const jCounts = env->NewIntArray(static_cast<jsize>(outCounts.size()));
+  env->SetIntArrayRegion(jCounts, 0, static_cast<jsize>(outCounts.size()), outCounts.data());
+  jdoubleArray const jCoords = env->NewDoubleArray(static_cast<jsize>(coords.size()));
+  env->SetDoubleArrayRegion(jCoords, 0, static_cast<jsize>(coords.size()), coords.data());
+
+  jobjectArray const result = env->NewObjectArray(3, jni::GetGlobalClassRef(env, "java/lang/Object"), nullptr);
+  env->SetObjectArrayElement(result, 0, jKinds);
+  env->SetObjectArrayElement(result, 1, jCounts);
+  env->SetObjectArrayElement(result, 2, jCoords);
+  return result;
 }
 
 JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetRouteVariants(JNIEnv * env, jclass)
