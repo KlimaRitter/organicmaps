@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -220,6 +221,12 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     DisposableEffect(route.navigating) {
         view.keepScreenOn = route.navigating
         onDispose { view.keepScreenOn = false }
+    }
+    // Like a car navigator: waking the phone shows the guidance; leaving it brings up the lock screen.
+    val activity = LocalActivity.current
+    DisposableEffect(route.navigating, activity) {
+        activity?.showOverLockScreen(route.navigating)
+        onDispose { activity?.showOverLockScreen(false) }
     }
 
     val navigating = route.navigating
@@ -524,4 +531,14 @@ private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): Conten
     else ->
         (slideInHorizontally(Motion.standard()) { -it / 6 } + fadeIn(Motion.standard())) togetherWith
             (slideOutHorizontally(Motion.standard()) { it / 3 } + fadeOut(Motion.exit()))
+}
+
+private fun android.app.Activity.showOverLockScreen(show: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+        setShowWhenLocked(show)
+    } else {
+        @Suppress("DEPRECATION")
+        val flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+        if (show) window.addFlags(flag) else window.clearFlags(flag)
+    }
 }
