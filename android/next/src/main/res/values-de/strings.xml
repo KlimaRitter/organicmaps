@@ -118,6 +118,13 @@
   <string name="downloads_empty_title">Keine Karten auf diesem Gerät</string>
   <string name="downloads_empty_body">Lade die Gegenden, in denen du unterwegs bist. Suche, Routen und Navigation funktionieren dann ohne Verbindung.</string>
 
+  <string name="downloads_error_offline">keine Verbindung</string>
+  <string name="downloads_error_space">Nicht genug Speicher</string>
+  <string name="downloads_no_space_body">Gib etwas Speicher auf deinem Handy frei und versuch es dann erneut.</string>
+  <string name="downloads_cellular_title">Über mobile Daten laden?</string>
+  <string name="downloads_cellular_body">Du bist nicht im WLAN. Karten können groß sein und viel von deinem Datenvolumen verbrauchen. Mobile Downloads bleiben für die nächste Stunde erlaubt.</string>
+  <string name="ok">OK</string>
+
   <string name="settings_title">Einstellungen</string>
   <string name="settings_downloads_body">Karten laden und aktualisieren</string>
   <string name="settings_appearance">Darstellung</string>

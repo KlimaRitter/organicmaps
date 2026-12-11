@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.organicmaps.next.downloads.BrowsePage
+import app.organicmaps.next.downloads.DownloadDialogs
 import app.organicmaps.next.downloads.DownloadPrompt
 import app.organicmaps.next.downloads.DownloadsModel
 import app.organicmaps.next.downloads.DownloadsPage
@@ -387,6 +388,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     })
             }
         }
+
+        DownloadDialogs(downloads)
 
         AnimatedVisibility(
             visible = showBottomBar,

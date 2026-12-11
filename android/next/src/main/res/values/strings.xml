@@ -123,6 +123,13 @@
   <string name="downloads_empty_title">No maps on this device</string>
   <string name="downloads_empty_body">Download the places you go. Search, routes and navigation then work without a connection.</string>
 
+  <string name="downloads_error_offline">no connection</string>
+  <string name="downloads_error_space">Not enough storage</string>
+  <string name="downloads_no_space_body">Free some space on your phone, then try again.</string>
+  <string name="downloads_cellular_title">Download over mobile data?</string>
+  <string name="downloads_cellular_body">You\'re not on Wi-Fi. Maps can be large, so this may use a lot of your data plan. Mobile downloads stay allowed for the next hour.</string>
+  <string name="ok">OK</string>
+
   <string name="settings_title">Settings</string>
   <string name="settings_downloads_body">Download and update maps</string>
   <string name="settings_appearance">Appearance</string>

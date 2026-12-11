@@ -34,9 +34,12 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -47,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -276,7 +280,7 @@ private fun subtitle(context: android.content.Context, item: CountryItem, downlo
     if (item.isExpandable) parts += context.getString(R.string.downloads_regions, item.totalChildCount)
     parts += size
     if (item.status == CountryItem.STATUS_UPDATABLE) parts += context.getString(R.string.downloads_update_available)
-    if (item.status == CountryItem.STATUS_FAILED) parts += context.getString(R.string.downloads_failed)
+    if (item.status == CountryItem.STATUS_FAILED) parts += context.getString(errorText(item.errorCode))
     return parts.joinToString(" · ")
 }
 
@@ -362,6 +366,8 @@ fun DownloadPrompt(model: DownloadsModel, modifier: Modifier = Modifier) {
                     SubtitleText(
                         if (active) {
                             stringResource(R.string.downloads_downloading)
+                        } else if (region.status == CountryItem.STATUS_FAILED) {
+                            stringResource(errorText(region.errorCode))
                         } else {
                             stringResource(
                                 R.string.downloads_prompt,
@@ -383,5 +389,37 @@ fun DownloadPrompt(model: DownloadsModel, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+private fun errorText(code: Int): Int = when (code) {
+    CountryItem.ERROR_NO_INTERNET -> R.string.downloads_error_offline
+    CountryItem.ERROR_OOM -> R.string.downloads_error_space
+    else -> R.string.downloads_failed
+}
+
+/** Mobile data confirmation and the out-of-space notice, shown wherever a download starts. */
+@Composable
+fun DownloadDialogs(model: DownloadsModel) {
+    if (model.pendingCellular != null) {
+        AlertDialog(
+            onDismissRequest = model::dismissDialogs,
+            icon = { Icon(Icons.Outlined.SignalCellularAlt, null) },
+            title = { Text(stringResource(R.string.downloads_cellular_title)) },
+            text = { Text(stringResource(R.string.downloads_cellular_body)) },
+            confirmButton = {
+                TextButton(onClick = model::allowCellular) { Text(stringResource(R.string.downloads_download)) }
+            },
+            dismissButton = { TextButton(onClick = model::dismissDialogs) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (model.noSpace) {
+        AlertDialog(
+            onDismissRequest = model::dismissDialogs,
+            icon = { Icon(Icons.Outlined.SdStorage, null) },
+            title = { Text(stringResource(R.string.downloads_error_space)) },
+            text = { Text(stringResource(R.string.downloads_no_space_body)) },
+            confirmButton = { TextButton(onClick = model::dismissDialogs) { Text(stringResource(R.string.ok)) } },
+        )
     }
 }
