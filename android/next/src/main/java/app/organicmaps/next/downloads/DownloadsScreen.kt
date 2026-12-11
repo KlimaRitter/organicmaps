@@ -47,6 +47,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -72,6 +73,7 @@ import app.organicmaps.next.ui.components.SectionTitle
 import app.organicmaps.next.ui.components.SubtitleText
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.downloader.CountryItem
+import kotlin.math.roundToInt
 
 @Composable
 fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Unit) {
@@ -364,7 +366,12 @@ fun DownloadPrompt(model: DownloadsModel, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text(region.name, style = MaterialTheme.typography.titleSmall)
                     SubtitleText(
-                        if (active) {
+                        if (region.status == CountryItem.STATUS_PROGRESS && model.progress[region.id] != null) {
+                            stringResource(
+                                R.string.downloads_downloading_percent,
+                                ((model.progress[region.id] ?: 0f) * 100).roundToInt(),
+                            )
+                        } else if (active) {
                             stringResource(R.string.downloads_downloading)
                         } else if (region.status == CountryItem.STATUS_FAILED) {
                             stringResource(errorText(region.errorCode))
@@ -386,6 +393,18 @@ fun DownloadPrompt(model: DownloadsModel, modifier: Modifier = Modifier) {
                     }) { Text(stringResource(R.string.downloads_download)) }
                 } else {
                     StatusAction(model, region)
+                }
+            }
+            // A thin bar under the prompt, so a running download reads at a glance while panning the map.
+            androidx.compose.animation.AnimatedVisibility(visible = active) {
+                val value by animateFloatAsState(model.progress[region.id] ?: 0f, Motion.standard(), label = "prompt")
+                if (region.status == CountryItem.STATUS_PROGRESS && value > 0f) {
+                    LinearProgressIndicator(
+                        progress = { value },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, end = 8.dp),
+                    )
+                } else {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp, end = 8.dp))
                 }
             }
         }

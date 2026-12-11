@@ -80,6 +80,7 @@ import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
+import app.organicmaps.sdk.location.LocationState
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -249,7 +250,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         with(density) {
             MapWidgetInsets(
                 compassRight = 16.dp.roundToPx(),
-                compassTop = statusTop + (if (navigating) 170.dp else 176.dp).roundToPx(),
+                compassTop = statusTop + (if (navigating) 196.dp else 176.dp).roundToPx(),
                 bottomLeft = 0,
                 bottom = maxOf(bottomPx, navBottom) + 8.dp.roundToPx(),
             )
@@ -294,7 +295,13 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             }
         }
 
-        if (navigating) NavigationOverlay(route)
+        if (navigating) {
+            NavigationOverlay(
+                route,
+                following = location.mode == LocationState.FOLLOW_AND_ROTATE || location.mode == LocationState.FOLLOW,
+                onRecenter = location::onPositionButton,
+            )
+        }
 
         Column(
             horizontalAlignment = Alignment.End,
@@ -304,7 +311,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             AnimatedVisibility(!navigating, enter = fadeIn(Motion.standard()), exit = fadeOut(Motion.exit())) {
                 ZoomGroup()
             }
-            PositionButton(location.mode, onClick = location::onPositionButton)
+            // While navigating, the overlay offers its own way back to following.
+            AnimatedVisibility(!navigating, enter = fadeIn(Motion.standard()), exit = fadeOut(Motion.exit())) {
+                PositionButton(location.mode, onClick = location::onPositionButton)
+            }
         }
 
         // Bottom sheets over the map: the place card, the route preview, or nothing.
@@ -338,7 +348,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     }
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
                 // The navigation overlay measures itself; this keeps the controls above its ETA bar.
-                Sheet.Navigation -> Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 96.dp))
+                Sheet.Navigation -> Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 132.dp))
                 Sheet.None -> Box(Modifier.fillMaxWidth())
             }
         }

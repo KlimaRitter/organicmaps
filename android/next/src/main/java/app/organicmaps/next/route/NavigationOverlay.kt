@@ -6,39 +6,48 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,46 +56,54 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.organicmaps.next.R
+import app.organicmaps.next.ui.components.pressScale
 import app.organicmaps.next.ui.formatArrival
 import app.organicmaps.next.ui.formatDuration
 import app.organicmaps.next.ui.speedUnit
 import app.organicmaps.next.ui.speedValue
 import app.organicmaps.next.ui.theme.Motion
+import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.routing.CarDirection
+import app.organicmaps.sdk.routing.LaneInfo
+import app.organicmaps.sdk.routing.LaneWay
 import app.organicmaps.sdk.routing.RoutingInfo
 
-/** Turn-by-turn guidance drawn over the moving map. */
+/**
+ * Turn-by-turn guidance over the moving map: the next manoeuvre on top, speed and arrival at the bottom, and a
+ * way back to following once the user has panned away.
+ */
 @Composable
-fun BoxScope.NavigationOverlay(model: RouteModel) {
+fun BoxScope.NavigationOverlay(model: RouteModel, following: Boolean, onRecenter: () -> Unit) {
     val info = model.info
-    Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-        if (info != null) {
-            TurnCard(info, pedestrian = model.router != app.organicmaps.sdk.Router.Vehicle)
-            AnimatedVisibility(
-                visible = info.hasNextNextTurn(),
-                enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
-                exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
-            ) {
-                ThenPill(info)
-            }
-        }
+    val pedestrian = model.router != Router.Vehicle
+
+    AnimatedVisibility(
+        visible = info != null,
+        enter = slideInVertically(Motion.sheet()) { -it } + fadeIn(Motion.standard()),
+        exit = fadeOut(Motion.exit()),
+        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        info?.let { TurnCard(it, pedestrian) }
     }
 
-    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Bottom,
-            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
-        ) {
+    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
+        Box(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             val limit = info?.speedLimitMps ?: 0.0
-            if (limit > 0) SpeedLimit(speedValue(limit))
-            if (model.speed >=
-                0
+            SpeedCluster(
+                speed = model.speed,
+                limit = limit,
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 4.dp),
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = !following,
+                enter = scaleIn(Motion.sheet(), initialScale = 0.8f) + fadeIn(Motion.standard()),
+                exit = scaleOut(Motion.exit(), targetScale = 0.8f) + fadeOut(Motion.exit()),
+                modifier = Modifier.align(Alignment.BottomCenter),
             ) {
-                CurrentSpeed(speedValue(model.speed.toDouble()), over = limit > 0 && model.speed > limit + 0.5)
+                RecenterPill(onRecenter)
             }
         }
-        EtaBar(info, onEnd = model::cancel)
+        ArrivalCard(info, onEnd = model::cancel)
     }
 }
 
@@ -99,108 +116,250 @@ private fun TurnCard(info: RoutingInfo, pedestrian: Boolean) {
         } else {
             (info.carDirection ?: CarDirection.GoStraight).getTurnRes(info.exitNum)
         }
+    val lanes = if (pedestrian) emptyList() else info.lanes?.toList().orEmpty()
+    val then = info.nextCarDirection?.takeIf { !pedestrian && info.hasNextNextTurn() }
+    val tint = MaterialTheme.colorScheme.onPrimary
+
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        shadowElevation = 6.dp,
+        contentColor = tint,
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
-        ) {
-            AnimatedContent(
-                targetState = turnRes,
-                transitionSpec = { fadeIn(Motion.standard()) togetherWith fadeOut(Motion.exit()) },
-                label = "turn",
-            ) { res ->
-                Icon(painterResource(res), null, Modifier.size(56.dp))
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 14.dp, end = 20.dp, top = 14.dp, bottom = 16.dp),
+            ) {
+                // The manoeuvre sits on a soft tile so it reads as the card's anchor.
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(76.dp).background(tint.copy(alpha = 0.12f), RoundedCornerShape(22.dp)),
+                ) {
+                    AnimatedContent(
+                        targetState = turnRes,
+                        transitionSpec = {
+                            (scaleIn(Motion.sheet(), initialScale = 0.7f) + fadeIn(Motion.standard())) togetherWith
+                                fadeOut(Motion.exit())
+                        },
+                        label = "turn",
+                    ) { res ->
+                        Icon(painterResource(res), null, Modifier.size(54.dp))
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    val distance = info.distToTurn
+                    if (distance != null && distance.isValid) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                distance.mDistanceStr,
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    fontSize = 40.sp,
+                                    lineHeight = 44.sp,
+                                ),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                distance.getUnitsStr(context),
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.padding(bottom = 5.dp).alpha(0.8f),
+                            )
+                        }
+                    }
+                    AnimatedContent(
+                        targetState = info.nextStreet.orEmpty(),
+                        transitionSpec = { fadeIn(Motion.standard()) togetherWith fadeOut(Motion.exit()) },
+                        label = "street",
+                    ) { street ->
+                        if (street.isNotBlank()) {
+                            Text(
+                                street,
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
-            Spacer(Modifier.width(18.dp))
-            Column {
-                Text(
-                    info.distToTurn?.toString(context).orEmpty(),
-                    style = MaterialTheme.typography.headlineLarge,
-                )
-                if (!info.nextStreet.isNullOrBlank()) {
-                    Text(
-                        info.nextStreet,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+
+            AnimatedVisibility(
+                visible = lanes.isNotEmpty() || then != null,
+                enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
+                exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.14f))
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
+                ) {
+                    if (lanes.isNotEmpty()) Lanes(lanes, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+                    then?.let {
+                        Text(
+                            stringResource(R.string.nav_then),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.alpha(0.8f),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Icon(painterResource(it.turnRes), null, Modifier.size(24.dp))
+                    }
                 }
             }
         }
     }
 }
 
+/** Recommended lanes are drawn solid, the others faded, like road markings seen through a windscreen. */
 @Composable
-private fun ThenPill(info: RoutingInfo) {
-    val next = info.nextCarDirection ?: return
+private fun Lanes(lanes: List<LaneInfo>, modifier: Modifier = Modifier) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = modifier) {
+        lanes.forEach { lane ->
+            val active = lane.mActiveLaneWay != LaneWay.None
+            val way = if (active) lane.mActiveLaneWay else lane.mLaneWays.firstOrNull() ?: LaneWay.Through
+            Icon(painterResource(way.mTurnRes), null, Modifier.size(28.dp).alpha(if (active) 1f else 0.35f))
+        }
+    }
+}
+
+/** Current speed with the limit sign tucked onto its corner, as on a dashboard. */
+@Composable
+private fun SpeedCluster(speed: Float, limit: Double, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    val over = limit > 0 && speed > limit + 0.5
+    Box(modifier) {
+        AnimatedVisibility(speed >= 0, enter = fadeIn(Motion.standard()), exit = fadeOut(Motion.exit())) {
+            Surface(
+                shape = CircleShape,
+                color = if (over) colors.errorContainer else colors.surfaceContainerLowest,
+                contentColor = if (over) colors.onErrorContainer else colors.onSurface,
+                shadowElevation = 6.dp,
+                modifier = Modifier.padding(top = if (limit > 0) 18.dp else 0.dp, end = if (limit > 0) 18.dp else 0.dp),
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.size(68.dp),
+                ) {
+                    Text(
+                        speedValue(speed.coerceAtLeast(0f).toDouble()).toString(),
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, lineHeight = 26.sp),
+                    )
+                    Text(
+                        speedUnit(context),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.alpha(0.7f),
+                    )
+                }
+            }
+        }
+        if (limit > 0) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp)
+                    .size(44.dp)
+                    .background(Color.White, CircleShape)
+                    .border(5.dp, Color(0xFFC8362B), CircleShape),
+            ) {
+                Text(
+                    speedValue(limit).toString(),
+                    color = Color(0xFF1B1B1B),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecenterPill(onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Surface(
-        shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.padding(start = 20.dp),
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.primary,
+        shadowElevation = 6.dp,
+        interactionSource = interaction,
+        modifier = Modifier.pressed(interaction),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
         ) {
-            Text(stringResource(R.string.nav_then), style = MaterialTheme.typography.labelLarge)
+            Icon(Icons.Outlined.Navigation, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Icon(painterResource(next.turnRes), null, Modifier.size(22.dp))
+            Text(stringResource(R.string.nav_recenter), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
 
+/** Arrival time leads, because it's what people glance for; time and distance left follow. */
 @Composable
-private fun SpeedLimit(value: Int) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-        Modifier
-            .size(60.dp)
-            .background(Color.White, CircleShape)
-            .border(6.dp, Color(0xFFC8362B), CircleShape),
-    ) {
-        Text(value.toString(), color = Color(0xFF1B1B1B), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun CurrentSpeed(value: Int, over: Boolean) {
+private fun ArrivalCard(info: RoutingInfo?, onEnd: () -> Unit) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = if (over) colors.errorContainer else colors.surfaceContainerLowest,
-        contentColor = if (over) colors.onErrorContainer else colors.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 3.dp,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-        ) {
-            Text(value.toString(), style = MaterialTheme.typography.titleLarge)
-            Text(speedUnit(context), style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
-private fun EtaBar(info: RoutingInfo?, onEnd: () -> Unit) {
-    val context = LocalContext.current
-    Surface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shadowElevation = 12.dp,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colors.surfaceContainerLowest,
+        shadowElevation = 10.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.navigationBarsPadding()) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            ) {
+                val seconds = info?.totalTimeInSeconds ?: 0
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            if (info != null) formatArrival(context, seconds) else "—",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = colors.primary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.nav_arrival),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 5.dp),
+                        )
+                    }
+                    if (info != null) {
+                        Text(
+                            listOfNotNull(
+                                formatDuration(context, seconds),
+                                info.distToTarget?.takeIf { it.isValid }?.toString(context),
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+                val interaction = remember { MutableInteractionSource() }
+                FilledTonalIconButton(
+                    onClick = onEnd,
+                    interactionSource = interaction,
+                    colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = colors.errorContainer,
+                        contentColor = colors.onErrorContainer,
+                    ),
+                    modifier = Modifier.size(52.dp).pressed(interaction),
+                ) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.nav_end))
+                }
+            }
             val progress by animateFloatAsState(
                 ((info?.completionPercent ?: 0.0) / 100.0).toFloat(),
                 Motion.standard(),
@@ -208,43 +367,20 @@ private fun EtaBar(info: RoutingInfo?, onEnd: () -> Unit) {
             )
             LinearProgressIndicator(
                 progress = { progress },
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = colors.surfaceContainerHighest,
                 drawStopIndicator = {},
                 gapSize = 0.dp,
-                modifier = Modifier.fillMaxWidth().height(3.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 14.dp).height(4.dp),
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    val seconds = info?.totalTimeInSeconds ?: 0
-                    Text(
-                        if (info != null) formatDuration(context, seconds) else "—",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    if (info != null) {
-                        Text(
-                            listOfNotNull(
-                                info.distToTarget?.takeIf { it.isValid }?.toString(context),
-                                stringResource(R.string.route_arrive, formatArrival(context, seconds)),
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Button(
-                    onClick = onEnd,
-                    colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
-                    modifier = Modifier.height(48.dp),
-                ) { Text(stringResource(R.string.nav_end), style = MaterialTheme.typography.titleSmall) }
-            }
         }
+    }
+}
+
+@Composable
+private fun Modifier.pressed(interaction: MutableInteractionSource): Modifier {
+    val scale = pressScale(interaction)
+    return graphicsLayer {
+        scaleX = scale
+        scaleY = scale
     }
 }

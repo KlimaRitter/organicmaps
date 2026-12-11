@@ -77,6 +77,8 @@
 
   <string name="nav_then">Danach</string>
   <string name="nav_end">Beenden</string>
+  <string name="nav_arrival">Ankunft</string>
+  <string name="nav_recenter">Zurück zur Route</string>
   <string name="duration_min">%1$d Min.</string>
   <string name="duration_h_min">%1$d Std. %2$d Min.</string>
 
@@ -108,6 +110,7 @@
   <string name="downloads_filter">Land oder Region finden</string>
   <string name="downloads_download">Laden</string>
   <string name="downloads_downloading">Wird geladen…</string>
+  <string name="downloads_downloading_percent">Wird geladen… %1$d %%</string>
   <string name="downloads_prompt">Karte für offline · %1$s</string>
   <string name="downloads_update">Aktualisieren</string>
   <string name="downloads_update_all">Alle aktualisieren</string>

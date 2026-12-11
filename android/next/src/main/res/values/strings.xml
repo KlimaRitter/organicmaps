@@ -80,6 +80,8 @@
 
   <string name="nav_then">Then</string>
   <string name="nav_end">End</string>
+  <string name="nav_arrival">Arrival</string>
+  <string name="nav_recenter">Re-centre</string>
   <string name="duration_min">%1$d min</string>
   <string name="duration_h_min">%1$d h %2$d min</string>
   <string name="unit_kmh">km/h</string>
@@ -113,6 +115,7 @@
   <string name="downloads_filter">Find a country or region</string>
   <string name="downloads_download">Download</string>
   <string name="downloads_downloading">Downloading…</string>
+  <string name="downloads_downloading_percent">Downloading… %1$d %%</string>
   <string name="downloads_prompt">Map for offline use · %1$s</string>
   <string name="downloads_update">Update</string>
   <string name="downloads_update_all">Update all</string>
