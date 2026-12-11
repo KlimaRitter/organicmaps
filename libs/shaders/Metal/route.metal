@@ -62,16 +62,26 @@ vertex RouteFragment_T vsRoute(const RouteVertex_T in [[stage_in]],
   return out;
 }
 
+// The line is drawn soft: a core, a light rim and a symmetric shadow fading out to the geometry edge.
+constant float kRouteRimStart = 0.6;
+constant float kRouteLineEdge = 0.8;
+constant float kRouteShadowAlpha = 0.3;
+
+float4 SoftRoute(float4 color, float4 rimColor, float r)
+{
+  float3 lineRgb = mix(color.rgb, rimColor.rgb, smoothstep(kRouteRimStart - 0.05, kRouteRimStart, r));
+  float body = color.a * (1.0 - smoothstep(kRouteLineEdge - 0.05, kRouteLineEdge, r));
+  float shadow = color.a * kRouteShadowAlpha * (1.0 - smoothstep(kRouteLineEdge - 0.15, 1.0, r));
+  float alpha = body + shadow * (1.0 - body);
+  return float4(lineRgb * (body / max(alpha, 1e-4)), alpha);
+}
+
 fragment float4 fsRoute(const RouteFragment_T in [[stage_in]],
                         constant Uniforms_T & uniforms [[buffer(1)]])
 {
   if (in.lengthParams.x < in.lengthParams.z)
     discard_fragment();
-  
-  constexpr float kAntialiasingThreshold = 0.92;
-  constexpr float kOutlineThreshold1 = 0.81;
-  constexpr float kOutlineThreshold2 = 0.71;
-  
+
   float2 fb = uniforms.u_fakeBorders;
   float2 coefs = step(in.lengthParams.xx, fb);
   coefs.y = 1.0 - coefs.y;
@@ -79,22 +89,22 @@ fragment float4 fsRoute(const RouteFragment_T in [[stage_in]],
   mainColor = mix(mainColor, uniforms.u_fakeColor, coefs.y);
   float4 mainOutlineColor = mix(uniforms.u_outlineColor, uniforms.u_fakeOutlineColor, coefs.x);
   mainOutlineColor = mix(mainOutlineColor, uniforms.u_fakeOutlineColor, coefs.y);
-  
+
   float4 color = mix(mix(mainColor, float4(in.color.rgb, 1.0), in.color.a), mainColor,
                      step(uniforms.u_routeParams.w, 0.0));
-  color = mix(color, mainOutlineColor, step(kOutlineThreshold1, abs(in.lengthParams.y)));
-  color = mix(color, mainOutlineColor,
-              smoothstep(kOutlineThreshold2, kOutlineThreshold1, abs(in.lengthParams.y)));
-  color.a *= (1.0 - smoothstep(kAntialiasingThreshold, 1.0, abs(in.lengthParams.y)));
   color = float4(mix(color.rgb, uniforms.u_maskColor.rgb, uniforms.u_maskColor.a), color.a);
-  return color;
+  return SoftRoute(color, mainOutlineColor, abs(in.lengthParams.y));
 }
 
-float AlphaFromPattern(float curLen, float2 dashGapLen)
+// Distance from the dash capsule's axis in half widths; the round caps have the line's half width.
+float CapsuleDistance(float curLen, float across, float halfWidth, float2 pattern)
 {
-  float len = dashGapLen.x + dashGapLen.y;
+  float len = pattern.x + pattern.y;
   float offset = fract(curLen / len) * len;
-  return step(offset, dashGapLen.x);
+  float axisStart = halfWidth;
+  float axisEnd = max(pattern.x - halfWidth, axisStart);
+  float along = min(max(max(axisStart - offset, offset - axisEnd), 0.0), max(axisStart + len - offset, 0.0));
+  return length(float2(along / halfWidth, across));
 }
 
 fragment float4 fsRouteDash(const RouteFragment_T in [[stage_in]],
@@ -102,20 +112,20 @@ fragment float4 fsRouteDash(const RouteFragment_T in [[stage_in]],
 {
   if (in.lengthParams.x < in.lengthParams.z)
     discard_fragment();
-  
-  constexpr float kAntialiasingThreshold = 0.92;
-  
+
   float2 fb = uniforms.u_fakeBorders;
   float2 coefs = step(in.lengthParams.xx, fb);
   coefs.y = 1.0 - coefs.y;
   float4 mainColor = mix(uniforms.u_color, uniforms.u_fakeColor, coefs.x);
   mainColor = mix(mainColor, uniforms.u_fakeColor, coefs.y);
-  
+  float4 mainOutlineColor = mix(uniforms.u_outlineColor, uniforms.u_fakeOutlineColor, coefs.x);
+  mainOutlineColor = mix(mainOutlineColor, uniforms.u_fakeOutlineColor, coefs.y);
+
   float4 color = mainColor + in.color;
-  float a = 1.0 - smoothstep(kAntialiasingThreshold, 1.0, abs(in.lengthParams.y));
-  color.a *= (a * AlphaFromPattern(in.lengthParams.x, uniforms.u_pattern));
   color = float4(mix(color.rgb, uniforms.u_maskColor.rgb, uniforms.u_maskColor.a), color.a);
-  return color;
+  float r = CapsuleDistance(in.lengthParams.x, abs(in.lengthParams.y), uniforms.u_routeParams.y,
+                            uniforms.u_pattern);
+  return SoftRoute(color, mainOutlineColor, r);
 }
 
 // RouteArrow

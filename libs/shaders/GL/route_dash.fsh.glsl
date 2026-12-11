@@ -24,13 +24,20 @@ layout (binding = 0) uniform UBO
   float u_opacity;
 };
 
-const float kAntialiasingThreshold = 0.92;
+// Dashes are drawn as soft capsules: a core, a light rim and a symmetric shadow, like the solid route.
+const float kRimStart = 0.6;
+const float kLineEdge = 0.8;
+const float kShadowAlpha = 0.3;
 
-float alphaFromPattern(float curLen, float dashLen, float gapLen)
+// Distance from the dash capsule's axis in half widths; the round caps have the line's half width.
+float capsuleDistance(float curLen, float across, float halfWidth, vec2 pattern)
 {
-  float len = dashLen + gapLen;
+  float len = pattern.x + pattern.y;
   float offset = fract(curLen / len) * len;
-  return step(offset, dashLen);
+  float axisStart = halfWidth;
+  float axisEnd = max(pattern.x - halfWidth, axisStart);
+  float along = min(max(max(axisStart - offset, offset - axisEnd), 0.0), max(axisStart + len - offset, 0.0));
+  return length(vec2(along / halfWidth, across));
 }
 
 void main()
@@ -41,9 +48,15 @@ void main()
   coefs.y = 1.0 - coefs.y;
   vec4 mainColor = mix(u_color, u_fakeColor, coefs.x);
   mainColor = mix(mainColor, u_fakeColor, coefs.y);
+  vec4 mainOutlineColor = mix(u_outlineColor, u_fakeOutlineColor, coefs.x);
+  mainOutlineColor = mix(mainOutlineColor, u_fakeOutlineColor, coefs.y);
   vec4 color = mainColor + v_color;
-  color.a *= (1.0 - smoothstep(kAntialiasingThreshold, 1.0, abs(v_length.y))) *
-              alphaFromPattern(v_length.x, u_pattern.x, u_pattern.y);
   color = vec4(mix(color.rgb, u_maskColor.rgb, u_maskColor.a), color.a);
-  v_FragColor = color;
+
+  float r = capsuleDistance(v_length.x, abs(v_length.y), u_routeParams.y, u_pattern);
+  vec3 lineRgb = mix(color.rgb, mainOutlineColor.rgb, smoothstep(kRimStart - 0.05, kRimStart, r));
+  float body = color.a * (1.0 - smoothstep(kLineEdge - 0.05, kLineEdge, r));
+  float shadow = color.a * kShadowAlpha * (1.0 - smoothstep(kLineEdge - 0.15, 1.0, r));
+  float alpha = body + shadow * (1.0 - body);
+  v_FragColor = vec4(lineRgb * (body / max(alpha, 1e-4)), alpha);
 }

@@ -513,10 +513,8 @@ void RouteRenderer::RenderSubroute(ref_ptr<dp::GraphicsContext> context, ref_ptr
     params.m_pattern = glsl::vec2(static_cast<float>(screenHalfWidth * style.m_pattern.m_dashLength),
                                   static_cast<float>(screenHalfWidth * style.m_pattern.m_gapLength));
   }
-  else
-  {
-    params.m_outlineColor = glsl::ToVec4(df::GetColorConstant(style.m_outlineColor));
-  }
+  // Solid lines and dashes both draw a light rim in the outline color.
+  params.m_outlineColor = glsl::ToVec4(df::GetColorConstant(style.m_outlineColor));
   params.m_fakeBorders =
       glsl::vec2(subrouteData->m_subroute->m_headFakeDistance, subrouteData->m_subroute->m_tailFakeDistance);
   params.m_fakeColor = glsl::ToVec4(df::GetColorConstant(kRouteFakeColor));

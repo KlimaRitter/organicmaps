@@ -909,13 +909,13 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     case RouterType::Pedestrian:
     {
       subroute->m_routeType = df::RouteType::Pedestrian;
-      subroute->AddStyle(df::SubrouteStyle(df::kRoutePedestrian, df::RoutePattern(4.0, 2.0)));
+      subroute->AddStyle(df::SubrouteStyle(df::kRoutePedestrian, df::kRouteOutlineColor, df::RoutePattern(4.0, 2.0)));
       break;
     }
     case RouterType::Bicycle:
     {
       subroute->m_routeType = df::RouteType::Bicycle;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteBicycle, df::RoutePattern(8.0, 2.0)));
+      subroute->AddStyle(df::SubrouteStyle(df::kRouteBicycle, df::kRouteOutlineColor, df::RoutePattern(8.0, 2.0)));
       if (isActive)
         FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
       break;
@@ -923,7 +923,7 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     case RouterType::Ruler:
     {
       subroute->m_routeType = df::RouteType::Ruler;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteRuler, df::RoutePattern(16.0, 2.0)));
+      subroute->AddStyle(df::SubrouteStyle(df::kRouteRuler, df::kRouteOutlineColor, df::RoutePattern(16.0, 2.0)));
       break;
     }
     default: CHECK(false, ("Unknown router type"));

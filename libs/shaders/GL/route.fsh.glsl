@@ -24,9 +24,10 @@ layout (binding = 0) uniform UBO
   float u_opacity;
 };
 
-const float kAntialiasingThreshold = 0.92;
-const float kOutlineThreshold1 = 0.81;
-const float kOutlineThreshold2 = 0.71;
+// The line is drawn soft: a core, a light rim and a symmetric shadow fading out to the geometry edge.
+const float kRimStart = 0.6;
+const float kLineEdge = 0.8;
+const float kShadowAlpha = 0.3;
 
 void main()
 {
@@ -39,9 +40,12 @@ void main()
   vec4 mainOutlineColor = mix(u_outlineColor, u_fakeOutlineColor, coefs.x);
   mainOutlineColor = mix(mainOutlineColor, u_fakeOutlineColor, coefs.y);
   vec4 color = mix(mix(mainColor, vec4(v_color.rgb, 1.0), v_color.a), mainColor, step(u_routeParams.w, 0.0));
-  color = mix(color, mainOutlineColor, step(kOutlineThreshold1, abs(v_length.y)));
-  color = mix(color, mainOutlineColor, smoothstep(kOutlineThreshold2, kOutlineThreshold1, abs(v_length.y)));
-  color.a *= (1.0 - smoothstep(kAntialiasingThreshold, 1.0, abs(v_length.y)));
   color = vec4(mix(color.rgb, u_maskColor.rgb, u_maskColor.a), color.a);
-  v_FragColor = color;
+
+  float r = abs(v_length.y);
+  vec3 lineRgb = mix(color.rgb, mainOutlineColor.rgb, smoothstep(kRimStart - 0.05, kRimStart, r));
+  float body = color.a * (1.0 - smoothstep(kLineEdge - 0.05, kLineEdge, r));
+  float shadow = color.a * kShadowAlpha * (1.0 - smoothstep(kLineEdge - 0.15, 1.0, r));
+  float alpha = body + shadow * (1.0 - body);
+  v_FragColor = vec4(lineRgb * (body / max(alpha, 1e-4)), alpha);
 }
