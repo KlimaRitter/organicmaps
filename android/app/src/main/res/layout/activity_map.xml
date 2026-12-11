@@ -16,11 +16,6 @@
       android:layout_width="match_parent"
       android:layout_height="match_parent" />
 
-    <app.organicmaps.widget.PaperOverlayView
-      android:id="@+id/paper_overlay"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent" />
-
     <include
       android:id="@+id/onmap_downloader"
       layout="@layout/onmap_downloader"
