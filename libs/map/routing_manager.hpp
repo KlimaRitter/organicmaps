@@ -3,6 +3,7 @@
 #include "map/bookmark_manager.hpp"
 #include "map/elevation_info.hpp"
 #include "map/extrapolation/extrapolator.hpp"
+#include "map/route_surface.hpp"
 #include "map/routing_mark.hpp"
 #include "map/track_follow_data.hpp"
 #include "map/track_statistics.hpp"
@@ -353,6 +354,8 @@ public:
   // Navigation charts use the active route.
   // Returns nullopt when chart geometry or useful complete altitudes are unavailable.
   std::optional<RouteElevationData> GetRouteElevationData() const;
+  // The built route's length per surface and way type; none while previewing a followed track.
+  std::optional<route_surface::Stats> GetRouteSurfaceStats() const;
 
   // Resolve a finite chart distance on the same geometry as GetRouteElevationData().
   // The accepted preview entry identifies its section at a shared boundary distance.

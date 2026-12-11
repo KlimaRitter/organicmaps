@@ -1931,6 +1931,53 @@ void RoutingManager::SetDrapeEngine(ref_ptr<df::DrapeEngine> engine, bool is3dAl
   });
 }
 
+std::optional<route_surface::Stats> RoutingManager::GetRouteSurfaceStats() const
+{
+  if (IsPreviewingTrack())
+    return std::nullopt;
+  auto const * route = m_routingSession.GetRoute();
+  if (!route || !route->IsValid())
+    return std::nullopt;
+
+  auto const & dataSource = m_callbacks.m_dataSourceGetter();
+  std::map<std::pair<NumMwmId, uint32_t>, route_surface::Classes> cache;
+  std::unique_ptr<FeaturesLoaderGuard> guard;
+  NumMwmId guardMwm = kFakeNumMwmId;
+
+  route_surface::Stats stats;
+  double prevM = 0.0;
+  for (auto const & routeSegment : route->GetRouteSegments())
+  {
+    double const endM = routeSegment.GetDistFromBeginningMeters();
+    double const lengthM = endM - prevM;
+    prevM = endM;
+
+    // Fake segments only join the route points to the road graph.
+    auto const & segment = routeSegment.GetSegment();
+    if (!segment.IsRealSegment())
+      continue;
+
+    auto const key = std::make_pair(segment.GetMwmId(), segment.GetFeatureId());
+    auto it = cache.find(key);
+    if (it == cache.end())
+    {
+      if (guardMwm != segment.GetMwmId())
+      {
+        auto const mwmId = GetMwmId(segment.GetMwmId());
+        guard = mwmId.IsAlive() ? std::make_unique<FeaturesLoaderGuard>(dataSource, mwmId) : nullptr;
+        guardMwm = segment.GetMwmId();
+      }
+      route_surface::Classes classes;
+      if (guard)
+        if (auto feature = guard->GetFeatureByIndex(segment.GetFeatureId()))
+          classes = route_surface::Classify(feature::TypesHolder(*feature));
+      it = cache.emplace(key, classes).first;
+    }
+    stats.Add(it->second, lengthM);
+  }
+  return stats;
+}
+
 std::optional<RouteElevationData> RoutingManager::GetRouteElevationData() const
 {
   RouteElevationData data;

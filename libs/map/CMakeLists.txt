@@ -50,6 +50,8 @@ set(SRC
   raster_tile_provider.cpp
   raster_tile_provider.hpp
   road_warning_spans.hpp
+  route_surface.cpp
+  route_surface.hpp
   routing_manager.cpp
   routing_manager.hpp
   routing_mark.cpp

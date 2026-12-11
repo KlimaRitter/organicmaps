@@ -1446,6 +1446,28 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteAltitudeData(
                         section ? static_cast<jint>(section->m_finishPoint) : -1);
 }
 
+JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(JNIEnv * env, jclass)
+{
+  auto const stats = frm()->GetRoutingManager().GetRouteSurfaceStats();
+  if (!stats)
+    return nullptr;
+
+  static jclass const statsClass = jni::GetGlobalClassRef(env, "app/organicmaps/sdk/routing/RouteSurfaceStats");
+  static jmethodID const constructor = jni::GetConstructorID(env, statsClass, "([D[D)V");
+
+  auto const toArray = [env](auto const & values)
+  {
+    jsize const size = static_cast<jsize>(values.size());
+    jdoubleArray array = env->NewDoubleArray(size);
+    CHECK(array, ());
+    env->SetDoubleArrayRegion(array, 0, size, values.data());
+    return array;
+  };
+  jni::TScopedLocalRef surfaces(env, toArray(stats->m_surfaceM));
+  jni::TScopedLocalRef ways(env, toArray(stats->m_wayM));
+  return env->NewObject(statsClass, constructor, surfaces.get(), ways.get());
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeRouteSetElevationActivePoint(JNIEnv * env, jclass,
                                                                                      jdouble distanceMeters,
                                                                                      jboolean keepInView)

@@ -316,6 +316,9 @@ public class Framework
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteAltitudeData nativeGetRouteAltitudeData();
 
+  @Nullable
+  public static native app.organicmaps.sdk.routing.RouteSurfaceStats nativeGetRouteSurfaceStats();
+
   /**
    * Marks the route point at the given distance on the map. Ignored while a place page is open: it owns the selection.
    *
