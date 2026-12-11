@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -67,6 +68,7 @@ import app.organicmaps.next.place.PlaceSheet
 import app.organicmaps.next.route.NavigationOverlay
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
+import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.saved.SavedListPage
 import app.organicmaps.next.saved.SavedListsPage
@@ -222,7 +224,9 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     BackHandler(enabled = stack.isNotEmpty()) { back() }
     BackHandler(enabled = stack.isEmpty() && selected != null) { place.close() }
-    BackHandler(enabled = stack.isEmpty() && selected == null && planning) { route.cancel() }
+    BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
+        if (route.sections != null) route.closeSections() else route.cancel()
+    }
 
     // Heights of whatever sits at the bottom, so controls and map widgets stay clear of it.
     val density = LocalDensity.current
@@ -238,6 +242,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             0
         },
     )
+    val screenPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val sheetTall = bottomPx > screenPx * 0.5f
     val controlsBottom by animateDpAsState(
         with(density) {
             bottomPx.toDp()
@@ -318,11 +324,19 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = controlsBottom),
         ) {
-            AnimatedVisibility(!navigating, enter = fadeIn(Motion.standard()), exit = fadeOut(Motion.exit())) {
+            AnimatedVisibility(
+                !navigating && !sheetTall,
+                enter = fadeIn(Motion.standard()),
+                exit = fadeOut(Motion.exit()),
+            ) {
                 ZoomGroup()
             }
             // While navigating, the overlay offers its own way back to following.
-            AnimatedVisibility(!navigating, enter = fadeIn(Motion.standard()), exit = fadeOut(Motion.exit())) {
+            AnimatedVisibility(
+                !navigating && !sheetTall,
+                enter = fadeIn(Motion.standard()),
+                exit = fadeOut(Motion.exit()),
+            ) {
                 PositionButton(location.mode, onClick = location::onPositionButton)
             }
         }
@@ -332,6 +346,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             when {
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
+                planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
                 else -> Sheet.None
             }
@@ -357,6 +372,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         )
                     }
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
+                Sheet.Sections -> RouteSectionsCard(route)
                 // The navigation overlay measures itself; this keeps the controls above its ETA bar.
                 Sheet.Navigation -> Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 132.dp))
                 Sheet.None -> Box(Modifier.fillMaxWidth())
@@ -447,7 +463,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Navigation }
+private enum class Sheet { None, Place, Plan, Sections, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {

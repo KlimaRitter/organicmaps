@@ -26,11 +26,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.SouthEast
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -266,45 +268,80 @@ private fun altitudeAt(data: RouteAltitudeData, distance: Double): Int {
     return data.getAltitude(data.size - 1)
 }
 
-private data class Share(@StringRes val label: Int, val color: Color, val meters: Double)
-
-private val SurfaceKinds =
-    listOf(
-        RouteSurfaceStats.SURFACE_PAVED_GOOD to (R.string.surface_paved_good to Color(0xFF5F6B72)),
-        RouteSurfaceStats.SURFACE_PAVED_BAD to (R.string.surface_paved_bad to Color(0xFF97A2A8)),
-        RouteSurfaceStats.SURFACE_UNPAVED_GOOD to (R.string.surface_unpaved_good to Color(0xFFC9A777)),
-        RouteSurfaceStats.SURFACE_UNPAVED_BAD to (R.string.surface_unpaved_bad to Color(0xFF946642)),
-        RouteSurfaceStats.SURFACE_UNKNOWN to (R.string.surface_unknown to Color(0xFFD9D3C7)),
-    )
-
-private val WayKinds =
-    listOf(
-        RouteSurfaceStats.WAY_PATH to (R.string.way_path to Color(0xFF5E8A49)),
-        RouteSurfaceStats.WAY_TRACK to (R.string.way_track to Color(0xFFB28B5B)),
-        RouteSurfaceStats.WAY_FOOTWAY to (R.string.way_footway to Color(0xFFA9CB97)),
-        RouteSurfaceStats.WAY_CYCLEWAY to (R.string.way_cycleway to Color(0xFF4F90A8)),
-        RouteSurfaceStats.WAY_MINOR_ROAD to (R.string.way_minor_road to Color(0xFFC7C0B2)),
-        RouteSurfaceStats.WAY_MAJOR_ROAD to (R.string.way_major_road to Color(0xFF7E8285)),
-        RouteSurfaceStats.WAY_STEPS to (R.string.way_steps to Color(0xFFD27B52)),
-        RouteSurfaceStats.WAY_FERRY to (R.string.way_ferry to Color(0xFF5B7FB7)),
-        RouteSurfaceStats.WAY_OTHER to (R.string.way_other to Color(0xFFE2DCD0)),
-    )
-
-/** Surfaces and way types: a summary line that opens into Komoot-style bars with their lengths. */
+/**
+ * Surfaces and way types, Komoot style: a bar and a short summary each, a legend to open, and a way to see the
+ * stretches on the map. Tapping a legend row shows that class on the map right away.
+ */
 @Composable
-fun SurfaceBreakdown(stats: RouteSurfaceStats, modifier: Modifier = Modifier) {
-    val surfaces = SurfaceKinds.map { (i, kind) -> Share(kind.first, kind.second, stats.surfaceMeters[i]) }
-    val ways = WayKinds.map { (i, kind) -> Share(kind.first, kind.second, stats.wayMeters[i]) }
-    val total = surfaces.sumOf { it.meters }
+fun SurfaceBreakdown(
+    stats: RouteSurfaceStats,
+    onShowOnMap: (SectionKind, Int?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val total = stats.surfaceMeters.sum()
     if (total <= 0) return
     val paved = stats.surfaceMeters[RouteSurfaceStats.SURFACE_PAVED_GOOD] +
         stats.surfaceMeters[RouteSurfaceStats.SURFACE_PAVED_BAD]
     val unpaved = stats.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_GOOD] +
         stats.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_BAD]
-    var open by remember { mutableStateOf(false) }
-    val chevron by animateFloatAsState(if (open) 180f else 0f, Motion.standard(), label = "chevron")
 
     Column(modifier) {
+        BreakdownSection(
+            stats,
+            SectionKind.Surface,
+            summary =
+            stringResource(
+                R.string.route_paved_summary,
+                (paved / total * 100).roundToInt(),
+                (unpaved / total * 100).roundToInt(),
+            ),
+            onShowOnMap = onShowOnMap,
+        )
+        Spacer(Modifier.height(12.dp))
+        BreakdownSection(stats, SectionKind.Way, summary = null, onShowOnMap = onShowOnMap)
+    }
+}
+
+@Composable
+private fun BreakdownSection(
+    stats: RouteSurfaceStats,
+    kind: SectionKind,
+    summary: String?,
+    onShowOnMap: (SectionKind, Int?) -> Unit,
+) {
+    val meters = stats.metersOf(kind)
+    val total = meters.sum()
+    val classes = kind.classes().filter { meters[it.index] >= 1 }
+    // Surfaces open on request, like Komoot; way types are short enough to show right away.
+    var open by remember { mutableStateOf(summary == null) }
+    val chevron by animateFloatAsState(if (open) 180f else 0f, Motion.standard(), label = "chevron")
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(kind.title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { onShowOnMap(kind, null) }) {
+                Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.route_show_on_map))
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape),
+        ) {
+            classes.forEach {
+                Box(
+                    Modifier
+                        .weight((meters[it.index] / total).toFloat().coerceAtLeast(0.005f))
+                        .height(10.dp)
+                        .background(it.color),
+                )
+            }
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
@@ -314,60 +351,38 @@ fun SurfaceBreakdown(stats: RouteSurfaceStats, modifier: Modifier = Modifier) {
                 .clickable { open = !open }
                 .padding(vertical = 8.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.route_surfaces), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(6.dp))
-                ShareBar(surfaces, total)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(
-                        R.string.route_paved_summary,
-                        (paved / total * 100).roundToInt(),
-                        (unpaved / total * 100).roundToInt(),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Icon(Icons.Outlined.ExpandMore, null, Modifier.rotate(chevron))
+            Text(
+                summary ?: stringResource(R.string.route_section_legend),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp).rotate(chevron))
         }
         AnimatedVisibility(
             visible = open,
             enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
             exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
         ) {
-            Column {
-                Legend(surfaces)
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.route_way_types), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(6.dp))
-                ShareBar(ways, ways.sumOf { it.meters })
-                Spacer(Modifier.height(4.dp))
-                Legend(ways)
-            }
+            Legend(classes.sortedByDescending { meters[it.index] }, meters) { onShowOnMap(kind, it) }
         }
     }
 }
 
 @Composable
-private fun ShareBar(shares: List<Share>, total: Double) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape),
-    ) {
-        shares.filter { it.meters > 0 }.forEach {
-            Box(Modifier.weight((it.meters / total).toFloat().coerceAtLeast(0.005f)).height(10.dp).background(it.color))
-        }
-    }
-}
-
-@Composable
-private fun Legend(shares: List<Share>) {
+private fun Legend(classes: List<SectionClass>, meters: DoubleArray, onClick: (Int) -> Unit) {
     val context = LocalContext.current
-    Column(Modifier.padding(top = 4.dp)) {
-        shares.filter { it.meters >= 1 }.sortedByDescending { it.meters }.forEach {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+    Column {
+        classes.forEach {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { onClick(it.index) }
+                    .padding(vertical = 7.dp),
+            ) {
                 Box(Modifier.size(10.dp).background(it.color, RoundedCornerShape(3.dp)))
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -376,7 +391,7 @@ private fun Legend(shares: List<Share>) {
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    formatLength(it.meters, context),
+                    formatLength(meters[it.index], context),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

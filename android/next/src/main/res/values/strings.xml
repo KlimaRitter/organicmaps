@@ -182,6 +182,11 @@
   <string name="route_descent">Descent</string>
   <string name="route_surfaces">Surfaces</string>
   <string name="route_way_types">Way types</string>
+  <string name="route_show_on_map">On the map</string>
+  <string name="route_sections_hint">Slide along the bar to light up each stretch on the map</string>
+  <string name="route_section_share">%1$s · %2$d %%</string>
+  <string name="route_section_legend">Details</string>
+  <string name="route_sheet_handle">Drag to resize</string>
   <string name="route_paved_summary">Paved %1$d %% · Unpaved %2$d %%</string>
   <string name="surface_paved_good">Smooth paved</string>
   <string name="surface_paved_bad">Rough paved</string>

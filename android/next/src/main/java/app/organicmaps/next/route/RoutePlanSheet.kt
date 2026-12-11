@@ -1,12 +1,17 @@
 package app.organicmaps.next.route
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,13 +50,34 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
 import app.organicmaps.next.ui.formatArrival
@@ -60,6 +86,9 @@ import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.routing.ResultCodes
+import kotlin.math.abs
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 private val Modes =
     listOf(
@@ -69,33 +98,202 @@ private val Modes =
         Triple(Router.Transit, Icons.Outlined.DirectionsBus, R.string.mode_transit),
     )
 
-/** Route preview: endpoints, travel mode, the summary and a single big Start. */
+private enum class Detent { Peek, Half, Full }
+
+/**
+ * Route preview as a sheet the user drags between three heights, like Komoot: just the summary and Start, the
+ * summary with the elevation profile, or every detail. Dragging the content grows the sheet before it scrolls.
+ */
 @Composable
 fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
+    val maxPx = with(density) { (LocalConfiguration.current.screenHeightDp.dp * 0.66f).toPx() }
+
+    // Content heights that end each detent, measured from the scrolled column.
+    var contentPx by remember { mutableIntStateOf(0) }
+    var peekPx by remember { mutableIntStateOf(0) }
+    var halfPx by remember { mutableIntStateOf(0) }
+    var detent by rememberSaveable { mutableStateOf(Detent.Half) }
+    var heightPx by remember { mutableFloatStateOf(-1f) }
+    var settling by remember { mutableStateOf<Job?>(null) }
+
+    val fullAnchor = minOf(contentPx.toFloat(), maxPx)
+    val anchors =
+        mapOf(
+            Detent.Peek to minOf(peekPx.toFloat(), fullAnchor),
+            Detent.Half to minOf(halfPx.toFloat().takeIf { it > 0 } ?: fullAnchor, fullAnchor),
+            Detent.Full to fullAnchor,
+        )
+    val minAnchor = anchors.getValue(Detent.Peek)
+    // The nested scroll connection is remembered once and reads the latest anchors through these.
+    val fullAnchorState = rememberUpdatedState(fullAnchor)
+    val minAnchorState = rememberUpdatedState(minAnchor)
+    val anchorsState = rememberUpdatedState(anchors)
+
+    fun settle(velocity: Float) {
+        val current = heightPx
+        val sorted = anchorsState.value.entries.sortedBy { it.value }
+        val target =
+            when {
+                // A quick flick moves one detent in its direction; otherwise the nearest one wins.
+                velocity < -800f -> sorted.firstOrNull { it.value > current + 1 } ?: sorted.last()
+                velocity > 800f -> sorted.lastOrNull { it.value < current - 1 } ?: sorted.first()
+                else -> sorted.minBy { abs(it.value - current) }
+            }
+        detent = target.key
+        settling?.cancel()
+        settling =
+            scope.launch {
+                animate(current, target.value, animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)) { v, _ ->
+                    heightPx = v
+                }
+            }
+    }
+
+    fun dragBy(delta: Float): Float {
+        settling?.cancel()
+        val before = heightPx
+        heightPx = (heightPx - delta).coerceIn(minAnchorState.value, fullAnchorState.value)
+        return before - heightPx
+    }
+
+    // Follows content changes, such as a new route, without leaving the chosen detent.
+    LaunchedEffect(anchors) {
+        val target = anchors.getValue(detent)
+        if (target <= 0f) return@LaunchedEffect
+        if (heightPx < 0f) {
+            heightPx = target
+        } else {
+            animate(heightPx, target, animationSpec = spring(stiffness = 500f)) { v, _ -> heightPx = v }
+        }
+    }
+
+    val nested =
+        remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    // Finger up: grow the sheet first, then let the content scroll.
+                    if (available.y >= 0f || heightPx >= fullAnchorState.value) return Offset.Zero
+                    return Offset(0f, -dragBy(available.y))
+                }
+
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    // Finger down with the content at its top: shrink the sheet.
+                    if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                    return Offset(0f, -dragBy(available.y))
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    val atRest = anchorsState.value.values.any { abs(it - heightPx) < 1f }
+                    if (atRest && heightPx >= fullAnchorState.value && scroll.value > 0) return Velocity.Zero
+                    if (atRest && available.y < 0f && heightPx >= fullAnchorState.value) return Velocity.Zero
+                    settle(available.y)
+                    return available
+                }
+            }
+        }
+
     Surface(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 12.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.navigationBarsPadding().padding(top = 20.dp, bottom = 16.dp)) {
-            Endpoints(model)
-            Spacer(Modifier.height(16.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                Modes.forEachIndexed { i, (router, icon, label) ->
-                    SegmentedButton(
-                        selected = model.router == router,
-                        onClick = { model.selectRouter(router) },
-                        shape = SegmentedButtonDefaults.itemShape(i, Modes.size),
-                        icon = {},
-                        label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            DragHandle(
+                Modifier.draggable(
+                    rememberDraggableState { dragBy(it) },
+                    Orientation.Vertical,
+                    onDragStopped = { settle(it) },
+                ),
+            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .let { if (heightPx >= 0f) it.height(with(density) { heightPx.toDp() }) else it }
+                    .nestedScroll(nested)
+                    .verticalScroll(scroll),
+            ) {
+                Column(Modifier.onSizeChanged { contentPx = it.height }) {
+                    PlanContent(
+                        model,
+                        onPeekEnd = { peekPx = it },
+                        onHalfEnd = { halfPx = it },
                     )
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Status(model, onStart)
+            if (model.summary != null || model.transitSeconds > 0) {
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(52.dp),
+                ) {
+                    Icon(Icons.Outlined.Navigation, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.route_start), style = MaterialTheme.typography.titleSmall)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun DragHandle(modifier: Modifier) {
+    val description = stringResource(R.string.route_sheet_handle)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = description },
+    ) {
+        Box(
+            Modifier
+                .size(width = 36.dp, height = 4.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        )
+    }
+}
+
+/** Summary first, so the smallest detent still answers "how long?"; then the plan and the tour details. */
+@Composable
+private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: (Int) -> Unit) {
+    Column(Modifier.onPlaced { onPeekEnd((it.positionInParent().y + it.size.height).toInt()) }) {
+        Status(model)
+    }
+    Spacer(Modifier.height(12.dp))
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Modes.forEachIndexed { i, (router, icon, label) ->
+            SegmentedButton(
+                selected = model.router == router,
+                onClick = { model.selectRouter(router) },
+                shape = SegmentedButtonDefaults.itemShape(i, Modes.size),
+                icon = {},
+                label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Endpoints(model)
+    val altitude = model.altitude
+    val surfaces = model.surfaces
+    Column(
+        Modifier
+            .padding(horizontal = 20.dp)
+            .onPlaced { onHalfEnd((it.positionInParent().y + it.size.height).toInt()) },
+    ) {
+        if (altitude != null) {
+            Spacer(Modifier.height(12.dp))
+            ElevationProfile(altitude)
+        }
+    }
+    if (surfaces != null) {
+        SurfaceBreakdown(
+            surfaces,
+            onShowOnMap = model::showSections,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
+        )
+    }
+    Spacer(Modifier.height(8.dp))
 }
 
 @Composable
@@ -110,15 +308,7 @@ private fun Endpoints(model: RouteModel) {
             )
             EndpointRow(dot = false, label = endpointName(model.end, isStart = false))
         }
-        Column {
-            IconButton(
-                onClick = model::cancel,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                ),
-            ) { Icon(Icons.Outlined.Close, stringResource(R.string.close)) }
-            IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
-        }
+        IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
     }
 }
 
@@ -156,7 +346,7 @@ private fun EndpointRow(dot: Boolean, label: String) {
 private enum class Phase { Building, Ready, Failed, Idle }
 
 @Composable
-private fun Status(model: RouteModel, onStart: () -> Unit) {
+private fun Status(model: RouteModel) {
     val context = LocalContext.current
     val phase =
         when {
@@ -165,90 +355,76 @@ private fun Status(model: RouteModel, onStart: () -> Unit) {
             model.summary != null || model.transitSeconds > 0 -> Phase.Ready
             else -> Phase.Idle
         }
-    AnimatedContent(
-        targetState = phase,
-        transitionSpec = { fadeIn(Motion.standard()) togetherWith fadeOut(Motion.exit()) },
-        label = "routeStatus",
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-    ) { shown ->
-        when (shown) {
-            Phase.Building -> {
-                val progress by animateFloatAsState(model.progress / 100f, Motion.standard(), label = "build")
-                Column(Modifier.padding(vertical = 12.dp)) {
-                    Text(stringResource(R.string.route_building), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(12.dp))
-                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(start = 20.dp, end = 8.dp)) {
+        AnimatedContent(
+            targetState = phase,
+            transitionSpec = { fadeIn(Motion.standard()) togetherWith fadeOut(Motion.exit()) },
+            label = "routeStatus",
+            modifier = Modifier.weight(1f),
+        ) { shown ->
+            when (shown) {
+                Phase.Building -> {
+                    val progress by animateFloatAsState(model.progress / 100f, Motion.standard(), label = "build")
+                    Column(Modifier.padding(vertical = 8.dp)) {
+                        Text(stringResource(R.string.route_building), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                    }
                 }
-            }
-            Phase.Ready -> {
-                val info = model.summary
-                val seconds = info?.totalTimeInSeconds ?: model.transitSeconds
-                Column {
-                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(vertical = 8.dp)) {
+                Phase.Ready -> {
+                    val info = model.summary
+                    val seconds = info?.totalTimeInSeconds ?: model.transitSeconds
+                    Column {
                         Text(
                             formatDuration(context, seconds),
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        Spacer(Modifier.width(12.dp))
                         val distance = info?.distToTarget?.takeIf { it.isValid }?.toString(context)
                         Text(
                             listOfNotNull(
                                 distance,
                                 stringResource(R.string.route_arrive, formatArrival(context, seconds)),
-                            )
-                                .joinToString(" · "),
+                            ).joinToString(" · "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 4.dp),
                         )
-                    }
-                    // Walking and cycling routes show their climb, profile and ground, like a tour planner.
-                    val altitude = model.altitude
-                    val surfaces = model.surfaces
-                    if (altitude != null || surfaces != null) {
-                        Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                            if (altitude != null) {
-                                ClimbStats(altitude, Modifier.padding(bottom = 10.dp))
-                                ElevationProfile(altitude)
-                                Spacer(Modifier.height(8.dp))
-                            }
-                            if (surfaces != null) SurfaceBreakdown(surfaces)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Icon(Icons.Outlined.Navigation, null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.route_start), style = MaterialTheme.typography.titleSmall)
+                        model.altitude?.let { ClimbStats(it, Modifier.padding(top = 8.dp)) }
                     }
                 }
-            }
-            Phase.Failed -> {
-                val error = model.error
-                Column(Modifier.padding(vertical = 8.dp)) {
-                    Text(stringResource(errorText(error?.code ?: 0)), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!error?.missingMaps.isNullOrEmpty()) {
-                            Button(onClick = model::downloadMissingMaps) {
-                                Text(stringResource(R.string.route_download_maps))
+                Phase.Failed -> {
+                    val error = model.error
+                    Column(Modifier.padding(vertical = 8.dp)) {
+                        Text(
+                            stringResource(errorText(error?.code ?: 0)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!error?.missingMaps.isNullOrEmpty()) {
+                                Button(onClick = model::downloadMissingMaps) {
+                                    Text(stringResource(R.string.route_download_maps))
+                                }
                             }
+                            FilledTonalButton(onClick = model::retry) { Text(stringResource(R.string.route_retry)) }
                         }
-                        FilledTonalButton(onClick = model::retry) { Text(stringResource(R.string.route_retry)) }
                     }
                 }
-            }
-            Phase.Idle -> {
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                Text(
-                    stringResource(R.string.route_pick_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
+                Phase.Idle ->
+                    Text(
+                        stringResource(R.string.route_pick_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
             }
         }
+        IconButton(
+            onClick = model::cancel,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ),
+        ) { Icon(Icons.Outlined.Close, stringResource(R.string.close)) }
     }
 }
 

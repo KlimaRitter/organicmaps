@@ -176,6 +176,11 @@
   <string name="route_descent">Abstieg</string>
   <string name="route_surfaces">Oberflächen</string>
   <string name="route_way_types">Wegtypen</string>
+  <string name="route_show_on_map">Auf der Karte</string>
+  <string name="route_sections_hint">Über die Leiste wischen, um die Abschnitte auf der Karte zu sehen</string>
+  <string name="route_section_share">%1$s · %2$d %%</string>
+  <string name="route_section_legend">Details</string>
+  <string name="route_sheet_handle">Ziehen, um die Größe zu ändern</string>
   <string name="route_paved_summary">Befestigt %1$d %% · Unbefestigt %2$d %%</string>
   <string name="surface_paved_good">Glatt befestigt</string>
   <string name="surface_paved_bad">Holprig befestigt</string>
