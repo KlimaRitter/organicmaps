@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="loading_maps">Karten werden vorbereitet…</string>
+  <string name="init_failed_title">Die App kann nicht starten</string>
+  <string name="init_failed_body">Es ist nicht genug Speicher frei, um die Karten einzurichten. Gib etwas Speicher frei und öffne die App erneut.</string>
+
+  <string name="tab_map">Karte</string>
+  <string name="tab_search">Suche</string>
+  <string name="tab_saved">Gespeichert</string>
+  <string name="tab_route">Route</string>
+
+  <string name="search_hint">Orte, Adressen, Koordinaten</string>
+  <string name="search_back">Suche schließen</string>
+  <string name="search_clear">Löschen</string>
+  <string name="search_open_now">Jetzt geöffnet</string>
+  <string name="search_show_on_map">Auf der Karte zeigen</string>
+  <string name="search_categories">Kategorien</string>
+  <string name="search_recent">Zuletzt gesucht</string>
+  <string name="search_results_nearby">Ergebnisse</string>
+  <string name="search_nothing_found">Nichts gefunden</string>
+  <string name="search_nothing_found_body">Versuch eine andere Schreibweise oder lade die Karte dieser Gegend, um offline zu suchen.</string>
+  <string name="search_open">Geöffnet</string>
+  <string name="search_closed">Geschlossen</string>
+  <string name="search_opens_in">Öffnet in %1$d Min.</string>
+  <string name="search_closes_in">Schließt in %1$d Min.</string>
+
+  <string name="layers">Kartenebenen</string>
+  <string name="layer_standard">Standard</string>
+  <string name="layer_outdoors">Outdoor</string>
+  <string name="zoom_in">Vergrößern</string>
+  <string name="zoom_out">Verkleinern</string>
+  <string name="my_position">Mein Standort</string>
+
+  <string name="saved_title">Gespeichert</string>
+  <string name="saved_empty_title">Noch nichts gespeichert</string>
+  <string name="saved_empty_body">Tippe auf einen Ort auf der Karte und speichere ihn. Deine Listen findest du hier, auch offline.</string>
+  <string name="route_title">Wohin?</string>
+  <string name="route_empty_body">Wähle ein Ziel über die Suche oder die Karte. Die Routenplanung kommt mit der nächsten Version.</string>
+
+  <string name="cat_eat">Essen</string>
+  <string name="cat_eat_query">Essmöglichkeiten </string>
+  <string name="cat_hotel">Unterkunft</string>
+  <string name="cat_hotel_query">Hotel </string>
+  <string name="cat_sights">Sehenswert</string>
+  <string name="cat_sights_query">Sehenswürdigkeit </string>
+  <string name="cat_fuel">Tanken</string>
+  <string name="cat_fuel_query">Tankstelle </string>
+  <string name="cat_parking">Parken</string>
+  <string name="cat_parking_query">Parkplatz </string>
+  <string name="cat_groceries">Lebensmittel</string>
+  <string name="cat_groceries_query">Lebensmittel </string>
+  <string name="cat_shopping">Einkaufen</string>
+  <string name="cat_shopping_query">Einkaufen </string>
+  <string name="cat_pharmacy">Apotheke</string>
+  <string name="cat_pharmacy_query">Apotheke </string>
+</resources>

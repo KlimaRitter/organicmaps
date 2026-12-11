@@ -29,6 +29,7 @@ dependencyResolutionManagement {
 rootProject.name = 'Organic Maps'
 
 include ':app'
+include ':next'
 
 include ':libs:api'
 include ':libs:branding'

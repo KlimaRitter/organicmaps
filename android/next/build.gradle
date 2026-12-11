@@ -1,0 +1,63 @@
+plugins {
+  id 'com.android.application'
+  alias libs.plugins.kotlin.compose
+}
+
+apply from: "${rootProject.rootDir}/groovy/common-config.gradle"
+
+// The redesigned app: a new Compose UI on top of the Organic Maps SDK.
+// Build: `./gradlew :next:assembleDebug -Parm64`.
+android {
+  namespace = 'app.organicmaps.next'
+  enableKotlin = true
+
+  defaultConfig {
+    applicationId = 'app.organicmaps.next'
+    minSdk = 26
+    versionCode = rootProject.ext.versionCode
+    versionName = rootProject.ext.versionName
+  }
+
+  buildFeatures {
+    compose = true
+    buildConfig = true
+  }
+
+  buildTypes {
+    debug {
+      applicationIdSuffix = '.debug'
+    }
+    release {
+      // Signed with the debug key until the app gets its own release identity.
+      signingConfig = signingConfigs.debug
+      minifyEnabled = true
+      shrinkResources = false
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    }
+  }
+
+  androidResources {
+    noCompress = ['png', 'mwm', 'ttf', 'packed_polygons.bin']
+  }
+
+  compileOptions {
+    coreLibraryDesugaringEnabled = true
+  }
+}
+
+dependencies {
+  implementation project(':sdk')
+  implementation project(':sdk:maps:world')
+
+  coreLibraryDesugaring libs.android.tools.desugaring
+
+  implementation platform(libs.androidx.compose.bom)
+  implementation libs.androidx.activity.compose
+  implementation libs.androidx.compose.foundation
+  implementation libs.androidx.compose.material3
+  implementation libs.androidx.compose.material.icons
+  implementation libs.androidx.compose.ui
+  implementation libs.androidx.compose.ui.tooling.preview
+  implementation libs.androidx.lifecycle.runtime.compose
+  debugImplementation libs.androidx.compose.ui.tooling
+}

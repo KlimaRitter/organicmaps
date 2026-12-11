@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Working title until the app has its own name. -->
+  <string name="app_name" translatable="false">Maps Next</string>
+
+  <string name="loading_maps">Getting your maps ready…</string>
+  <string name="init_failed_title">The app can\'t start</string>
+  <string name="init_failed_body">There isn\'t enough free storage to set up the maps. Free some space and open the app again.</string>
+
+  <string name="tab_map">Map</string>
+  <string name="tab_search">Search</string>
+  <string name="tab_saved">Saved</string>
+  <string name="tab_route">Route</string>
+
+  <string name="search_hint">Places, addresses, coordinates</string>
+  <string name="search_back">Close search</string>
+  <string name="search_clear">Clear</string>
+  <string name="search_open_now">Open now</string>
+  <string name="search_show_on_map">Show on map</string>
+  <string name="search_categories">Categories</string>
+  <string name="search_recent">Recent searches</string>
+  <string name="search_results_nearby">Results</string>
+  <string name="search_nothing_found">Nothing found</string>
+  <string name="search_nothing_found_body">Try another spelling, or download the map of this area to search it offline.</string>
+  <string name="search_open">Open</string>
+  <string name="search_closed">Closed</string>
+  <string name="search_opens_in">Opens in %1$d min</string>
+  <string name="search_closes_in">Closes in %1$d min</string>
+
+  <string name="layers">Map layers</string>
+  <string name="layer_standard">Standard</string>
+  <string name="layer_outdoors">Outdoors</string>
+  <string name="zoom_in">Zoom in</string>
+  <string name="zoom_out">Zoom out</string>
+  <string name="my_position">My position</string>
+
+  <string name="saved_title">Saved</string>
+  <string name="saved_empty_title">Nothing saved yet</string>
+  <string name="saved_empty_body">Tap a place on the map and save it. Your lists will live here, offline.</string>
+  <string name="route_title">Where to?</string>
+  <string name="route_empty_body">Pick a destination from search or the map. Routing arrives in the next build.</string>
+
+  <!-- Chips and tiles. Each query must match a category name in data/categories.txt. -->
+  <string name="cat_eat">Food</string>
+  <string name="cat_eat_query">Where to eat </string>
+  <string name="cat_hotel">Stay</string>
+  <string name="cat_hotel_query">Hotel </string>
+  <string name="cat_sights">Sights</string>
+  <string name="cat_sights_query">Sights </string>
+  <string name="cat_fuel">Fuel</string>
+  <string name="cat_fuel_query">Gas </string>
+  <string name="cat_parking">Parking</string>
+  <string name="cat_parking_query">Parking </string>
+  <string name="cat_groceries">Groceries</string>
+  <string name="cat_groceries_query">Groceries </string>
+  <string name="cat_shopping">Shopping</string>
+  <string name="cat_shopping_query">Shopping </string>
+  <string name="cat_pharmacy">Pharmacy</string>
+  <string name="cat_pharmacy_query">Pharmacy </string>
+</resources>
