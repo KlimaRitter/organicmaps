@@ -287,17 +287,15 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
     }
     Spacer(Modifier.height(8.dp))
     if (model.reordering) StopOrderEditor(model) else Endpoints(model)
-    val altitude = model.altitude
-    val surfaces = model.surfaces
+    // Details stay one tap away, so the plan is short enough to read at a glance.
+    var tile by remember { mutableStateOf<RouteTile?>(null) }
+    tile?.let { RouteTilePopup(model, it, onDismiss = { tile = null }) }
     Column(
         Modifier
             .padding(horizontal = 20.dp)
             .onPlaced { onHalfEnd((it.positionInParent().y + it.size.height).toInt()) },
     ) {
-        if (altitude != null) {
-            Spacer(Modifier.height(12.dp))
-            ElevationProfile(altitude)
-        }
+        if (!model.reordering) RouteTiles(model, onOpen = { tile = it }, modifier = Modifier.padding(top = 12.dp))
         model.transit?.let {
             Spacer(Modifier.height(12.dp))
             TransitTimeline(
@@ -306,23 +304,6 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
                 endName = endpointName(model.end, isStart = false),
             )
         }
-    }
-    if (surfaces != null) {
-        SurfaceBreakdown(
-            surfaces,
-            onShowOnMap = model::showSections,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
-        )
-    }
-    model.weather?.let {
-        WeatherSection(
-            it,
-            onMap = model.weatherOnMap,
-            onEnable = model::enableWeather,
-            onRetry = model::loadWeather,
-            onToggleMap = model::showWeatherOnMap,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
-        )
     }
     Spacer(Modifier.height(8.dp))
 }
@@ -482,7 +463,6 @@ private fun Status(model: RouteModel) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        model.altitude?.let { ClimbStats(it, Modifier.padding(top = 8.dp)) }
                         model.transit?.let { TransitStrip(it, Modifier.padding(top = 8.dp)) }
                     }
                 }

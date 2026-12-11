@@ -259,4 +259,10 @@
   <string name="route_drag">Drag to move</string>
   <string name="route_move_up">Move up</string>
   <string name="route_move_down">Move down</string>
+  <string name="route_tile_elevation">Elevation</string>
+  <string name="route_tile_weather">Weather</string>
+  <string name="route_tile_ways">Ways</string>
+  <string name="route_tile_surface">Surface</string>
+  <string name="route_tile_weather_off">Turn on</string>
+  <string name="route_tile_paved">%1$d %% paved</string>
 </resources>

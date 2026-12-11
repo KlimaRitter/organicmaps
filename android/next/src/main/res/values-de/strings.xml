@@ -253,4 +253,10 @@
   <string name="route_drag">Zum Verschieben ziehen</string>
   <string name="route_move_up">Nach oben</string>
   <string name="route_move_down">Nach unten</string>
+  <string name="route_tile_elevation">Höhe</string>
+  <string name="route_tile_weather">Wetter</string>
+  <string name="route_tile_ways">Wege</string>
+  <string name="route_tile_surface">Belag</string>
+  <string name="route_tile_weather_off">Einschalten</string>
+  <string name="route_tile_paved">%1$d %% fest</string>
 </resources>

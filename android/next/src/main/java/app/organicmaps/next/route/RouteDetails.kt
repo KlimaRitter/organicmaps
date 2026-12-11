@@ -341,17 +341,18 @@ fun SurfaceBreakdown(
 }
 
 @Composable
-private fun BreakdownSection(
+internal fun BreakdownSection(
     stats: RouteSurfaceStats,
     kind: SectionKind,
     summary: String?,
     onShowOnMap: (SectionKind, Int?) -> Unit,
+    startOpen: Boolean = summary == null,
 ) {
     val meters = stats.metersOf(kind)
     val total = meters.sum()
     val classes = kind.classes().filter { meters[it.index] >= 1 }
     // Surfaces open on request, like Komoot; way types are short enough to show right away.
-    var open by remember { mutableStateOf(summary == null) }
+    var open by remember { mutableStateOf(startOpen) }
     val chevron by animateFloatAsState(if (open) 180f else 0f, Motion.standard(), label = "chevron")
 
     Column {
