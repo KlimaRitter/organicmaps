@@ -265,6 +265,7 @@
   <string name="route_tile_surface">Surface</string>
   <string name="route_tile_weather_off">Turn on</string>
   <string name="route_tile_paved">%1$d %% paved</string>
+  <string name="import_started">Importing…</string>
   <string name="route_variant_fastest">Fastest</string>
   <string name="route_variant_shortest">Shortest</string>
   <string name="route_variant_slower">%1$s slower</string>

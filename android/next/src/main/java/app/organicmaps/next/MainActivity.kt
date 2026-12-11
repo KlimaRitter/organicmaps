@@ -1,5 +1,6 @@
 package app.organicmaps.next
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import app.organicmaps.next.home.Incoming
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.next.settings.ThemeMode
 import app.organicmaps.next.ui.AppRoot
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
             } catch (e: IOException) {
                 true
             }
+        if (savedInstanceState == null) Incoming.offer(intent)
         val prefs = Prefs(this)
         setContent {
             val dark =
@@ -50,5 +53,11 @@ class MainActivity : ComponentActivity() {
                 AppRoot(sdk = sdk, prefs = prefs, dark = dark, initFailed = initFailed)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        Incoming.offer(intent)
     }
 }

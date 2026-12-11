@@ -216,6 +216,25 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         }
     }
 
+    // Places, routes and files other apps hand over.
+    val incoming = Incoming.intent
+    LaunchedEffect(incoming) {
+        incoming ?: return@LaunchedEffect
+        Incoming.consume()
+        when (val result = handleIncoming(context, incoming)) {
+            IncomingResult.Map -> toMap()
+            is IncomingResult.Search -> {
+                openSearch(focus = false)
+                search.search(result.query)
+            }
+            IncomingResult.Imported -> {
+                toMap()
+                go(Screen.Saved)
+            }
+            IncomingResult.Nothing -> Unit
+        }
+    }
+
     // Keep the screen awake while guiding.
     val view = LocalView.current
     DisposableEffect(route.navigating) {
