@@ -89,7 +89,8 @@ std::optional<MapAnimation> GetScreenAnimation(MapAnimation::Type type, ScreenBa
 std::optional<MapAnimation> GetFollowAnimation(ScreenBase const & startScreen, ScreenBase const & endScreen,
                                                m2::PointD const & userPos, m2::PointD const & endPixelPos,
                                                bool isAutoZoom, AnimationClock::time_point requestedAt,
-                                               double maxScaleDuration = kMaxAnimationTimeSec);
+                                               double maxScaleDuration = kMaxAnimationTimeSec,
+                                               double minMoveDuration = 0.0);
 // Scales the map to endScreen around pxScaleCenter.
 MapAnimation GetScaleAnimation(ScreenBase const & startScreen, ScreenBase const & endScreen,
                                m2::PointD const & pxScaleCenter, AnimationClock::time_point requestedAt);

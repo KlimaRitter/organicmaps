@@ -119,7 +119,7 @@ double GetOffsetShare(double pan, double arrivalScale, double flightScale)
 }
 
 Stage GetFollowStage(ScreenBase const & screen, m2::PointD const & userPos, m2::PointD const & endPixelPos,
-                     double endScale, double endAngle, bool isAutoZoom, double maxScaleDuration)
+                     double endScale, double endAngle, bool isAutoZoom, double maxScaleDuration, double minMoveDuration)
 {
   Stage stage;
   stage.m_path = Stage::Path::Follow;
@@ -129,7 +129,8 @@ Stage GetFollowStage(ScreenBase const & screen, m2::PointD const & userPos, m2::
 
   double const startScale = screen.GetScale();
   double const averageScale = isAutoZoom ? startScale : (startScale + endScale) / 2.0;
-  double const move = GetMoveDuration(stage.m_start.m_position.Length(userPos), screen.PixelRectIn3d(), averageScale);
+  double const move = std::max(
+      minMoveDuration, GetMoveDuration(stage.m_start.m_position.Length(userPos), screen.PixelRectIn3d(), averageScale));
   double const scale = GetScaleDuration(startScale, endScale, isAutoZoom);
   double const rotate = GetRotateDuration(screen.GetAngle(), endAngle);
   // The angle and the scale change until the end of the follow. An auto-zoom may take longer.
@@ -300,13 +301,19 @@ std::optional<MapAnimation> GetScreenAnimation(MapAnimation::Type type, ScreenBa
 std::optional<MapAnimation> GetFollowAnimation(ScreenBase const & startScreen, ScreenBase const & endScreen,
                                                m2::PointD const & userPos, m2::PointD const & endPixelPos,
                                                bool isAutoZoom, AnimationClock::time_point requestedAt,
-                                               double maxScaleDuration)
+                                               double maxScaleDuration, double minMoveDuration)
 {
-  if (IsFlightNeeded(startScreen, endScreen))
+  // Only a far jump of the followed position flies. A turn in perspective swings the screen center far around the
+  // position, which alone must not zoom out.
+  m2::PointD const startPos = startScreen.PtoG(startScreen.P3dtoP(endPixelPos));
+  auto const & rect = startScreen.PixelRectIn3d();
+  double const farM =
+      kFlyViewports * std::min(rect.SizeX(), rect.SizeY()) * std::max(startScreen.GetScale(), endScreen.GetScale());
+  if (startPos.Length(userPos) > farM && IsFlightNeeded(startScreen, endScreen))
     return MapAnimation(MapAnimation::Type::Camera, GetMoveStage(startScreen, endScreen), requestedAt);
 
   auto const stage = GetFollowStage(startScreen, userPos, endPixelPos, endScreen.GetScale(), endScreen.GetAngle(),
-                                    isAutoZoom, maxScaleDuration);
+                                    isAutoZoom, maxScaleDuration, minMoveDuration);
   if (stage.GetDuration() == 0.0)
     return {};
   return MapAnimation(MapAnimation::Type::Camera, stage, requestedAt, true /* syncArrow */);

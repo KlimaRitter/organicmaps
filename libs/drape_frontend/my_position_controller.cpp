@@ -402,6 +402,9 @@ void MyPositionController::NextMode(ScreenBase const & screen)
 
 void MyPositionController::OnLocationUpdate(location::GpsInfo const & info, bool isNavigable, ScreenBase const & screen)
 {
+  m_fixIntervalSec = m_fixTimer.ElapsedSeconds();
+  m_fixTimer.Reset();
+
   auto const oldPose = GetDrawablePose();
 
   m2::RectD const rect = mercator::MetersToXY(info.m_longitude, info.m_latitude, info.m_horizontalAccuracy);
@@ -787,7 +790,10 @@ ArrowPose MyPositionController::GetDrawablePose() const
 
 void MyPositionController::AnimateArrow(ArrowPose const & oldPose, ScreenBase const & screen)
 {
-  ArrowPose const target{AdjustPointForViewport(m_position, screen), m_drawDirection};
+  ArrowPose target{AdjustPointForViewport(m_position, screen), m_drawDirection};
+  // While navigating, the camera glides over the time to the next fix as GPS fixes come about once a second.
+  if (m_isInRouting && m_mode == location::FollowAndRotate && m_fixIntervalSec < kMaxAnimationTimeSec)
+    target.m_minMoveDuration = m_fixIntervalSec;
   m2::PointD const start(mercator::NearestWrapX(oldPose.m_position.x, target.m_position.x), oldPose.m_position.y);
   double const moveDuration = GetMoveDuration(start, target.m_position, screen);
   double const rotateDuration = GetRotateDuration(oldPose.m_azimuth, target.m_azimuth);

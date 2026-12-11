@@ -495,7 +495,8 @@ void UserEventStream::SetScreen(ScreenBase const & target, bool isAnim, std::opt
   auto animation = !isAnim ? std::optional<MapAnimation>()
                  : follow  ? GetFollowAnimation(current, target, position, target.PtoP3d(target.GtoP(position)),
                                                 false /* isAutoZoom */, m_eventTime,
-                                                inheritedScaleTime.value_or(kMaxAnimationTimeSec))
+                                                inheritedScaleTime.value_or(kMaxAnimationTimeSec),
+                                                arrowTarget ? arrowTarget->m_minMoveDuration : 0.0)
                            : GetScreenAnimation(type, current, target, m_eventTime);
   SetScreen(target, std::move(animation), arrowTarget);
 }
@@ -560,7 +561,8 @@ void UserEventStream::SetFollowAndRotate(m2::PointD const & userPos, m2::PointD 
   auto const inheritedScaleTime = keepZoom ? GetInheritedScaleTime(scale) : std::nullopt;
   SetScreen(target,
             isAnim ? GetFollowAnimation(current, target, position, pixelPos, autoScale.has_value(), m_eventTime,
-                                        inheritedScaleTime.value_or(kMaxAnimationTimeSec))
+                                        inheritedScaleTime.value_or(kMaxAnimationTimeSec),
+                                        arrowTarget ? arrowTarget->m_minMoveDuration : 0.0)
                    : std::nullopt,
             arrowTarget);
 }

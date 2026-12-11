@@ -10,6 +10,9 @@ struct ArrowPose
 {
   m2::PointD m_position;
   double m_azimuth;
+  // How long the move to this pose should last at least: the time between position fixes while following, so the
+  // map glides from one fix to the next instead of jumping and waiting.
+  double m_minMoveDuration = 0.0;
 };
 
 class ArrowAnimation : public Animation

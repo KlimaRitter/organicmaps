@@ -194,6 +194,9 @@ private:
   bool m_blockRoutingNotFollowTimer = false;
   base::Timer m_blockAutoZoomTimer;
   base::Timer m_updateLocationTimer;
+  // The time between the last two position fixes.
+  base::Timer m_fixTimer;
+  double m_fixIntervalSec = 0.0;
   double m_lastLocationTimestamp;
 
   m2::RectD m_pixelRect;
