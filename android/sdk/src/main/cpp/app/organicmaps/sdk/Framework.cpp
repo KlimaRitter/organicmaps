@@ -1491,6 +1491,32 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
                         runWaysArray.get());
 }
 
+JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetRoutePointsAtDistances(JNIEnv * env, jclass,
+                                                                                          jdoubleArray distancesMeters)
+{
+  jsize const size = env->GetArrayLength(distancesMeters);
+  std::vector<double> distances(size);
+  env->GetDoubleArrayRegion(distancesMeters, 0, size, distances.data());
+
+  auto const & routingManager = frm()->GetRoutingManager();
+  std::vector<double> latLons;
+  latLons.reserve(2 * distances.size());
+  for (double const distance : distances)
+  {
+    auto const point = routingManager.GetRoutePointAtDistance(distance);
+    if (!point)
+      return nullptr;
+    auto const latLon = mercator::ToLatLon(*point);
+    latLons.push_back(latLon.m_lat);
+    latLons.push_back(latLon.m_lon);
+  }
+
+  jdoubleArray result = env->NewDoubleArray(static_cast<jsize>(latLons.size()));
+  CHECK(result, ());
+  env->SetDoubleArrayRegion(result, 0, static_cast<jsize>(latLons.size()), latLons.data());
+  return result;
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeHighlightRouteSections(JNIEnv * env, jclass,
                                                                                jdoubleArray startEndMeters)
 {

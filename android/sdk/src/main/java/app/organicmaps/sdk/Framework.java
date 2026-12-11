@@ -319,6 +319,11 @@ public class Framework
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteSurfaceStats nativeGetRouteSurfaceStats();
 
+  // Latitude and longitude pairs of the built route at the given distances from its start in meters, or null
+  // without a route.
+  @Nullable
+  public static native double[] nativeGetRoutePointsAtDistances(@NonNull double[] distancesMeters);
+
   // Draws route sections, given as [start, end] pairs in meters, as a light line inside the route; empty clears them.
   public static native void nativeHighlightRouteSections(@NonNull double[] startEndMeters);
 
