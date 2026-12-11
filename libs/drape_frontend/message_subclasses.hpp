@@ -927,6 +927,19 @@ private:
   bool const m_allowAutoZoom;
 };
 
+class SetRoutingHeadingMessage : public Message
+{
+public:
+  explicit SetRoutingHeadingMessage(bool fromCompass) : m_fromCompass(fromCompass) {}
+
+  Type GetType() const override { return Type::SetRoutingHeading; }
+
+  bool FromCompass() const { return m_fromCompass; }
+
+private:
+  bool const m_fromCompass;
+};
+
 class Allow3dBuildingsMessage : public Message
 {
 public:

@@ -72,6 +72,7 @@ public:
     OnEnterForeground,
     SetAddNewPlaceMode,
     AllowAutoZoom,
+    SetRoutingHeading,
     RequestSymbolsSize,
     RecoverContextDependentResources,
     SetVisibleViewport,

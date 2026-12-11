@@ -324,6 +324,9 @@ public class Framework
   @Nullable
   public static native double[] nativeGetRoutePointsAtDistances(@NonNull double[] distancesMeters);
 
+  // While navigating, turn the map by the compass (true) or by the travel direction along the route (false).
+  public static native void nativeSetRoutingHeadingFromCompass(boolean fromCompass);
+
   // Screen pixel positions (x, y pairs) of latitude and longitude pairs in the current view; NaN when hidden.
   @NonNull
   public static native float[] nativeGetScreenPoints(@NonNull double[] latLons);

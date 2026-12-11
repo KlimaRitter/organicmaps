@@ -168,6 +168,7 @@ protected:
 
   drape_ptr<df::DrapeEngine> m_drapeEngine;
   double m_fontScaleFactor = 1.0;
+  bool m_routingHeadingFromCompass = false;
 
   // POC source of raster background tiles (see tileBackgroundReadFn in CreateDrapeEngine).
   std::unique_ptr<RasterTileProvider> m_rasterTileProvider;
@@ -789,6 +790,8 @@ public:
 
   bool LoadAutoZoom();
   void AllowAutoZoom(bool allowAutoZoom);
+  /// While navigating, turn the map by the compass instead of the travel direction along the route.
+  void SetRoutingHeadingFromCompass(bool fromCompass);
   void SaveAutoZoom(bool allowAutoZoom);
 
   static settings::Placement GetBookmarksTextPlacement();

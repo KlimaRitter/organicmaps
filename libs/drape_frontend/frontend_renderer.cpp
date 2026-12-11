@@ -690,6 +690,13 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     break;
   }
 
+  case Message::Type::SetRoutingHeading:
+  {
+    ref_ptr<SetRoutingHeadingMessage> const msg = message;
+    m_myPositionController->SetRoutingHeadingFromCompass(msg->FromCompass());
+    break;
+  }
+
   case Message::Type::AllowAutoZoom:
   {
     ref_ptr<AllowAutoZoomMessage> const msg = message;

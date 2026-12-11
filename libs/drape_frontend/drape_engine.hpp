@@ -210,6 +210,7 @@ public:
   void SetWidgetLayout(gui::TWidgetsLayoutInfo && info);
 
   void AllowAutoZoom(bool allowAutoZoom);
+  void SetRoutingHeadingFromCompass(bool fromCompass);
 
   void Allow3dMode(bool allowPerspectiveInNavigation, bool allow3dBuildings);
   void EnablePerspective();

@@ -1492,6 +1492,12 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
                         runWaysArray.get());
 }
 
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetRoutingHeadingFromCompass(JNIEnv *, jclass,
+                                                                                     jboolean fromCompass)
+{
+  frm()->SetRoutingHeadingFromCompass(static_cast<bool>(fromCompass));
+}
+
 JNIEXPORT jfloatArray Java_app_organicmaps_sdk_Framework_nativeGetScreenPoints(JNIEnv * env, jclass,
                                                                                jdoubleArray latLons)
 {

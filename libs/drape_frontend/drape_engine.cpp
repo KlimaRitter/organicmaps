@@ -668,6 +668,12 @@ void DrapeEngine::SetWidgetLayout(gui::TWidgetsLayoutInfo && info)
                                   make_unique_dp<GuiLayerLayoutMessage>(m_widgetsLayout), MessagePriority::Normal);
 }
 
+void DrapeEngine::SetRoutingHeadingFromCompass(bool fromCompass)
+{
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread,
+                                  make_unique_dp<SetRoutingHeadingMessage>(fromCompass), MessagePriority::Normal);
+}
+
 void DrapeEngine::AllowAutoZoom(bool allowAutoZoom)
 {
   m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<AllowAutoZoomMessage>(allowAutoZoom),

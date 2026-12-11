@@ -107,6 +107,8 @@ public:
 
   void EnablePerspectiveInRouting(bool enablePerspective);
   void EnableAutoZoomInRouting(bool enableAutoZoom);
+  /// While routing, turn the map by the phone's compass only, or by the travel direction along the route only.
+  void SetRoutingHeadingFromCompass(bool fromCompass);
 
   void StopLocationFollow();
   void NextMode(ScreenBase const & screen);
@@ -167,6 +169,7 @@ private:
 
   bool m_isInRouting = false;
   bool m_isArrowGluedInRouting = false;
+  bool m_routingHeadingFromCompass = false;
 
   bool m_needBlockAnimation;
   bool m_wasRotationInScaling;

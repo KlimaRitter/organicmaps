@@ -3276,6 +3276,13 @@ bool Framework::LoadAutoZoom()
   return allowAutoZoom;
 }
 
+void Framework::SetRoutingHeadingFromCompass(bool fromCompass)
+{
+  m_routingHeadingFromCompass = fromCompass;
+  if (m_drapeEngine != nullptr)
+    m_drapeEngine->SetRoutingHeadingFromCompass(fromCompass);
+}
+
 void Framework::AllowAutoZoom(bool allowAutoZoom)
 {
   routing::RouterType const type = m_routingManager.GetRenderRouterType();
@@ -4122,8 +4129,10 @@ void Framework::OnRouteFollow(routing::RouterType type)
   // TODO. We need to sync two enums VehicleType and RouterType to be able to pass
   // GetRoutingSettings(type).m_matchRoute to the FollowRoute() instead of |isPedestrianRoute|.
   // |isArrowGlued| parameter fully corresponds to |m_matchRoute| in RoutingSettings.
-  // For pedestrian and bicycle modes, use compass heading when stopped (isArrowGlued = false).
-  m_drapeEngine->FollowRoute(scale, scale3d, enableAutoZoom, !(isPedestrianRoute || isBicycleRoute) /* isArrowGlued */);
+  // Mixing the compass with the route direction swings the map back and forth when walking slowly, so the map
+  // follows either one.
+  m_drapeEngine->SetRoutingHeadingFromCompass(m_routingHeadingFromCompass);
+  m_drapeEngine->FollowRoute(scale, scale3d, enableAutoZoom, !m_routingHeadingFromCompass /* isArrowGlued */);
 }
 
 // RoutingManager::Delegate

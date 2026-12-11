@@ -427,7 +427,10 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info, bool
   bool const isMovingFast = info.HasSpeed() && info.m_speed > kMinSpeedThresholdMps;
   bool const glueArrowInRouting = isNavigable && m_isArrowGluedInRouting;
 
-  if ((!m_isCompassAvailable || glueArrowInRouting || isMovingFast) && info.HasBearing())
+  // In compass heading mode the route never turns the map.
+  bool const compassOnly = m_isInRouting && m_routingHeadingFromCompass && m_isCompassAvailable;
+
+  if (!compassOnly && (!m_isCompassAvailable || glueArrowInRouting || isMovingFast) && info.HasBearing())
   {
     SetDirection(math::DegToRad(info.m_bearing));
     m_lastGPSBearingTimer.Reset();
@@ -538,7 +541,8 @@ void MyPositionController::OnCompassUpdate(location::CompassInfo const & info, S
   if (m_isArrowGluedInRouting && IsInRouting())
     return;
 
-  if (m_lastGPSBearingTimer.ElapsedSeconds() < kGpsBearingLifetimeSec)
+  bool const compassOnly = m_isInRouting && m_routingHeadingFromCompass;
+  if (!compassOnly && m_lastGPSBearingTimer.ElapsedSeconds() < kGpsBearingLifetimeSec)
     return;
 
   auto const oldPose = GetDrawablePose();
@@ -808,6 +812,13 @@ void MyPositionController::EnableAutoZoomInRouting(bool enableAutoZoom)
 {
   m_enableAutoZoomInRouting = enableAutoZoom;
   ResetBlockAutoZoomTimer();
+}
+
+void MyPositionController::SetRoutingHeadingFromCompass(bool fromCompass)
+{
+  m_routingHeadingFromCompass = fromCompass;
+  if (m_isInRouting)
+    m_isArrowGluedInRouting = !fromCompass;
 }
 
 void MyPositionController::ActivateRouting(int zoomLevel, bool enableAutoZoom, bool isArrowGlued)
