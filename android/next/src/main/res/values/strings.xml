@@ -176,4 +176,26 @@
   <string name="cat_shopping_query">Shopping </string>
   <string name="cat_pharmacy">Pharmacy</string>
   <string name="cat_pharmacy_query">Pharmacy </string>
+  <string name="layer_terrain">Terrain</string>
+  <string name="layer_terrain_body">Hillshading and contour lines</string>
+  <string name="route_ascent">Ascent</string>
+  <string name="route_descent">Descent</string>
+  <string name="route_surfaces">Surfaces</string>
+  <string name="route_way_types">Way types</string>
+  <string name="route_paved_summary">Paved %1$d %% · Unpaved %2$d %%</string>
+  <string name="surface_paved_good">Smooth paved</string>
+  <string name="surface_paved_bad">Rough paved</string>
+  <string name="surface_unpaved_good">Firm unpaved</string>
+  <string name="surface_unpaved_bad">Loose or rough ground</string>
+  <string name="surface_unknown">Unknown</string>
+  <string name="way_path">Trail</string>
+  <string name="way_track">Dirt track</string>
+  <string name="way_footway">Footpath</string>
+  <string name="way_cycleway">Cycle path</string>
+  <string name="way_minor_road">Quiet street</string>
+  <string name="way_major_road">Main road</string>
+  <string name="way_steps">Steps</string>
+  <string name="way_ferry">Ferry</string>
+  <string name="way_other">Other</string>
+  <string name="nav_climb_left">to climb</string>
 </resources>

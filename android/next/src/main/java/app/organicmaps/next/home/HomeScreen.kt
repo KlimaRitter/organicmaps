@@ -81,6 +81,7 @@ import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.maplayer.isolines.IsolinesManager
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -120,6 +121,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val route = remember { RouteModel(app, sdk) }
     val saved = remember { SavedModel() }
     val downloads = remember { DownloadsModel(sdk, prefs) }
+    var terrain by remember { mutableStateOf(IsolinesManager.isEnabled()) }
 
     val stack = remember { mutableStateListOf<Screen>() }
     var forward by remember { mutableStateOf(true) }
@@ -290,7 +292,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     DownloadPrompt(downloads, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
-                    LayersButton(outdoors = prefs.outdoors, onOutdoors = prefs::updateOutdoors)
+                    LayersButton(
+                        outdoors = prefs.outdoors,
+                        onOutdoors = prefs::updateOutdoors,
+                        terrain = terrain,
+                        onTerrain = {
+                            IsolinesManager.setEnabled(it)
+                            terrain = IsolinesManager.isEnabled()
+                        },
+                    )
                 }
             }
         }

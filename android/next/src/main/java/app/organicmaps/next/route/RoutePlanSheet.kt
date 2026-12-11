@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
@@ -200,6 +202,19 @@ private fun Status(model: RouteModel, onStart: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
+                    }
+                    // Walking and cycling routes show their climb, profile and ground, like a tour planner.
+                    val altitude = model.altitude
+                    val surfaces = model.surfaces
+                    if (altitude != null || surfaces != null) {
+                        Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                            if (altitude != null) {
+                                ClimbStats(altitude, Modifier.padding(bottom = 10.dp))
+                                ElevationProfile(altitude)
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            if (surfaces != null) SurfaceBreakdown(surfaces)
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(52.dp)) {

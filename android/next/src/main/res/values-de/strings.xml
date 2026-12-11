@@ -170,4 +170,26 @@
   <string name="cat_shopping_query">Einkaufen </string>
   <string name="cat_pharmacy">Apotheke</string>
   <string name="cat_pharmacy_query">Apotheke </string>
+  <string name="layer_terrain">Gelände</string>
+  <string name="layer_terrain_body">Schummerung und Höhenlinien</string>
+  <string name="route_ascent">Anstieg</string>
+  <string name="route_descent">Abstieg</string>
+  <string name="route_surfaces">Oberflächen</string>
+  <string name="route_way_types">Wegtypen</string>
+  <string name="route_paved_summary">Befestigt %1$d %% · Unbefestigt %2$d %%</string>
+  <string name="surface_paved_good">Glatt befestigt</string>
+  <string name="surface_paved_bad">Holprig befestigt</string>
+  <string name="surface_unpaved_good">Fester Naturbelag</string>
+  <string name="surface_unpaved_bad">Loser oder rauer Untergrund</string>
+  <string name="surface_unknown">Unbekannt</string>
+  <string name="way_path">Pfad</string>
+  <string name="way_track">Feld- und Waldweg</string>
+  <string name="way_footway">Fußweg</string>
+  <string name="way_cycleway">Radweg</string>
+  <string name="way_minor_road">Ruhige Straße</string>
+  <string name="way_major_road">Hauptstraße</string>
+  <string name="way_steps">Treppen</string>
+  <string name="way_ferry">Fähre</string>
+  <string name="way_other">Sonstiges</string>
+  <string name="nav_climb_left">noch hinauf</string>
 </resources>

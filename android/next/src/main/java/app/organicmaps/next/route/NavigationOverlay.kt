@@ -66,6 +66,7 @@ import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.routing.CarDirection
 import app.organicmaps.sdk.routing.LaneInfo
 import app.organicmaps.sdk.routing.LaneWay
+import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RoutingInfo
 
 /**
@@ -103,7 +104,7 @@ fun BoxScope.NavigationOverlay(model: RouteModel, following: Boolean, onRecenter
                 RecenterPill(onRecenter)
             }
         }
-        ArrivalCard(info, onEnd = model::cancel)
+        ArrivalCard(info, model.altitude, onEnd = model::cancel)
     }
 }
 
@@ -305,7 +306,7 @@ private fun RecenterPill(onClick: () -> Unit) {
 
 /** Arrival time leads, because it's what people glance for; time and distance left follow. */
 @Composable
-private fun ArrivalCard(info: RoutingInfo?, onEnd: () -> Unit) {
+private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd: () -> Unit) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -360,18 +361,46 @@ private fun ArrivalCard(info: RoutingInfo?, onEnd: () -> Unit) {
                     Icon(Icons.Outlined.Close, stringResource(R.string.nav_end))
                 }
             }
-            val progress by animateFloatAsState(
-                ((info?.completionPercent ?: 0.0) / 100.0).toFloat(),
-                Motion.standard(),
-                label = "eta",
-            )
-            LinearProgressIndicator(
-                progress = { progress },
-                trackColor = colors.surfaceContainerHighest,
-                drawStopIndicator = {},
-                gapSize = 0.dp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 14.dp).height(4.dp),
-            )
+            val completion = ((info?.completionPercent ?: 0.0) / 100.0).toFloat()
+            if (altitude != null && altitude.size > 1) {
+                // On foot or by bike the profile doubles as progress: it shows where the climbs still are.
+                val traveled = altitude.getDistance(altitude.size - 1) * completion
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp),
+                ) {
+                    ElevationProfile(
+                        altitude,
+                        height = 36.dp,
+                        progressM = traveled,
+                        interactive = false,
+                        labels = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "↑ " + formatAltitude(remainingAscent(altitude, traveled)),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.primary,
+                        )
+                        Text(
+                            stringResource(R.string.nav_climb_left),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                val progress by animateFloatAsState(completion, Motion.standard(), label = "eta")
+                LinearProgressIndicator(
+                    progress = { progress },
+                    trackColor = colors.surfaceContainerHighest,
+                    drawStopIndicator = {},
+                    gapSize = 0.dp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 14.dp).height(4.dp),
+                )
+            }
         }
     }
 }

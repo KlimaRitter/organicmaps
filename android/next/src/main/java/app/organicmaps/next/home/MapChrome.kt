@@ -53,6 +53,7 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +63,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -200,7 +202,12 @@ private fun RoundMapButton(icon: ImageVector, description: String, onClick: () -
 }
 
 @Composable
-internal fun LayersButton(outdoors: Boolean, onOutdoors: (Boolean) -> Unit) {
+internal fun LayersButton(
+    outdoors: Boolean,
+    onOutdoors: (Boolean) -> Unit,
+    terrain: Boolean,
+    onTerrain: (Boolean) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         RoundMapButton(Icons.Outlined.Layers, stringResource(R.string.layers)) { open = true }
@@ -215,6 +222,23 @@ internal fun LayersButton(outdoors: Boolean, onOutdoors: (Boolean) -> Unit) {
                     },
                 )
             }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            // Hillshading and contour lines from the terrain data that comes with each map.
+            DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(stringResource(R.string.layer_terrain))
+                        Text(
+                            stringResource(R.string.layer_terrain_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                leadingIcon = { Icon(Icons.Outlined.Terrain, null) },
+                trailingIcon = { Switch(checked = terrain, onCheckedChange = null) },
+                onClick = { onTerrain(!terrain) },
+            )
         }
     }
 }

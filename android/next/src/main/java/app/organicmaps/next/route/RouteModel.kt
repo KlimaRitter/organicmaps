@@ -21,6 +21,8 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.routing.RouteAltitudeData
+import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
 
@@ -58,6 +60,14 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
     var end by mutableStateOf<MapObject?>(null)
         private set
 
+    /** Elevation along the built route; only walking and cycling routes carry it. */
+    var altitude by mutableStateOf<RouteAltitudeData?>(null)
+        private set
+
+    /** Route length per surface and way type. */
+    var surfaces by mutableStateOf<RouteSurfaceStats?>(null)
+        private set
+
     /** Live guidance while navigating. */
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
@@ -71,6 +81,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
         controller.restore()
         sdk.locationHelper.addListener(this)
         refresh()
+        if (controller.isBuilt && surfaces == null) loadDetails()
     }
 
     override fun onStop(owner: LifecycleOwner) {
@@ -133,6 +144,18 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
             transitSeconds = 0
         }
         if (!planning && !navigating) error = null
+        if (!controller.isBuilt) clearDetails()
+    }
+
+    private fun loadDetails() {
+        val outdoor = router == Router.Pedestrian || router == Router.Bicycle
+        altitude = if (outdoor) Framework.nativeGetRouteAltitudeData() else null
+        surfaces = if (outdoor) Framework.nativeGetRouteSurfaceStats() else null
+    }
+
+    private fun clearDetails() {
+        altitude = null
+        surfaces = null
     }
 
     override fun showRoutePlan(show: Boolean) = refresh()
@@ -179,6 +202,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
     override fun onBuiltRoute() {
         error = null
         refresh()
+        loadDetails()
     }
 
     override fun onCommonBuildError(lastResultCode: Int, lastMissingMaps: Array<String>) {
