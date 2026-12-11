@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import app.organicmaps.next.settings.Prefs
 import app.organicmaps.routing.NavigationService
 import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
@@ -25,6 +26,9 @@ import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 /** Why a route could not be built, and the maps that would fix it. */
 data class RouteError(val code: Int, val missingMaps: List<String>)
@@ -33,7 +37,7 @@ data class RouteError(val code: Int, val missingMaps: List<String>)
  * The app's single routing host: mirrors RoutingController into Compose state and runs the navigation service
  * while turn-by-turn guidance is active.
  */
-class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
+class RouteModel(private val context: Context, private val sdk: OrganicMaps, private val prefs: Prefs) :
     RoutingController.Container,
     LocationListener,
     DefaultLifecycleObserver {
@@ -67,6 +71,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
     /** Route length per surface and way type. */
     var surfaces by mutableStateOf<RouteSurfaceStats?>(null)
         private set
+
+    /** The forecast along a walking or cycling route; null for other routes. */
+    var weather by mutableStateOf<RouteWeather?>(null)
+        private set
+
+    private val scope = MainScope()
+    private var weatherJob: Job? = null
 
     /** The breakdown shown section by section on the map, if any. */
     var sections by mutableStateOf<SectionKind?>(null)
@@ -186,9 +197,34 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps) :
         val outdoor = router == Router.Pedestrian || router == Router.Bicycle
         altitude = if (outdoor) Framework.nativeGetRouteAltitudeData() else null
         surfaces = if (outdoor) Framework.nativeGetRouteSurfaceStats() else null
+        loadWeather()
+    }
+
+    fun enableWeather() {
+        prefs.updateRouteWeather(true)
+        loadWeather()
+    }
+
+    fun loadWeather() {
+        weatherJob?.cancel()
+        val outdoor = router == Router.Pedestrian || router == Router.Bicycle
+        val lengthM = surfaces?.runEndMeters?.lastOrNull() ?: altitude?.let { it.getDistance(it.size - 1) }
+        val seconds = summary?.totalTimeInSeconds
+        if (!outdoor || lengthM == null || seconds == null) {
+            weather = null
+            return
+        }
+        if (!prefs.routeWeather) {
+            weather = RouteWeather.Off
+            return
+        }
+        weather = RouteWeather.Loading
+        weatherJob = scope.launch { weather = loadRouteWeather(lengthM, seconds) }
     }
 
     private fun clearDetails() {
+        weatherJob?.cancel()
+        weather = null
         sections = null
         sectionClass = null
         altitude = null

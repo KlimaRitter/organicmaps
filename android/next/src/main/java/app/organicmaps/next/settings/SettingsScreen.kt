@@ -121,6 +121,12 @@ fun SettingsPage(prefs: Prefs, onBack: () -> Unit, onDownloads: () -> Unit) {
                     voice = it
                     TtsPlayer.setEnabled(it)
                 }
+                Toggle(
+                    stringResource(R.string.settings_route_weather),
+                    stringResource(R.string.settings_route_weather_body),
+                    prefs.routeWeather,
+                    prefs::updateRouteWeather,
+                )
                 AvoidToggle(R.string.settings_avoid_tolls, RoadType.Toll)
                 AvoidToggle(R.string.settings_avoid_motorways, RoadType.Motorway)
                 AvoidToggle(R.string.settings_avoid_ferries, RoadType.Ferry)

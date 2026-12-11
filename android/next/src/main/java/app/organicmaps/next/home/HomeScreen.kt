@@ -120,7 +120,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val search = remember { SearchModel(app, sdk) }
     val location = remember { LocationUi(app, sdk) }
     val place = remember { PlaceModel() }
-    val route = remember { RouteModel(app, sdk) }
+    val route = remember { RouteModel(app, sdk, prefs) }
     val saved = remember { SavedModel() }
     val downloads = remember { DownloadsModel(sdk, prefs) }
     var terrain by remember { mutableStateOf(IsolinesManager.isEnabled()) }

@@ -23,6 +23,15 @@ class Prefs(context: Context) {
     var autoDownloadMobile by mutableStateOf(store.getBoolean("auto_download_mobile", false))
         private set
 
+    /** Forecast along walking and cycling routes from Open-Meteo; off until the user turns it on. */
+    var routeWeather by mutableStateOf(store.getBoolean("route_weather", false))
+        private set
+
+    fun updateRouteWeather(value: Boolean) {
+        routeWeather = value
+        store.edit { putBoolean("route_weather", value) }
+    }
+
     fun updateAutoDownload(value: Boolean) {
         autoDownload = value
         store.edit { putBoolean("auto_download", value) }

@@ -293,6 +293,14 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
         )
     }
+    model.weather?.let {
+        WeatherSection(
+            it,
+            onEnable = model::enableWeather,
+            onRetry = model::loadWeather,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
+        )
+    }
     Spacer(Modifier.height(8.dp))
 }
 
