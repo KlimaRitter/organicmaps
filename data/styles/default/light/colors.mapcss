@@ -26,191 +26,191 @@
 
 /* 1.BASEMAP */
 
-@background: #EFE5CC;
+@background: #F2EFE6;
 
 /* 2.BOUNDARY */
 
-@border_country: #7A5C44;
-@border_region: #8A7258;
+@border_country: #6E6050;
+@border_region: #7E7262;
 @indigenous_lands: #734D26;
 
 /* 3.NATURAL */
 /* 3.1 Main natural */
 
-@glacier: #F5F2E6;
-@water: #B8D0C8;
-@water_bad: #A9C2B8;
-@water_intermittent: #D5E0D2;
-@river: #8FB3AE;
-@wetland: #8FA79A;
-@beach: #EED9A0;
-@barerock: #D8CBAE;
-@scree: #CFC3A8;
-@desert: #EBDDB0;
+@glacier: #FAF8F2;
+@water: #B0D1DA;
+@water_bad: #A3C4BC;
+@water_intermittent: #D4E4E3;
+@river: #86B6C7;
+@wetland: #809DA0;
+@beach: #F5E28F;
+@barerock: #D8CEB6;
+@scree: #CEC5B1;
+@desert: #ECE1B1;
 
 /*3.2 Vegetation*/
 
-@green0: #DDE0BF;
-@green1: #D7DBB6;
-@green1b: #D3D8B1;
-@green2: #CFD5AC;
-@green3: #C9D0A5;
-@green4: #C3CB9E;
-@green5: #C6CDA2;
-@forest: #BCC596;
-@green6: #7E7D3A;
-@flowers: #C9D0A5;
+@green0: #DBE6C7;
+@green1: #D4E1BE;
+@green1b: #D0DEBA;
+@green2: #CCDCB6;
+@green3: #C6D8AF;
+@green4: #C0D4A8;
+@green5: #C3D6AC;
+@forest: #BBCFA2;
+@green6: #838439;
+@flowers: #C6D8AF;
 
 /* 4.LANDUSE */
 /*4.1 Main landuse*/
 
-@pedestrian_area: #E8DCC0;
-@pedestrian_area_light: #ECE2C8;
-@platform: #E5D9BC;
-@leisure: #EDE0C1;
-@university: #EFD9B0;
-@hospital: #EBCFC0;
-@industrial: #E0D6C6;
-@sport0: #DCD3A8;
-@sport1: #D6CDA3;
-@sport2: #D0C79E;
-@parking: #E7DCC0;
-@military: #B5584A;
-@prison: #7A6E60;
-@farmland: #E9DFBE;
-@farmyard: #E6DABC;
+@pedestrian_area: #E7E2CE;
+@pedestrian_area_light: #ECE8D6;
+@platform: #E4DFCB;
+@leisure: #F0E6CF;
+@university: #F4DEB5;
+@hospital: #F2D4CC;
+@industrial: #E2DCD8;
+@sport0: #DCD6AC;
+@sport1: #D6D0A8;
+@sport2: #D0CAA2;
+@parking: #EAE4CC;
+@military: #CD4840;
+@prison: #767069;
+@farmland: #EAE5C8;
+@farmyard: #E7E0C7;
 
 /*4.2 Aerodrome*/
 
-@aerodrome0: #DCCFD6;
-@aerodrome1: #DCCFD6;
-@aerodrome2: #D8CCD2;
-@aerodrome3: #D5C9CF;
-@aerodrome4: #D2C6CC;
-@aerodrome5: #CEC2C8;
+@aerodrome0: #D8C7E4;
+@aerodrome1: #D8C7E4;
+@aerodrome2: #D4C6DE;
+@aerodrome3: #D2C5DC;
+@aerodrome4: #D0C3D8;
+@aerodrome5: #CBBFD3;
 
 /* 4.3 Barriers */
-@fence: #8A7E6A;
-@hedge: #9DA77A;
+@fence: #898379;
+@hedge: #95B07D;
 @cliff: #8C5826;
 
 /* 4.4 Buildings */
 
-@building0: #E0D1B1;
-@building1: #D9C9A8;
-@building_border0: #C6B48F;
-@building_border1: #BFAD88;
+@building0: #E1DAC4;
+@building1: #DAD3BC;
+@building_border0: #CAC2A8;
+@building_border1: #C3BBA2;
 
 /* 5.ROADS */
 /* 5.1 All roads */
 
-@trunk0: #D9A066;
-@trunk1: #E5B57E;
-@primary0:  #E2B276;
-@primary1: #EBC690;
-@primary2: #F2DAB0;
-@secondary0: #F0DDB0;
-@secondary1: #F6EACB;
-@tertiary: #FAF4E3;
-@residential: #FAF4E3;
-@pedestrian: #FAF4E3;
-@footway: #FAF4E3;
-@cycleway: #6A6FB0;
-@trunk_casing: #A87A4A;
-@primary_casing: #B89466;
-@secondary_casing: #C2A97E;
-@road_casing: #CDBB98;
-@construction: #BDB197;
-@track: #6E5A36;
-@path: #8A5A30;
+@trunk0: #E2A255;
+@trunk1: #EDBE7B;
+@primary0:  #E8B468;
+@primary1: #F0C986;
+@primary2: #F6DFAF;
+@secondary0: #F4E0AB;
+@secondary1: #FAEDCC;
+@tertiary: #FCFAF1;
+@residential: #FCFAF1;
+@pedestrian: #FCFAF1;
+@footway: #FCFAF1;
+@cycleway: #6062D8;
+@trunk_casing: #C0904C;
+@primary_casing: #CCAA72;
+@secondary_casing: #D2BE8D;
+@road_casing: #D2CAB3;
+@construction: #BCB6A0;
+@track: #685833;
+@path: #955521;
 @path_expert: #3D2617;
 @bridleway: #3D361E;
 
 /* 5.2 Bridges */
 
-@bridge_background: #F4EBD5;
-@bridge_casing: #9A8A6E;
+@bridge_background: #F4F0E0;
+@bridge_casing: #9A917E;
 
 /* 5.3 Tunnels */
 
-@trunk_tunnel: #EBCB9F;
-@trunk_tunnel_casing: #9A8A6E;
-@primary_tunnel: #F0D8B4;
-@primary_tunnel_casing: #9A8A6E;
-@secondary_tunnel: #F6EACB;
-@secondary_tunnel_casing:  #9A8A6E;
-@tertiary_tunnel: #FAF4E3;
-@tertiary_tunnel_casing:  #9A8A6E;
-@residential_tunnel: #FAF4E3;
-@residential_tunnel_casing: #9A8A6E;
+@trunk_tunnel: #F1D0A0;
+@trunk_tunnel_casing: #8D8577;
+@primary_tunnel: #F5DDB6;
+@primary_tunnel_casing: #8D8577;
+@secondary_tunnel: #FAEDCC;
+@secondary_tunnel_casing:  #8D8577;
+@tertiary_tunnel: #FCFAF1;
+@tertiary_tunnel_casing:  #8D8577;
+@residential_tunnel: #FCFAF1;
+@residential_tunnel_casing: #8D8577;
 
 /* 5.4 Piste */
 
 @piste: #C47AFF;
-@piste_novice:#5feb2e;
-@piste_easy: #0b27fb;
-@piste_intermediate: #fc0e1b;
-@piste_advanced: #0a0a0d;
+@piste_novice:#5FEB2E;
+@piste_easy: #0B27FB;
+@piste_intermediate: #FC0E1B;
+@piste_advanced: #0A0A0D;
 @piste_expert: #220625;
 @piste_freeride: #EEA500;
 
 /* 5.5 Transport */
 
-@railway_light: #A89A80;
-@railway: #8C7B62;
+@railway_light: #ADA691;
+@railway: #918874;
 @railway_tourism: #9C7D65;
-@railway_dash: #F4EBD5;
-@railway_tunnel: #9A8A6E;
-@aerialway: #4A3B2C;
-@powerline: #9C8E76;
-@tram: #7D6E58;
-@ferry: #3F6A70;
+@railway_dash: #F1ECE2;
+@railway_tunnel: #8D8577;
+@aerialway: #474038;
+@powerline: #99927E;
+@tram: #7C7469;
+@ferry: #376A80;
 
 /* 6.LABELS COLORS */
 /* 6.1 Main labels */
-@label_dark: #3A2E22;
-@label_medium: #4A3B2C;
-@label_light: #5A4A38;
-@label_halo_medium: #EFE5CC;
-@label_halo_light: #F6EEDA;
+@label_dark: #2E2822;
+@label_medium: #3E3730;
+@label_light: #4F473E;
+@label_halo_medium: #F2EFE6;
+@label_halo_light: #FAF6EC;
 
 /* 6.2 Natural labels */
 
-@water_label: #3F6A70;
-@water_label_halo: #EFE5CC;
-@park_label: #4F6234;
-@halo_park_label: #EFE5CC;
+@water_label: #376A80;
+@water_label_halo: #F2EFE6;
+@park_label: #466634;
+@halo_park_label: #F2EFE6;
 
 /* 6.3 Place labels */
 
-@city_label: #5A4A38;
-@country_label: #8A7556;
-@state_label: #8A7556;
-@district_label: #7D6A50;
-@housenumber: #75664F;
-@building_label: #6E5F4A;
-@poi_label: #4A3B2C;
-@subway_label: #3A2E22;
+@city_label: #60584F;
+@country_label: #8B8071;
+@state_label: #8B8071;
+@district_label: #7E7468;
+@housenumber: #6D6656;
+@building_label: #686052;
+@poi_label: #474038;
+@subway_label: #36302A;
 @indigenous_label: #6A512F;
 
 /* 6.4 Road labels */
 
-@shield_text: #3A2E22;
+@shield_text: #1D1711;
 @shield_text_halo: #000000;
-@shield: #F6EEDA;
-@shield_outline: #5A4A38;
+@shield: #FAF6EC;
+@shield_outline: #2D251C;
 /* blue - #2E89B0; #687E94; #598DBE; */
 
 /* 7.ISOLINES COLORS */
 
-@isoline1000: #9A7A55;
-@isoline500: #9A7A55;
-@isoline100: #9A7A55;
-@isoline50: #A88A66;
-@isoline10: #A88A66;
+@isoline1000: #726E4F;
+@isoline500: #726E4F;
+@isoline100: #726E4F;
+@isoline50: #7F805E;
+@isoline10: #7F805E;
 
-@label_isoline1000: #8A6A48;
-@label_isoline500: #8A6A48;
-@label_isoline100: #8A6A48;
-@label_isoline50: #957555;
-@label_isoline10: #957555;
+@label_isoline1000: #6A6648;
+@label_isoline500: #6A6648;
+@label_isoline100: #6A6648;
+@label_isoline50: #767556;
+@label_isoline10: #767556;
