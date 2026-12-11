@@ -118,14 +118,20 @@ fragment float4 fsRouteDash(const RouteFragment_T in [[stage_in]],
   coefs.y = 1.0 - coefs.y;
   float4 mainColor = mix(uniforms.u_color, uniforms.u_fakeColor, coefs.x);
   mainColor = mix(mainColor, uniforms.u_fakeColor, coefs.y);
-  float4 mainOutlineColor = mix(uniforms.u_outlineColor, uniforms.u_fakeOutlineColor, coefs.x);
-  mainOutlineColor = mix(mainOutlineColor, uniforms.u_fakeOutlineColor, coefs.y);
 
   float4 color = mainColor + in.color;
   color = float4(mix(color.rgb, uniforms.u_maskColor.rgb, uniforms.u_maskColor.a), color.a);
   float r = CapsuleDistance(in.lengthParams.x, abs(in.lengthParams.y), uniforms.u_routeParams.y,
                             uniforms.u_pattern);
-  return SoftRoute(color, mainOutlineColor, r);
+
+  // Elongated pills over a soft shadow, a darkened core colour, that fades out to the geometry edge.
+  constexpr float kPillEdge = 0.7;
+  constexpr float kPillShadowAlpha = 0.35;
+  float body = color.a * (1.0 - smoothstep(kPillEdge - 0.06, kPillEdge, r));
+  float shadow = color.a * kPillShadowAlpha * (1.0 - smoothstep(kPillEdge - 0.2, 1.0, r));
+  float alpha = body + shadow * (1.0 - body);
+  float3 rgb = (color.rgb * body + color.rgb * 0.3 * shadow * (1.0 - body)) / max(alpha, 1e-4);
+  return float4(rgb, alpha);
 }
 
 // RouteArrow

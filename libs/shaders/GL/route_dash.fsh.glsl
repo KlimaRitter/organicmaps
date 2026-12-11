@@ -24,10 +24,9 @@ layout (binding = 0) uniform UBO
   float u_opacity;
 };
 
-// Dashes are drawn as soft capsules: a core, a light rim and a symmetric shadow, like the solid route.
-const float kRimStart = 0.6;
-const float kLineEdge = 0.8;
-const float kShadowAlpha = 0.3;
+// Dashes are drawn as elongated pills over a soft shadow that fades out to the geometry edge.
+const float kPillEdge = 0.7;
+const float kShadowAlpha = 0.35;
 
 // Distance from the dash capsule's axis in half widths; the round caps have the line's half width.
 float capsuleDistance(float curLen, float across, float halfWidth, vec2 pattern)
@@ -48,15 +47,14 @@ void main()
   coefs.y = 1.0 - coefs.y;
   vec4 mainColor = mix(u_color, u_fakeColor, coefs.x);
   mainColor = mix(mainColor, u_fakeColor, coefs.y);
-  vec4 mainOutlineColor = mix(u_outlineColor, u_fakeOutlineColor, coefs.x);
-  mainOutlineColor = mix(mainOutlineColor, u_fakeOutlineColor, coefs.y);
   vec4 color = mainColor + v_color;
   color = vec4(mix(color.rgb, u_maskColor.rgb, u_maskColor.a), color.a);
 
   float r = capsuleDistance(v_length.x, abs(v_length.y), u_routeParams.y, u_pattern);
-  vec3 lineRgb = mix(color.rgb, mainOutlineColor.rgb, smoothstep(kRimStart - 0.05, kRimStart, r));
-  float body = color.a * (1.0 - smoothstep(kLineEdge - 0.05, kLineEdge, r));
-  float shadow = color.a * kShadowAlpha * (1.0 - smoothstep(kLineEdge - 0.15, 1.0, r));
+  float body = color.a * (1.0 - smoothstep(kPillEdge - 0.06, kPillEdge, r));
+  float shadow = color.a * kShadowAlpha * (1.0 - smoothstep(kPillEdge - 0.2, 1.0, r));
   float alpha = body + shadow * (1.0 - body);
-  v_FragColor = vec4(lineRgb * (body / max(alpha, 1e-4)), alpha);
+  // The pill over its shadow, a darkened core colour that stays soft on any map background.
+  vec3 rgb = (color.rgb * body + color.rgb * 0.3 * shadow * (1.0 - body)) / max(alpha, 1e-4);
+  v_FragColor = vec4(rgb, alpha);
 }

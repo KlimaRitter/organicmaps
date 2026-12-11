@@ -290,7 +290,7 @@ void AddSegment(m2::PointD const & destPoint, df::SubrouteStyle style, df::Subro
 
 void AddTransitPedestrianSegment(m2::PointD const & destPoint, df::Subroute & subroute)
 {
-  AddSegment(destPoint, df::SubrouteStyle(df::kRoutePedestrian, df::kRouteOutlineColor, df::RoutePattern(4.0, 2.0)),
+  AddSegment(destPoint, df::SubrouteStyle(df::kRoutePedestrian, df::kRouteOutlineColor, df::RoutePattern(6.5, 2.5)),
              subroute);
 }
 
