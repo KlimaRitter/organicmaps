@@ -319,6 +319,9 @@ public class Framework
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteSurfaceStats nativeGetRouteSurfaceStats();
 
+  // Draws route sections, given as [start, end] pairs in meters, as a light line inside the route; empty clears them.
+  public static native void nativeHighlightRouteSections(@NonNull double[] startEndMeters);
+
   /**
    * Marks the route point at the given distance on the map. Ignored while a place page is open: it owns the selection.
    *

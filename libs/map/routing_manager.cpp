@@ -641,12 +641,15 @@ void RoutingManager::RemoveRoute(bool deactivateFollowing)
       std::lock_guard<std::mutex> lockSubroutes(m_drapeSubroutesMutex);
       for (auto const & subrouteId : m_drapeSubroutes)
         lock.Get()->RemoveSubroute(subrouteId, false /* deactivateFollowing */);
+      for (auto const & subrouteId : m_highlightSubroutes)
+        lock.Get()->RemoveSubroute(subrouteId, false /* deactivateFollowing */);
     }
   }
 
   {
     std::lock_guard<std::mutex> lock(m_drapeSubroutesMutex);
     m_drapeSubroutes.clear();
+    m_highlightSubroutes.clear();
     m_transitRouteInfo = TransitRouteInfo();
   }
 }
@@ -951,6 +954,7 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
 
 void RoutingManager::FollowRoute()
 {
+  HighlightRouteSections({});
   if (IsFollowingTrack())
   {
     auto const position = GetLatestGpsPosition();
@@ -1955,7 +1959,10 @@ std::optional<route_surface::Stats> RoutingManager::GetRouteSurfaceStats() const
     // Fake segments only join the route points to the road graph.
     auto const & segment = routeSegment.GetSegment();
     if (!segment.IsRealSegment())
+    {
+      stats.AddConnector(lengthM);
       continue;
+    }
 
     auto const key = std::make_pair(segment.GetMwmId(), segment.GetFeatureId());
     auto it = cache.find(key);
@@ -1976,6 +1983,89 @@ std::optional<route_surface::Stats> RoutingManager::GetRouteSurfaceStats() const
     stats.Add(it->second, lengthM);
   }
   return stats;
+}
+
+void RoutingManager::HighlightRouteSections(std::vector<std::pair<double, double>> const & sectionsM)
+{
+  df::DrapeEngineLockGuard lock(m_drapeEngine);
+  if (!lock)
+    return;
+
+  std::lock_guard<std::mutex> lockSubroutes(m_drapeSubroutesMutex);
+  for (auto const & subrouteId : m_highlightSubroutes)
+    lock.Get()->RemoveSubroute(subrouteId, false /* deactivateFollowing */);
+  m_highlightSubroutes.clear();
+
+  auto const * route = m_routingSession.GetRoute();
+  if (sectionsM.empty() || IsPreviewingTrack() || IsRoutingFollowing() || !route || !route->IsValid())
+    return;
+
+  df::RouteType routeType;
+  std::string routeColor;
+  switch (GetRenderRouterType())
+  {
+  case RouterType::Vehicle:
+    routeType = df::RouteType::Car;
+    routeColor = df::kRouteColor;
+    break;
+  case RouterType::Pedestrian:
+    routeType = df::RouteType::Pedestrian;
+    routeColor = df::kRoutePedestrian;
+    break;
+  case RouterType::Bicycle:
+    routeType = df::RouteType::Bicycle;
+    routeColor = df::kRouteBicycle;
+    break;
+  case RouterType::Ruler:
+    routeType = df::RouteType::Ruler;
+    routeColor = df::kRouteRuler;
+    break;
+  default: return;
+  }
+
+  // Route vertices with their distances from the start in meters and in mercator.
+  auto const & segments = route->GetRouteSegments();
+  std::vector<m2::PointD> points{route->GetPoly().Front()};
+  std::vector<double> meters{0.0};
+  for (auto const & s : segments)
+  {
+    points.push_back(s.GetJunction().GetPoint());
+    meters.push_back(s.GetDistFromBeginningMeters());
+  }
+
+  auto const pointAt = [&](double distM, size_t i)
+  {
+    double const span = meters[i + 1] - meters[i];
+    double const t = span > 0.0 ? std::clamp((distM - meters[i]) / span, 0.0, 1.0) : 0.0;
+    return points[i] + (points[i + 1] - points[i]) * t;
+  };
+
+  auto constexpr kBias = 1.0;
+  for (auto const & [startM, endM] : sectionsM)
+  {
+    // The first vertex interval that ends after the section start.
+    size_t i = std::upper_bound(meters.begin(), meters.end(), startM) - meters.begin();
+    if (i == 0 || i == meters.size() || endM <= startM)
+      continue;
+    --i;
+
+    std::vector<m2::PointD> section{pointAt(startM, i)};
+    for (++i; i + 1 < meters.size() && meters[i] < endM; ++i)
+      section.push_back(points[i]);
+    section.push_back(pointAt(endM, i - 1));
+
+    auto subroute = make_unique_dp<df::Subroute>();
+    subroute->m_routeType = routeType;
+    // A zero base distance keeps the renderer from masking sections past an intermediate stop. Highlights are
+    // removed before following starts, so the passed part of the route never needs clipping.
+    // Above the active route, which is lifted by 10.
+    subroute->m_baseDepthIndex = 20.0;
+    subroute->m_polyline = m2::PolylineD(std::move(section));
+    subroute->m_headFakeDistance = -kBias;
+    subroute->m_tailFakeDistance = subroute->m_polyline.GetLength() + kBias;
+    subroute->AddStyle(df::SubrouteStyle(df::kRouteOutlineColor, routeColor));
+    m_highlightSubroutes.push_back(lock.Get()->AddSubroute(df::SubrouteConstPtr(subroute.release())));
+  }
 }
 
 std::optional<RouteElevationData> RoutingManager::GetRouteElevationData() const

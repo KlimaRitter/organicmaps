@@ -356,6 +356,8 @@ public:
   std::optional<RouteElevationData> GetRouteElevationData() const;
   // The built route's length per surface and way type; none while previewing a followed track.
   std::optional<route_surface::Stats> GetRouteSurfaceStats() const;
+  // Draws the given [start, end] route sections in meters as a light line inside the route; none clears them.
+  void HighlightRouteSections(std::vector<std::pair<double, double>> const & sectionsM);
 
   // Resolve a finite chart distance on the same geometry as GetRouteElevationData().
   // The accepted preview entry identifies its section at a shared boundary distance.
@@ -491,6 +493,7 @@ private:
   std::optional<routing::RouterType> m_lastTrackProfile;
 
   std::vector<dp::DrapeID> m_drapeSubroutes;
+  std::vector<dp::DrapeID> m_highlightSubroutes;
   mutable std::mutex m_drapeSubroutesMutex;
 
   std::unique_ptr<location::GpsInfo> m_gpsInfoCache;

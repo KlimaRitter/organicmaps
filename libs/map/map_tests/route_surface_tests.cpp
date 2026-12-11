@@ -61,4 +61,23 @@ UNIT_TEST(RouteSurface_Stats)
   TEST_ALMOST_EQUAL_ABS(stats.m_wayM[static_cast<size_t>(Way::MinorRoad)], 100.0, 1e-9, ());
   TEST_ALMOST_EQUAL_ABS(stats.m_wayM[static_cast<size_t>(Way::Cycleway)], 0.0, 1e-9, ());
 }
+
+UNIT_TEST(RouteSurface_Runs)
+{
+  route_surface::Stats stats;
+  stats.AddConnector(5.0);
+  stats.Add({Surface::PavedGood, Way::MinorRoad}, 100.0);
+  stats.Add({Surface::PavedGood, Way::MinorRoad}, 20.0);
+  stats.AddConnector(3.0);
+  stats.Add({Surface::UnpavedBad, Way::Path}, 40.0);
+  stats.AddConnector(2.0);
+
+  // Connectors join the runs they touch but not the per-class totals.
+  TEST_EQUAL(stats.m_runs.size(), 2, ());
+  TEST_ALMOST_EQUAL_ABS(stats.m_runs[0].m_endM, 128.0, 1e-9, ());
+  TEST(stats.m_runs[0].m_classes == (route_surface::Classes{Surface::PavedGood, Way::MinorRoad}), ());
+  TEST_ALMOST_EQUAL_ABS(stats.m_runs[1].m_endM, 170.0, 1e-9, ());
+  TEST_EQUAL(stats.m_runs[1].m_classes.m_way, Way::Path, ());
+  TEST_ALMOST_EQUAL_ABS(stats.m_surfaceM[static_cast<size_t>(Surface::PavedGood)], 120.0, 1e-9, ());
+}
 }  // namespace route_surface_tests

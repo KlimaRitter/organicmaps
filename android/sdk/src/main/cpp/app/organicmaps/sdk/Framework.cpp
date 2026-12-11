@@ -1453,7 +1453,7 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
     return nullptr;
 
   static jclass const statsClass = jni::GetGlobalClassRef(env, "app/organicmaps/sdk/routing/RouteSurfaceStats");
-  static jmethodID const constructor = jni::GetConstructorID(env, statsClass, "([D[D)V");
+  static jmethodID const constructor = jni::GetConstructorID(env, statsClass, "([D[D[D[I[I)V");
 
   auto const toArray = [env](auto const & values)
   {
@@ -1463,9 +1463,44 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
     env->SetDoubleArrayRegion(array, 0, size, values.data());
     return array;
   };
+  auto const toIntArray = [env](std::vector<jint> const & values)
+  {
+    jsize const size = static_cast<jsize>(values.size());
+    jintArray array = env->NewIntArray(size);
+    CHECK(array, ());
+    env->SetIntArrayRegion(array, 0, size, values.data());
+    return array;
+  };
+
+  std::vector<double> runEnds;
+  std::vector<jint> runSurfaces;
+  std::vector<jint> runWays;
+  for (auto const & run : stats->m_runs)
+  {
+    runEnds.push_back(run.m_endM);
+    runSurfaces.push_back(static_cast<jint>(run.m_classes.m_surface));
+    runWays.push_back(static_cast<jint>(run.m_classes.m_way));
+  }
+
   jni::TScopedLocalRef surfaces(env, toArray(stats->m_surfaceM));
   jni::TScopedLocalRef ways(env, toArray(stats->m_wayM));
-  return env->NewObject(statsClass, constructor, surfaces.get(), ways.get());
+  jni::TScopedLocalRef ends(env, toArray(runEnds));
+  jni::TScopedLocalRef runSurfacesArray(env, toIntArray(runSurfaces));
+  jni::TScopedLocalRef runWaysArray(env, toIntArray(runWays));
+  return env->NewObject(statsClass, constructor, surfaces.get(), ways.get(), ends.get(), runSurfacesArray.get(),
+                        runWaysArray.get());
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeHighlightRouteSections(JNIEnv * env, jclass,
+                                                                               jdoubleArray startEndMeters)
+{
+  jsize const size = env->GetArrayLength(startEndMeters);
+  std::vector<double> values(size);
+  env->GetDoubleArrayRegion(startEndMeters, 0, size, values.data());
+  std::vector<std::pair<double, double>> sections;
+  for (jsize i = 0; i + 1 < size; i += 2)
+    sections.emplace_back(values[i], values[i + 1]);
+  frm()->GetRoutingManager().HighlightRouteSections(sections);
 }
 
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeRouteSetElevationActivePoint(JNIEnv * env, jclass,

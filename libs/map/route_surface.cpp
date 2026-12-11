@@ -102,6 +102,21 @@ void Stats::Add(Classes const & classes, double meters)
   ASSERT_GREATER_OR_EQUAL(meters, 0.0, ());
   m_surfaceM[static_cast<size_t>(classes.m_surface)] += meters;
   m_wayM[static_cast<size_t>(classes.m_way)] += meters;
+
+  double const startM = m_runs.empty() ? m_leadM : m_runs.back().m_endM;
+  if (!m_runs.empty() && m_runs.back().m_classes == classes)
+    m_runs.back().m_endM += meters;
+  else
+    m_runs.push_back({startM + meters, classes});
+}
+
+void Stats::AddConnector(double meters)
+{
+  ASSERT_GREATER_OR_EQUAL(meters, 0.0, ());
+  if (m_runs.empty())
+    m_leadM += meters;
+  else
+    m_runs.back().m_endM += meters;
 }
 
 std::string DebugPrint(Surface surface)

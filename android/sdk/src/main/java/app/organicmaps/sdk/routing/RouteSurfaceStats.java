@@ -29,11 +29,24 @@ public final class RouteSurfaceStats
   @NonNull
   public final double[] wayMeters;
 
+  // The route split into runs of equal classes, in route order: where each run ends, in meters from the start,
+  // and its surface and way type indexes.
+  @NonNull
+  public final double[] runEndMeters;
+  @NonNull
+  public final int[] runSurfaces;
+  @NonNull
+  public final int[] runWays;
+
   // Called from JNI.
   @Keep
-  public RouteSurfaceStats(@NonNull double[] surfaceMeters, @NonNull double[] wayMeters)
+  public RouteSurfaceStats(@NonNull double[] surfaceMeters, @NonNull double[] wayMeters, @NonNull double[] runEndMeters,
+                           @NonNull int[] runSurfaces, @NonNull int[] runWays)
   {
     this.surfaceMeters = surfaceMeters;
     this.wayMeters = wayMeters;
+    this.runEndMeters = runEndMeters;
+    this.runSurfaces = runSurfaces;
+    this.runWays = runWays;
   }
 }
