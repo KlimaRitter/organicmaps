@@ -731,12 +731,6 @@ type amenity-bar
     symbol name=bar-m priority=4000 min_distance=12
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6000
 type amenity-bbq
-  z16
-    symbol name=bbq-m priority=450
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
-  z17
-    symbol name=bbq-m priority=450
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
   z18
     symbol name=bbq-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
@@ -1187,12 +1181,6 @@ type amenity-dojo
     symbol name=martial-arts-m priority=1250
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8750
 type amenity-drinking_water
-  z12
-    symbol name=drinking-water-s priority=3500
-  z13
-    symbol name=drinking-water-s priority=3500
-  z14
-    symbol name=drinking-water-s priority=3500
   z15
     symbol name=drinking-water-s priority=3500
   z16
@@ -1481,9 +1469,6 @@ type amenity-hospital
     symbol name=hospital-m priority=5100 min_distance=4
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-4900
 type amenity-hunting_stand
-  z17
-    symbol name=hunting-tower-m priority=2300
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-7700
   z18
     symbol name=hunting-tower-m priority=2300
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-7700
@@ -1539,12 +1524,6 @@ type amenity-kindergarten
     symbol name=kindergarten-m priority=1550
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type amenity-kneipp_water_cure
-  z15
-    symbol name=public_bath-m priority=2400
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-7600
-  z16
-    symbol name=public_bath-m priority=2400
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-7600
   z17
     symbol name=public_bath-m priority=2400
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-7600
@@ -2533,9 +2512,6 @@ type amenity-public_bookcase
     symbol name=bookcase-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
 type amenity-ranger_station
-  z14
-    symbol name=ranger-station-m priority=4400 min_distance=10
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
   z15
     symbol name=ranger-station-m priority=4400 min_distance=10
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
@@ -2647,15 +2623,6 @@ type amenity-school
     symbol name=school-m priority=1550
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type amenity-shelter
-  z12
-    symbol name=shelter-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
-  z13
-    symbol name=shelter-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
-  z14
-    symbol name=shelter-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
   z15
     symbol name=shelter-m priority=1500
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
@@ -2675,15 +2642,6 @@ type amenity-shelter
     symbol name=shelter-m priority=1500
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
 type amenity-shelter-basic_hut
-  z12
-    symbol name=alpine_hut-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
-  z13
-    symbol name=alpine_hut-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
-  z14
-    symbol name=alpine_hut-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
   z15
     symbol name=alpine_hut-m priority=3900
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
@@ -2703,15 +2661,6 @@ type amenity-shelter-basic_hut
     symbol name=alpine_hut-m priority=3900
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
 type amenity-shelter-lean_to
-  z12
-    symbol name=shelter-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
-  z13
-    symbol name=shelter-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
-  z14
-    symbol name=shelter-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
   z15
     symbol name=shelter-m priority=3900
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
@@ -2731,15 +2680,6 @@ type amenity-shelter-lean_to
     symbol name=shelter-m priority=3900
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
 type amenity-shelter-public_transport
-  z14
-    symbol name=shelter-public_transport-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
-  z15
-    symbol name=shelter-public_transport-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
-  z16
-    symbol name=shelter-public_transport-m priority=1500
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
   z17
     symbol name=shelter-public_transport-m priority=1500
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8500
@@ -2880,12 +2820,6 @@ type amenity-theatre
     symbol name=theatre-m priority=5200 min_distance=10
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-4800
 type amenity-toilets
-  z15
-    symbol name=toilets-m priority=470
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9530
-  z16
-    symbol name=toilets-m priority=470
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9530
   z17
     symbol name=toilets-m priority=470
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9530
@@ -3147,14 +3081,6 @@ type amenity-waste_transfer_station
     symbol name=recycling-m priority=850
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
 type amenity-water_point
-  z12
-    symbol name=drinking-water-s priority=3050
-  z13
-    symbol name=drinking-water-s priority=3050
-  z14
-    symbol name=drinking-water-s priority=3050
-  z15
-    symbol name=drinking-water-s priority=3050
   z16
     symbol name=drinking-water-s priority=3050
   z17
@@ -3169,18 +3095,6 @@ type amenity-water_point
     symbol name=drinking-water-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
 type amenity-water_point-drinking_water_no
-  z14
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z15
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z16
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z17
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
   z18
     symbol name=drinking-water-no-s priority=1200
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
@@ -3408,12 +3322,6 @@ type barrier-bollard
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-7700
 type barrier-border_control
-  z12
-    symbol name=bcontrol-s priority=5800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
-  z13
-    symbol name=bcontrol-s priority=5800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
   z14
     symbol name=bcontrol-s priority=5800
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
@@ -5232,6 +5140,10 @@ type highway-footway
     line width=4.2 color=#00FCFAF1 join=round cap=round dash=[10,3.5] priority=180
     path_text primary[height=10 color=#003E3730 stroke=#33FAF6EC] priority=2950
 type highway-footway-area
+  z11
+    line width=1 color=#00FCFAF1 join=round cap=butt dash=[2,1] priority=180
+  z12
+    line width=1 color=#00FCFAF1 join=round cap=butt dash=[2,1] priority=180
   z13
     line width=1 color=#00FCFAF1 join=round cap=butt dash=[2,1] priority=180
   z14
@@ -5335,6 +5247,16 @@ type highway-footway-bridge
     line width=4.2 color=#00FCFAF1 join=round cap=round dash=[10,3.5] priority=155
     path_text primary[height=10 color=#003E3730 stroke=#33FAF6EC] priority=2950
 type highway-footway-crossing
+  z11
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
+  z12
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
+  z13
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
+  z14
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
+  z15
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
   z16
     line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=330
   z17
@@ -5346,6 +5268,10 @@ type highway-footway-crossing
   z20
     line width=4.2 color=#00FCFAF1 join=round cap=round dash=[10,3.5] priority=330
 type highway-footway-sidewalk
+  z11
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=155
+  z12
+    line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=155
   z13
     line width=2 color=#00FCFAF1 join=round cap=round dash=[5,2] priority=155
   z14
@@ -8406,9 +8332,6 @@ type highway-world_towns_level
   z9
     line width=0.8 color=#00EDBE7B join=bevel cap=butt priority=310
 type historic-aircraft
-  z15
-    symbol name=aircraft-m priority=3050
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
   z16
     symbol name=aircraft-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
@@ -8425,15 +8348,6 @@ type historic-aircraft
     symbol name=aircraft-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
 type historic-anchor
-  z15
-    symbol name=anchor-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
-  z16
-    symbol name=anchor-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
-  z17
-    symbol name=anchor-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
   z18
     symbol name=anchor-m priority=210
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
@@ -8444,18 +8358,6 @@ type historic-anchor
     symbol name=anchor-m priority=210
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
 type historic-archaeological_site
-  z12
-    symbol name=archaeological-site-m priority=1550
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8450
-  z13
-    symbol name=archaeological-site-m priority=1550
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8450
-  z14
-    symbol name=archaeological-site-m priority=1550
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8450
-  z15
-    symbol name=archaeological-site-m priority=1550
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8450
   z16
     symbol name=archaeological-site-m priority=1550
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8450
@@ -8507,15 +8409,6 @@ type historic-boundary_stone
     symbol name=monument-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type historic-cannon
-  z15
-    symbol name=cannon-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
-  z16
-    symbol name=cannon-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
-  z17
-    symbol name=cannon-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
   z18
     symbol name=cannon-m priority=210
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
@@ -8907,8 +8800,6 @@ type historic-fort
     symbol name=remains-m priority=6550
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-3450
 type historic-gallows
-  z15
-    symbol name=monument-m priority=1550 min_distance=8
   z16
     symbol name=monument-m priority=1550 min_distance=8
   z17
@@ -8924,9 +8815,6 @@ type historic-gallows
     symbol name=monument-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type historic-locomotive
-  z15
-    symbol name=locomotive-m priority=3050
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
   z16
     symbol name=locomotive-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
@@ -9093,8 +8981,6 @@ type historic-monument
     symbol name=monument-m priority=4400 min_distance=12
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
 type historic-pillory
-  z15
-    symbol name=monument-m priority=1550 min_distance=8
   z16
     symbol name=monument-m priority=1550 min_distance=8
   z17
@@ -9110,9 +8996,6 @@ type historic-pillory
     symbol name=monument-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type historic-ruins
-  z15 if "name"
-    symbol name=remains-m priority=850
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
   z16 if "name"
     symbol name=remains-m priority=850
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
@@ -9154,9 +9037,6 @@ type historic-ship
     symbol name=historic-ship-m priority=3050 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-6950
 type historic-stone
-  z17
-    symbol name=stone-m priority=210
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
   z18
     symbol name=stone-m priority=210
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
@@ -9167,9 +9047,6 @@ type historic-stone
     symbol name=stone-m priority=210
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9790
 type historic-tank
-  z15
-    symbol name=tank-m priority=3050
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
   z16
     symbol name=tank-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
@@ -9186,9 +9063,6 @@ type historic-tank
     symbol name=tank-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
 type historic-tomb
-  z15
-    symbol name=tomb-m priority=1550 min_distance=8
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
   z16
     symbol name=tomb-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
@@ -9236,9 +9110,6 @@ type historic-wayside_shrine
     symbol name=wayside_shrine-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8450
 type historic-wreck
-  z15
-    symbol name=wreck-m priority=3050
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
   z16
     symbol name=wreck-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
@@ -10439,9 +10310,6 @@ type leisure-beach_resort
     symbol name=beach-m priority=3300
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-6700
 type leisure-bird_hide
-  z15
-    symbol name=bird_hide-m priority=2300 min_distance=8
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-7700
   z16
     symbol name=bird_hide-m priority=2300 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-7700
@@ -10522,12 +10390,6 @@ type leisure-escape_game
     symbol name=escape_game-m priority=1600
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8400
 type leisure-firepit
-  z16
-    symbol name=firepit-m priority=450
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
-  z17
-    symbol name=firepit-m priority=450
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
   z18
     symbol name=firepit-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
@@ -11006,12 +10868,6 @@ type leisure-park-private
     area color=#00CCDCB6 priority=-1930
     symbol name=park-m priority=100
 type leisure-picnic_table
-  z15
-    symbol name=picnic_table-m priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z16
-    symbol name=picnic_table-m priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
   z17
     symbol name=picnic_table-m priority=1200
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
@@ -11344,12 +11200,6 @@ type man_made-bridge
   z20
     area color=#33F4F0E0 priority=10
 type man_made-cairn
-  z17
-    symbol name=cairn-m priority=-9950
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-10000
-  z18
-    symbol name=cairn-m priority=-9950
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-10000
   z19
     symbol name=cairn-m priority=-9950
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-10000
@@ -11396,10 +11246,6 @@ type man_made-chimney
     symbol name=chimney-m priority=850
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9150
 type man_made-communications_tower
-  z12
-    symbol name=mast-s priority=5400
-  z13
-    symbol name=mast-s priority=5400
   z14
     symbol name=mast-s priority=5400
   z15
@@ -11482,12 +11328,6 @@ type man_made-embankment
     line width=7 color=#4DDAD3BC join=round cap=round dash=[8,4,4,3] priority=100
     path_text primary[height=10 color=#004F473E stroke=#33F2EFE6] priority=470
 type man_made-flagpole
-  z12
-    symbol name=dot-m priority=850
-  z13
-    symbol name=dot-m priority=850
-  z14
-    symbol name=dot-m priority=850
   z15
     symbol name=dot-m priority=850
   z16
@@ -11501,12 +11341,6 @@ type man_made-flagpole
   z20
     symbol name=dot-m priority=850
 type man_made-flare
-  z13
-    symbol name=mast-s priority=850
-  z14
-    symbol name=mast-s priority=850
-  z15
-    symbol name=mast-s priority=850
   z16
     symbol name=mast-s priority=850
   z17
@@ -11521,15 +11355,6 @@ type man_made-flare
     symbol name=mast-s priority=850
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
 type man_made-lighthouse
-  z11
-    symbol name=lighthouse-s priority=5400 min_distance=5
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4600
-  z12
-    symbol name=lighthouse-s priority=5400 min_distance=5
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4600
-  z13
-    symbol name=lighthouse-s priority=5400 min_distance=5
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4600
   z14
     symbol name=lighthouse-s priority=5400 min_distance=5
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-4600
@@ -11552,12 +11377,6 @@ type man_made-lighthouse
     symbol name=lighthouse-m priority=5400
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-4600
 type man_made-mast
-  z13
-    symbol name=dot-m priority=450
-  z14
-    symbol name=dot-m priority=450
-  z15
-    symbol name=dot-m priority=450
   z16
     symbol name=dot-m priority=450
   z17
@@ -11617,12 +11436,6 @@ type man_made-monitoring_station-weather
     symbol name=mast-m priority=450
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9550
 type man_made-petroleum_well
-  z14
-    symbol name=mast-s priority=120
-  z15
-    symbol name=mast-s priority=120
-  z16
-    symbol name=mast-s priority=120
   z17
     symbol name=mast-s priority=120
   z18
@@ -11679,12 +11492,6 @@ type man_made-reservoir_covered
     symbol name=reservoir_covered-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
 type man_made-silo
-  z13
-    symbol name=storage-tank-m priority=450
-  z14
-    symbol name=storage-tank-m priority=450
-  z15
-    symbol name=storage-tank-m priority=450
   z16
     symbol name=storage-tank-m priority=450
   z17
@@ -11699,12 +11506,6 @@ type man_made-silo
     symbol name=storage-tank-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
 type man_made-storage_tank
-  z13
-    symbol name=storage-tank-m priority=450
-  z14
-    symbol name=storage-tank-m priority=450
-  z15
-    symbol name=storage-tank-m priority=450
   z16
     symbol name=storage-tank-m priority=450
   z17
@@ -11729,12 +11530,6 @@ type man_made-survey_point
     symbol name=survey_point-m priority=-9950
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-10000
 type man_made-tower
-  z13
-    symbol name=mast-s priority=850
-  z14
-    symbol name=mast-s priority=850
-  z15
-    symbol name=mast-s priority=850
   z16
     symbol name=mast-s priority=850
   z17
@@ -11749,12 +11544,6 @@ type man_made-tower
     symbol name=mast-s priority=850
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
 type man_made-tower-communication
-  z13
-    symbol name=mast-s priority=850
-  z14
-    symbol name=mast-s priority=850
-  z15
-    symbol name=mast-s priority=850
   z16
     symbol name=mast-s priority=850
   z17
@@ -11768,28 +11557,7 @@ type man_made-tower-communication
   z20
     symbol name=mast-s priority=850
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9150
-type man_made-utility_pole
-  z15
-    symbol name=mast-s priority=230
-  z16
-    symbol name=mast-s priority=230
-  z17
-    symbol name=mast-s priority=230
-  z18
-    symbol name=mast-s priority=230
-  z19
-    symbol name=mast-s priority=230
-  z20
-    symbol name=mast-s priority=230
 type man_made-water_tap
-  z12
-    symbol name=drinking-water-s priority=3050
-  z13
-    symbol name=drinking-water-s priority=3050
-  z14
-    symbol name=drinking-water-s priority=3050
-  z15
-    symbol name=drinking-water-s priority=3050
   z16
     symbol name=drinking-water-s priority=3050
   z17
@@ -11804,18 +11572,6 @@ type man_made-water_tap
     symbol name=drinking-water-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
 type man_made-water_tap-drinking_water_no
-  z14
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z15
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z16
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z17
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
   z18
     symbol name=drinking-water-no-s priority=1200
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
@@ -11826,12 +11582,6 @@ type man_made-water_tap-drinking_water_no
     symbol name=drinking-water-no-m priority=1200
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
 type man_made-water_tower
-  z13
-    symbol name=storage-tank-m priority=450
-  z14
-    symbol name=storage-tank-m priority=450
-  z15
-    symbol name=storage-tank-m priority=450
   z16
     symbol name=storage-tank-m priority=450
   z17
@@ -11846,14 +11596,6 @@ type man_made-water_tower
     symbol name=storage-tank-m priority=450
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-9550
 type man_made-water_well
-  z12
-    symbol name=drinking-water-s priority=3050
-  z13
-    symbol name=drinking-water-s priority=3050
-  z14
-    symbol name=drinking-water-s priority=3050
-  z15
-    symbol name=drinking-water-s priority=3050
   z16
     symbol name=drinking-water-s priority=3050
   z17
@@ -11868,18 +11610,6 @@ type man_made-water_well
     symbol name=drinking-water-m priority=3050
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6950
 type man_made-water_well-drinking_water_no
-  z14
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z15
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z16
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
-  z17
-    symbol name=drinking-water-no-s priority=1200
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
   z18
     symbol name=drinking-water-no-s priority=1200
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8800
@@ -13701,39 +13431,43 @@ type piste:type-downhill-advanced
     line width=1.8 color=#800A0A0D join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-downhill-advanced-area
+  z12
+    line width=1 color=#C00A0A0D join=bevel cap=butt priority=15
   z13
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=butt priority=15
   z14
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=butt priority=15
   z15
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=butt priority=15
   z16
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=round priority=15
   z17
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=round priority=15
   z18
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=round priority=15
   z19
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=round priority=15
   z20
-    area color=#D90A0A0D priority=15
+    line width=1 color=#C00A0A0D join=round cap=round priority=15
 type piste:type-downhill-area
+  z12
+    line width=1 color=#C0C47AFF join=bevel cap=butt priority=15
   z13
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z14
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z15
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z16
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z17
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z18
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z19
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z20
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
 type piste:type-downhill-easy
   z12
     line width=1 color=#990B27FB join=round cap=butt priority=120
@@ -13760,22 +13494,24 @@ type piste:type-downhill-easy
     line width=1.8 color=#800B27FB join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-downhill-easy-area
+  z12
+    line width=1 color=#C00B27FB join=bevel cap=butt priority=15
   z13
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=butt priority=15
   z14
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=butt priority=15
   z15
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=butt priority=15
   z16
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=round priority=15
   z17
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=round priority=15
   z18
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=round priority=15
   z19
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=round priority=15
   z20
-    area color=#D90B27FB priority=15
+    line width=1 color=#C00B27FB join=round cap=round priority=15
 type piste:type-downhill-expert
   z12
     line width=1 color=#99220625 join=round cap=butt priority=120
@@ -13802,22 +13538,24 @@ type piste:type-downhill-expert
     line width=1.8 color=#80220625 join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-downhill-expert-area
+  z12
+    line width=1 color=#C0220625 join=bevel cap=butt priority=15
   z13
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=butt priority=15
   z14
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=butt priority=15
   z15
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=butt priority=15
   z16
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=round priority=15
   z17
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=round priority=15
   z18
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=round priority=15
   z19
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=round priority=15
   z20
-    area color=#D9220625 priority=15
+    line width=1 color=#C0220625 join=round cap=round priority=15
 type piste:type-downhill-freeride
   z12
     line width=1 color=#99EEA500 join=round cap=butt priority=120
@@ -13869,22 +13607,24 @@ type piste:type-downhill-intermediate
     line width=1.8 color=#80FC0E1B join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-downhill-intermediate-area
+  z12
+    line width=1 color=#C0FC0E1B join=bevel cap=butt priority=15
   z13
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=butt priority=15
   z14
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=butt priority=15
   z15
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=butt priority=15
   z16
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=round priority=15
   z17
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=round priority=15
   z18
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=round priority=15
   z19
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=round priority=15
   z20
-    area color=#D9FC0E1B priority=15
+    line width=1 color=#C0FC0E1B join=round cap=round priority=15
 type piste:type-downhill-novice
   z12
     line width=1 color=#995FEB2E join=round cap=butt priority=120
@@ -13911,22 +13651,24 @@ type piste:type-downhill-novice
     line width=1.8 color=#4D5FEB2E join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-downhill-novice-area
+  z12
+    line width=1 color=#C05FEB2E join=bevel cap=butt priority=15
   z13
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=butt priority=15
   z14
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=butt priority=15
   z15
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=butt priority=15
   z16
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=round priority=15
   z17
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=round priority=15
   z18
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=round priority=15
   z19
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=round priority=15
   z20
-    area color=#C05FEB2E priority=15
+    line width=1 color=#C05FEB2E join=round cap=round priority=15
 type piste:type-hike
   z12
     line width=0.9 color=#99C47AFF join=round cap=butt dash=[3.5,2] priority=120
@@ -14028,22 +13770,24 @@ type piste:type-sled
     line width=1.8 color=#80C47AFF join=round cap=round priority=120
     path_text primary[height=12 color=#002E2822 stroke=#4DFAF6EC] priority=2770
 type piste:type-sled-area
+  z12
+    line width=1 color=#C0C47AFF join=bevel cap=butt priority=15
   z13
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z14
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z15
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=butt priority=15
   z16
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z17
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z18
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z19
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
   z20
-    area color=#D9C47AFF priority=15
+    line width=1 color=#C0C47AFF join=round cap=round priority=15
 type piste:type-snow_park
   z13
     area color=#CCC47AFF priority=15
@@ -14927,21 +14671,6 @@ type power-generator-wind
     symbol name=wind_turbine-m priority=120
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-9880
 type power-line
-  z13
-    line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#9999927E join=round cap=round priority=350
-  z14
-    line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#9999927E join=round cap=round priority=350
-  z15
-    line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#9999927E join=round cap=round priority=350
-  z16
-    line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#9999927E join=round cap=round priority=350
-  z17
-    line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#9999927E join=round cap=round priority=350
   z18
     line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
     line width=1 color=#9999927E join=round cap=round priority=350
@@ -14951,25 +14680,6 @@ type power-line
   z20
     line width=4 color=#8099927E join=round cap=round dash=[1,80] priority=340
     line width=1 color=#9999927E join=round cap=round priority=350
-type power-minor_line
-  z15
-    line width=4 color=#6699927E join=round cap=butt dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=butt priority=350
-  z16
-    line width=4 color=#6699927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=round priority=350
-  z17
-    line width=4 color=#6699927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=round priority=350
-  z18
-    line width=4 color=#6699927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=round priority=350
-  z19
-    line width=4 color=#6699927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=round priority=350
-  z20
-    line width=4 color=#6699927E join=round cap=round dash=[1,80] priority=340
-    line width=1 color=#6699927E join=round cap=round priority=350
 type power-plant
   z15
     area color=#00E2DCD8 priority=-1950
@@ -23964,12 +23674,6 @@ type sport-yoga
     symbol name=yoga-m priority=1610 min_distance=10
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-8390
 type tourism-alpine_hut
-  z11
-    symbol name=alpine_hut-s priority=5800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
-  z12
-    symbol name=alpine_hut-s priority=5800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
   z13
     symbol name=alpine_hut-s priority=5800
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-4200
@@ -24143,13 +23847,6 @@ type tourism-attraction
   z20
     symbol name=tourism-m priority=4300 min_distance=24
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-5700
-type tourism-camp_pitch
-  z18
-    caption primary[height=10 color=#006D6656] priority=3300
-  z19
-    caption primary[height=10 color=#006D6656] priority=3300
-  z20
-    caption primary[height=10 color=#006D6656] priority=3300
 type tourism-camp_site
   z13
     area color=#00F0E6CF priority=-1830
@@ -24178,15 +23875,6 @@ type tourism-camp_site
     symbol name=campsite-m priority=3800
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
 type tourism-caravan_site
-  z13
-    symbol name=caravan_site-m priority=3800
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
-  z14
-    symbol name=caravan_site-m priority=3800
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
-  z15
-    symbol name=caravan_site-m priority=3800
-    caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
   z16
     symbol name=caravan_site-m priority=3800
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
@@ -24203,12 +23891,6 @@ type tourism-caravan_site
     symbol name=caravan_site-m priority=3800
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-6200
 type tourism-chalet
-  z14
-    symbol name=alpine_hut-m priority=3800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6200
-  z15
-    symbol name=alpine_hut-m priority=3800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6200
   z16
     symbol name=alpine_hut-m priority=3800
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6200
@@ -24356,12 +24038,6 @@ type tourism-information-map
     symbol name=map-m priority=-9950 min_distance=10
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-10000
 type tourism-information-office
-  z13
-    symbol name=information-office-m priority=4400 min_distance=10
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
-  z14
-    symbol name=information-office-m priority=4400 min_distance=10
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
   z15
     symbol name=information-office-m priority=4400 min_distance=10
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
@@ -24381,12 +24057,6 @@ type tourism-information-office
     symbol name=information-office-m priority=4400 min_distance=10
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-5600
 type tourism-information-visitor_centre
-  z13
-    symbol name=information-office-m priority=4400 min_distance=10
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
-  z14
-    symbol name=information-office-m priority=4400 min_distance=10
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
   z15
     symbol name=information-office-m priority=4400 min_distance=10
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-5600
@@ -24447,12 +24117,6 @@ type tourism-museum
     symbol name=museum-m priority=5200 min_distance=12
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-4800
 type tourism-picnic_site
-  z14
-    symbol name=picnic-m priority=1800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8200
-  z15
-    symbol name=picnic-m priority=1800
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-8200
   z16
     symbol name=picnic-m priority=1800
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-8200
@@ -24496,15 +24160,6 @@ type tourism-theme_park
     symbol name=theme_park-m priority=5200 min_distance=24
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-4800
 type tourism-viewpoint
-  z11
-    symbol name=viewpoint-s priority=4950 min_distance=8
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5050
-  z12
-    symbol name=viewpoint-s priority=4950 min_distance=8
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5050
-  z13
-    symbol name=viewpoint-s priority=4950 min_distance=8
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-5050
   z14
     symbol name=viewpoint-s priority=4950 min_distance=8
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-5050
@@ -24527,9 +24182,6 @@ type tourism-viewpoint
     symbol name=viewpoint-m priority=4950 min_distance=8
     caption primary[height=11 color=#00474038 dy=1 optional] priority=-5050
 type tourism-wilderness_hut
-  z12
-    symbol name=alpine_hut-m priority=3900
-    caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
   z13
     symbol name=alpine_hut-m priority=3900
     caption primary[height=10 color=#00474038 dy=1 optional] priority=-6100
