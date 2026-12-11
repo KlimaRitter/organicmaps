@@ -216,4 +216,10 @@
   <string name="way_ferry">Ferry</string>
   <string name="way_other">Other</string>
   <string name="nav_climb_left">to climb</string>
+  <string name="nav_climb_ahead">In %1$s: climb %2$s · up to %3$d %%</string>
+  <string name="nav_climb_now">Climbing: %1$s to go · up to %2$d %%</string>
+  <string name="route_weather_on_map">On map</string>
+  <string name="route_weather_source_short">Open-Meteo.com</string>
+  <string name="weather_legend_temperature">Temperature</string>
+  <string name="weather_legend_rain">Rain chance</string>
 </resources>

@@ -205,6 +205,11 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         loadWeather()
     }
 
+    /** Whether the forecast is pinned to the route on the map. */
+    val weatherOnMap get() = prefs.weatherOnMap
+
+    fun showWeatherOnMap(value: Boolean) = prefs.updateWeatherOnMap(value)
+
     fun loadWeather() {
         weatherJob?.cancel()
         val outdoor = router == Router.Pedestrian || router == Router.Bicycle

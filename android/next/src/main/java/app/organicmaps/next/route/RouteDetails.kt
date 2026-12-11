@@ -93,6 +93,44 @@ fun remainingAscent(data: RouteAltitudeData, traveledM: Double): Int {
     return ascent.roundToInt()
 }
 
+/** The next real climb ahead: where it starts (0 when already on it), how high it goes and its steepest part. */
+data class Climb(val inM: Double, val riseM: Int, val maxGrade: Int)
+
+private const val CLIMB_MIN_RISE = 15
+private const val CLIMB_DROP_END = 10
+private const val GRADE_MIN_RUN = 20.0
+
+fun nextClimb(data: RouteAltitudeData, traveledM: Double): Climb? {
+    var i = 1
+    while (i < data.size) {
+        if (data.getDistance(i) <= traveledM || data.getAltitude(i) <= data.getAltitude(i - 1)) {
+            i++
+            continue
+        }
+        // A climb runs until the way has dropped clearly below its highest point.
+        val start = i - 1
+        var peak = start
+        var maxGrade = 0.0
+        var j = i
+        while (j < data.size && data.getAltitude(j) > data.getAltitude(peak) - CLIMB_DROP_END) {
+            if (data.getAltitude(j) > data.getAltitude(peak)) peak = j
+            val run = data.getDistance(j) - data.getDistance(j - 1)
+            if (run >= GRADE_MIN_RUN) {
+                maxGrade = maxOf(maxGrade, (data.getAltitude(j) - data.getAltitude(j - 1)) / run * 100)
+            }
+            j++
+        }
+        val fromM = maxOf(data.getDistance(start), traveledM)
+        val baseAlt = if (data.getDistance(start) >= traveledM) data.getAltitude(start) else altitudeAt(data, traveledM)
+        val rise = data.getAltitude(peak) - baseAlt
+        if (rise >= CLIMB_MIN_RISE && data.getDistance(peak) > traveledM) {
+            return Climb(fromM - traveledM, rise, maxGrade.roundToInt())
+        }
+        i = maxOf(j, i + 1)
+    }
+    return null
+}
+
 @Composable
 fun ClimbStats(data: RouteAltitudeData, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {

@@ -296,8 +296,10 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
     model.weather?.let {
         WeatherSection(
             it,
+            onMap = model.weatherOnMap,
             onEnable = model::enableWeather,
             onRetry = model::loadWeather,
+            onToggleMap = model::showWeatherOnMap,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
         )
     }

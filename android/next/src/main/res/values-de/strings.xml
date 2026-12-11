@@ -210,4 +210,10 @@
   <string name="way_ferry">Fähre</string>
   <string name="way_other">Sonstiges</string>
   <string name="nav_climb_left">noch hinauf</string>
+  <string name="nav_climb_ahead">In %1$s: Anstieg %2$s · bis %3$d %%</string>
+  <string name="nav_climb_now">Anstieg: noch %1$s · bis %2$d %%</string>
+  <string name="route_weather_on_map">Auf der Karte</string>
+  <string name="route_weather_source_short">Open-Meteo.com</string>
+  <string name="weather_legend_temperature">Temperatur</string>
+  <string name="weather_legend_rain">Regenrisiko</string>
 </resources>

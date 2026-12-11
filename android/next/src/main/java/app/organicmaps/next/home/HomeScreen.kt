@@ -71,6 +71,8 @@ import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
+import app.organicmaps.next.route.RouteWeather
+import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.SavedListPage
 import app.organicmaps.next.saved.SavedListsPage
 import app.organicmaps.next.saved.SavedModel
@@ -278,6 +280,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             widgetInsets = widgetInsets,
             modifier = Modifier.fillMaxSize(),
         )
+
+        val weather = route.weather
+        if (prefs.weatherOnMap && (planning || navigating) && weather is RouteWeather.Ready) {
+            val lengthM = weather.places.lastOrNull()?.sample?.distanceM ?: 0.0
+            WeatherMapLabels(
+                weather,
+                traveledM = if (navigating) lengthM * (route.info?.completionPercent ?: 0.0) / 100 else null,
+            )
+        }
 
         // Top chrome: search, categories, the download prompt and layers.
         AnimatedVisibility(

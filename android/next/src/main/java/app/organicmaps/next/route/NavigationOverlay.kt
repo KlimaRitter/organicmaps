@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -71,6 +72,7 @@ import app.organicmaps.sdk.routing.LaneInfo
 import app.organicmaps.sdk.routing.LaneWay
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RoutingInfo
+import kotlin.math.roundToInt
 
 /**
  * Turn-by-turn guidance over the moving map: the next manoeuvre on top, speed and arrival at the bottom, and a
@@ -119,7 +121,7 @@ fun BoxScope.NavigationOverlay(
                 onCovered((root - it.positionInRoot().y).toInt())
             },
         ) {
-            ArrivalCard(info, model.altitude, onEnd = model::cancel)
+            ArrivalCard(info, model.altitude, model.weather as? RouteWeather.Ready, onEnd = model::cancel)
         }
     }
 }
@@ -135,6 +137,7 @@ private fun TurnCard(info: RoutingInfo, pedestrian: Boolean) {
         }
     val lanes = if (pedestrian) emptyList() else info.lanes?.toList().orEmpty()
     val then = info.nextCarDirection?.takeIf { !pedestrian && info.hasNextNextTurn() }
+    val thenStreet = info.nextNextStreet?.takeIf { it.isNotBlank() && it != info.nextStreet }
     val tint = MaterialTheme.colorScheme.onPrimary
 
     Surface(
@@ -203,7 +206,7 @@ private fun TurnCard(info: RoutingInfo, pedestrian: Boolean) {
             }
 
             AnimatedVisibility(
-                visible = lanes.isNotEmpty() || then != null,
+                visible = lanes.isNotEmpty() || then != null || thenStreet != null,
                 enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
                 exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
             ) {
@@ -215,15 +218,29 @@ private fun TurnCard(info: RoutingInfo, pedestrian: Boolean) {
                         .background(Color.Black.copy(alpha = 0.14f))
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                 ) {
-                    if (lanes.isNotEmpty()) Lanes(lanes, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+                    if (lanes.isNotEmpty()) {
+                        Lanes(lanes, Modifier.weight(1f))
+                    } else if (thenStreet == null) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    Text(
+                        stringResource(R.string.nav_then),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.alpha(0.8f),
+                    )
                     then?.let {
-                        Text(
-                            stringResource(R.string.nav_then),
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.alpha(0.8f),
-                        )
                         Spacer(Modifier.width(6.dp))
-                        Icon(painterResource(it.turnRes), null, Modifier.size(24.dp))
+                        Icon(painterResource(it.turnRes), null, Modifier.size(22.dp))
+                    }
+                    if (lanes.isEmpty() && thenStreet != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            thenStreet,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
@@ -320,9 +337,17 @@ private fun RecenterPill(onClick: () -> Unit) {
     }
 }
 
-/** Arrival time leads, because it's what people glance for; time and distance left follow. */
+/**
+ * Arrival time leads, because it's what people glance for; time, distance and the weather now follow. On foot or
+ * by bike the elevation profile doubles as progress, with a word on the next climb.
+ */
 @Composable
-private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd: () -> Unit) {
+private fun ArrivalCard(
+    info: RoutingInfo?,
+    altitude: RouteAltitudeData?,
+    weather: RouteWeather.Ready?,
+    onEnd: () -> Unit,
+) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -331,11 +356,8 @@ private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd:
         shadowElevation = 10.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 22.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
-            ) {
+        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 14.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
                 val seconds = info?.totalTimeInSeconds ?: 0
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -353,14 +375,14 @@ private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd:
                         )
                     }
                     if (info != null) {
-                        Text(
-                            listOfNotNull(
-                                formatDuration(context, seconds),
-                                info.distToTarget?.takeIf { it.isValid }?.toString(context),
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurfaceVariant,
-                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            InfoChip(formatDuration(context, seconds))
+                            info.distToTarget?.takeIf { it.isValid }?.let { InfoChip(it.toString(context)) }
+                            weather?.at(System.currentTimeMillis())?.let {
+                                InfoChip("${it.temperature.roundToInt()}°", weatherIcon(it.code))
+                            }
+                        }
                     }
                 }
                 val interaction = remember { MutableInteractionSource() }
@@ -379,15 +401,12 @@ private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd:
             }
             val completion = ((info?.completionPercent ?: 0.0) / 100.0).toFloat()
             if (altitude != null && altitude.size > 1) {
-                // On foot or by bike the profile doubles as progress: it shows where the climbs still are.
                 val traveled = altitude.getDistance(altitude.size - 1) * completion
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp),
-                ) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(end = 8.dp)) {
                     ElevationProfile(
                         altitude,
-                        height = 36.dp,
+                        height = 64.dp,
                         progressM = traveled,
                         interactive = false,
                         labels = false,
@@ -407,17 +426,57 @@ private fun ArrivalCard(info: RoutingInfo?, altitude: RouteAltitudeData?, onEnd:
                         )
                     }
                 }
+                nextClimb(altitude, traveled)?.let { climb ->
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        if (climb.inM < 30) {
+                            stringResource(R.string.nav_climb_now, formatAltitude(climb.riseM), climb.maxGrade)
+                        } else {
+                            stringResource(
+                                R.string.nav_climb_ahead,
+                                formatLength(climb.inM, context),
+                                formatAltitude(climb.riseM),
+                                climb.maxGrade,
+                            )
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onTertiaryContainer,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .fillMaxWidth()
+                            .background(colors.tertiaryContainer, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
+                }
             } else {
                 val progress by animateFloatAsState(completion, Motion.standard(), label = "eta")
+                Spacer(Modifier.height(12.dp))
                 LinearProgressIndicator(
                     progress = { progress },
                     trackColor = colors.surfaceContainerHighest,
                     drawStopIndicator = {},
                     gapSize = 0.dp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 14.dp).height(4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(end = 8.dp).height(4.dp),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun InfoChip(text: String, icon: ImageVector? = null) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(colors.surfaceContainerHigh, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        icon?.let {
+            Icon(it, null, Modifier.size(15.dp), tint = colors.primary)
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
     }
 }
 

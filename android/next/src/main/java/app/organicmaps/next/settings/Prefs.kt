@@ -27,6 +27,14 @@ class Prefs(context: Context) {
     var routeWeather by mutableStateOf(store.getBoolean("route_weather", false))
         private set
 
+    var weatherOnMap by mutableStateOf(store.getBoolean("weather_on_map", false))
+        private set
+
+    fun updateWeatherOnMap(value: Boolean) {
+        weatherOnMap = value
+        store.edit { putBoolean("weather_on_map", value) }
+    }
+
     fun updateRouteWeather(value: Boolean) {
         routeWeather = value
         store.edit { putBoolean("route_weather", value) }
