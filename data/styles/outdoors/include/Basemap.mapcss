@@ -131,25 +131,22 @@ line|z18-[man_made=cutline],
 
 /* 8.3 Barriers, cliffs */
 
-line|z15-[barrier=fence],
-line|z15-[barrier=wall],
-{color: @fence; width: 1; opacity: 0.7;}
-line|z17[barrier=fence],
-line|z17[barrier=wall],
-{width: 1.3; opacity: 0.8;}
+/* Fences and walls are noise on a hiking map until zoomed in close. */
+line|z15-16[barrier=fence],
+line|z15-16[barrier=wall],
+line|z15-17[barrier=guard_rail],
+line|z15-17[barrier=jersey_barrier],
+{width: 0;}
+line|z17-[barrier=fence],
+line|z17-[barrier=wall],
+{color: @fence; width: 1; opacity: 0.45;}
 line|z18-[barrier=fence],
 line|z18-[barrier=wall],
-{width: 1.5; opacity: 1;}
+{width: 1.3; opacity: 0.7;}
 
-line|z15-[barrier=guard_rail],
-line|z15-[barrier=jersey_barrier],
-{color: @fence; width: 1; opacity: 0.5;}
-line|z17[barrier=guard_rail],
-line|z17[barrier=jersey_barrier],
-{width: 1.3; opacity: 0.6;}
 line|z18-[barrier=guard_rail],
 line|z18-[barrier=jersey_barrier],
-{width: 1.5; opacity: 0.8;}
+{color: @fence; width: 1.3; opacity: 0.5;}
 
 line|z15-[barrier=ditch],
 {width: 1.8; opacity: 0.8; color: @cliff; dashes: 0.9,0.9;}

@@ -30,9 +30,18 @@ line|z11-[isoline=step_500],
 line|z13-[isoline=step_100],
 {text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline100;}
 
-line|z15-[isoline=step_50],
-line|z15-[isoline=zero],
+line|z16-[isoline=step_50],
+line|z16-[isoline=zero],
 {text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline50;}
 
-line|z16-[isoline=step_10],
+line|z18-[isoline=step_10],
 {text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline10;}
+
+/* House numbers only when zoomed in close. */
+node|z16-17[addr:housenumber][addr:street],
+node|z16-17[addr:housenumber][addr:street]::int_name,
+{text: none;}
+
+/* Fewer contour labels: 10 m steps only when zoomed in close. */
+line|z15-17[isoline=step_10],
+{text: none;}
