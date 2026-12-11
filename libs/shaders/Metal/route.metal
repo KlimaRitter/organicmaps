@@ -124,11 +124,11 @@ fragment float4 fsRouteDash(const RouteFragment_T in [[stage_in]],
   float r = CapsuleDistance(in.lengthParams.x, abs(in.lengthParams.y), uniforms.u_routeParams.y,
                             uniforms.u_pattern);
 
-  // Elongated pills over a soft shadow, a darkened core colour, that fades out to the geometry edge.
+  // Elongated pills on a soft shadow band, a darkened core colour, under the whole line.
   constexpr float kPillEdge = 0.7;
   constexpr float kPillShadowAlpha = 0.35;
   float body = color.a * (1.0 - smoothstep(kPillEdge - 0.06, kPillEdge, r));
-  float shadow = color.a * kPillShadowAlpha * (1.0 - smoothstep(kPillEdge - 0.2, 1.0, r));
+  float shadow = color.a * kPillShadowAlpha * (1.0 - smoothstep(kPillEdge - 0.2, 1.0, abs(in.lengthParams.y)));
   float alpha = body + shadow * (1.0 - body);
   float3 rgb = (color.rgb * body + color.rgb * 0.3 * shadow * (1.0 - body)) / max(alpha, 1e-4);
   return float4(rgb, alpha);
