@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Working title until the app has its own name. -->
-  <string name="app_name" translatable="false">Maps Next</string>
+  <string name="app_name" translatable="false">Fernweh</string>
 
   <string name="loading_maps">Getting your maps ready…</string>
   <string name="init_failed_title">The app can\'t start</string>
