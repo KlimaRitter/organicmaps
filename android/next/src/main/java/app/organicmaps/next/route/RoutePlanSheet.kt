@@ -267,14 +267,18 @@ private fun DragHandle(modifier: Modifier) {
     }
 }
 
-/** Summary first, so the smallest detent still answers "how long?"; then the plan and the tour details. */
+/** Summary and way of travel first, so the smallest detent answers "how long, and how?"; then plan and details. */
 @Composable
 private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: (Int) -> Unit) {
-    Column(Modifier.onPlaced { onPeekEnd((it.positionInParent().y + it.size.height).toInt()) }) {
-        Status(model)
-    }
+    Status(model)
     Spacer(Modifier.height(12.dp))
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+    // The way of travel stays in the smallest detent: switching it is the first thing a plan is for.
+    SingleChoiceSegmentedButtonRow(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .onPlaced { onPeekEnd((it.positionInParent().y + it.size.height).toInt()) },
+    ) {
         Modes.forEachIndexed { i, (router, icon, label) ->
             SegmentedButton(
                 selected = model.router == router,

@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.organicmaps.next.R
@@ -76,7 +79,7 @@ fun RouteTiles(model: RouteModel, onOpen: (RouteTile) -> Unit, modifier: Modifie
     if (altitude == null && surfaces == null && weather == null) return
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
         altitude?.let {
-            Tile(RouteTile.Elevation, "↑ " + formatAltitude(it.totalAscent), { onOpen(RouteTile.Elevation) }) {
+            Tile(RouteTile.Elevation, upAndDown(it), { onOpen(RouteTile.Elevation) }) {
                 Sparkline(it)
             }
         }
@@ -140,13 +143,24 @@ private fun androidx.compose.foundation.layout.RowScope.Tile(
     ) {
         Text(stringResource(tile.label), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         Box(Modifier.fillMaxWidth().height(22.dp), contentAlignment = Alignment.CenterStart) { graphic() }
-        Text(
+        val style = MaterialTheme.typography.titleSmall
+        // Shrinks before it cuts, so "↑ 120 ↓ 340 m" stays whole in a quarter of the width.
+        BasicText(
             value,
-            style = MaterialTheme.typography.titleSmall,
+            style = style.copy(color = colors.onSurface),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
         )
     }
+}
+
+/** "↑15 ↓32 m": both ways in the width of a tile, the unit said once. */
+private fun upAndDown(data: RouteAltitudeData): String {
+    val up = formatAltitude(data.totalAscent)
+    val down = formatAltitude(data.totalDescent)
+    val unit = down.takeLastWhile { !it.isDigit() }
+    return "↑" + up.removeSuffix(unit).trim() + " ↓" + down
 }
 
 @Composable
