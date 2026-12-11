@@ -1,0 +1,412 @@
+/*
+  Calm outdoors look. Imported last, so it overrides the rest of the style.
+  1. Points: everything but a short list of outdoor essentials is hidden; those use the soft calm-* plaques.
+  2. Areas: flat tints only, no hatching.
+  3. Lines: paths and tracks as soft solid lines, cliffs as a shaded edge, fainter contours.
+*/
+node|z10-[shop],
+area|z10-[shop],
+node|z10-[craft],
+area|z10-[craft],
+node|z10-[office],
+area|z10-[office],
+node|z10-[amenity],
+area|z10-[amenity],
+node|z10-[tourism],
+area|z10-[tourism],
+node|z10-[leisure],
+area|z10-[leisure],
+node|z10-[historic],
+area|z10-[historic],
+node|z10-[man_made],
+area|z10-[man_made],
+node|z10-[sport],
+area|z10-[sport],
+node|z10-[healthcare],
+area|z10-[healthcare],
+node|z10-[barrier],
+area|z10-[barrier],
+{icon-image: none; text: none;}
+
+node|z10-[shop]::int_name,
+area|z10-[shop]::int_name,
+node|z10-[craft]::int_name,
+area|z10-[craft]::int_name,
+node|z10-[office]::int_name,
+area|z10-[office]::int_name,
+node|z10-[amenity]::int_name,
+area|z10-[amenity]::int_name,
+node|z10-[tourism]::int_name,
+area|z10-[tourism]::int_name,
+node|z10-[leisure]::int_name,
+area|z10-[leisure]::int_name,
+node|z10-[historic]::int_name,
+area|z10-[historic]::int_name,
+node|z10-[man_made]::int_name,
+area|z10-[man_made]::int_name,
+node|z10-[sport]::int_name,
+area|z10-[sport]::int_name,
+node|z10-[healthcare]::int_name,
+area|z10-[healthcare]::int_name,
+node|z10-[barrier]::int_name,
+area|z10-[barrier]::int_name,
+{text: none;}
+
+node|z10-[tourism=information],
+area|z10-[tourism=information],
+node|z10-[historic=memorial],
+area|z10-[historic=memorial],
+node|z10-[historic=wayside_cross],
+area|z10-[historic=wayside_cross],
+node|z10-[historic=wayside_shrine],
+area|z10-[historic=wayside_shrine],
+node|z10-[man_made=cross],
+area|z10-[man_made=cross],
+node|z10-[historic=boundary_stone],
+area|z10-[historic=boundary_stone],
+node|z10-[historic=stone],
+area|z10-[historic=stone],
+node|z10-[amenity=hunting_stand],
+area|z10-[amenity=hunting_stand],
+node|z10-[man_made=survey_point],
+area|z10-[man_made=survey_point],
+node|z10-[barrier],
+area|z10-[barrier],
+node|z10-[amenity=bench],
+area|z10-[amenity=bench],
+node|z10-[amenity=waste_basket],
+area|z10-[amenity=waste_basket],
+node|z10-[amenity=bicycle_parking],
+area|z10-[amenity=bicycle_parking],
+node|z10-[amenity=post_box],
+area|z10-[amenity=post_box],
+node|z10-[amenity=vending_machine],
+area|z10-[amenity=vending_machine],
+node|z10-[amenity=recycling],
+area|z10-[amenity=recycling],
+node|z10-[man_made=flagpole],
+area|z10-[man_made=flagpole],
+node|z10-[man_made=mast],
+area|z10-[man_made=mast],
+node|z10-[man_made=street_cabinet],
+area|z10-[man_made=street_cabinet],
+{icon-image: none; text: none;}
+
+node|z10-[tourism=information]::int_name,
+area|z10-[tourism=information]::int_name,
+node|z10-[historic=memorial]::int_name,
+area|z10-[historic=memorial]::int_name,
+node|z10-[historic=wayside_cross]::int_name,
+area|z10-[historic=wayside_cross]::int_name,
+node|z10-[historic=wayside_shrine]::int_name,
+area|z10-[historic=wayside_shrine]::int_name,
+node|z10-[man_made=cross]::int_name,
+area|z10-[man_made=cross]::int_name,
+node|z10-[historic=boundary_stone]::int_name,
+area|z10-[historic=boundary_stone]::int_name,
+node|z10-[historic=stone]::int_name,
+area|z10-[historic=stone]::int_name,
+node|z10-[amenity=hunting_stand]::int_name,
+area|z10-[amenity=hunting_stand]::int_name,
+node|z10-[man_made=survey_point]::int_name,
+area|z10-[man_made=survey_point]::int_name,
+node|z10-[barrier]::int_name,
+area|z10-[barrier]::int_name,
+node|z10-[amenity=bench]::int_name,
+area|z10-[amenity=bench]::int_name,
+node|z10-[amenity=waste_basket]::int_name,
+area|z10-[amenity=waste_basket]::int_name,
+node|z10-[amenity=bicycle_parking]::int_name,
+area|z10-[amenity=bicycle_parking]::int_name,
+node|z10-[amenity=post_box]::int_name,
+area|z10-[amenity=post_box]::int_name,
+node|z10-[amenity=vending_machine]::int_name,
+area|z10-[amenity=vending_machine]::int_name,
+node|z10-[amenity=recycling]::int_name,
+area|z10-[amenity=recycling]::int_name,
+node|z10-[man_made=flagpole]::int_name,
+area|z10-[man_made=flagpole]::int_name,
+node|z10-[man_made=mast]::int_name,
+area|z10-[man_made=mast]::int_name,
+node|z10-[man_made=street_cabinet]::int_name,
+area|z10-[man_made=street_cabinet]::int_name,
+{text: none;}
+
+node|z10-[amenity=shelter][shelter_type=public_transport],
+{icon-image: none; text: none;}
+
+node|z11-17[leisure=nature_reserve],
+area|z11-17[leisure=nature_reserve],
+{text: name;}
+
+line|z14-[barrier=fence],
+line|z14-[barrier=wall],
+line|z14-[barrier=guard_rail],
+line|z14-[barrier=jersey_barrier],
+{width: 0;}
+
+node|z16-[addr:housenumber][addr:street],
+node|z16-[addr:housenumber][addr:street]::int_name,
+{text: none;}
+
+line|z15-[isoline=step_10],
+{text: none;}
+
+line|z13-[isoline=step_50],
+line|z13-[isoline=zero],
+{text: none;}
+
+line|z13-15[isoline=step_100],
+{text: none;}
+line|z10-[power=line],
+{text: none;}
+
+
+/* 1. Outdoor essentials, on soft round plaques. */
+
+node|z13-[natural=peak],
+{icon-image: calm-peak-m.svg;}
+node|z14-[natural=saddle],
+node|z14-[mountain_pass],
+{icon-image: calm-pass-m.svg;}
+node|z14-[natural=cave_entrance],
+area|z14-[natural=cave_entrance],
+{icon-image: calm-cave-m.svg;}
+node|z14-[waterway=waterfall],
+area|z14-[waterway=waterfall],
+{icon-image: calm-waterfall-m.svg;}
+
+node|z14-[tourism=viewpoint],
+{icon-image: calm-viewpoint-m.svg; text: name;}
+node|z13-[tourism=alpine_hut],
+area|z13-[tourism=alpine_hut],
+node|z13-[tourism=wilderness_hut],
+area|z13-[tourism=wilderness_hut],
+node|z15-[amenity=shelter][shelter_type=basic_hut],
+{icon-image: calm-hut-m.svg; text: name;}
+node|z15-[amenity=shelter],
+area|z15-[amenity=shelter],
+{icon-image: calm-shelter-m.svg; text: name;}
+node|z15-[amenity=shelter][shelter_type=basic_hut],
+{icon-image: calm-hut-m.svg;}
+node|z10-[amenity=shelter][shelter_type=public_transport],
+{icon-image: none; text: none;}
+node|z15-[amenity=drinking_water],
+area|z15-[amenity=drinking_water],
+{icon-image: calm-water-m.svg; text: name;}
+node|z14-[tourism=camp_site],
+area|z14-[tourism=camp_site],
+{icon-image: calm-camp-m.svg; text: name;}
+
+node|z13-[historic=castle],
+area|z13-[historic=castle],
+{icon-image: calm-castle-m.svg; text: name;}
+node|z15-[tourism=attraction],
+area|z15-[tourism=attraction],
+{icon-image: calm-sight-m.svg; text: name;}
+
+node|z16-[amenity=restaurant],
+area|z16-[amenity=restaurant],
+node|z16-[amenity=biergarten],
+area|z16-[amenity=biergarten],
+{icon-image: calm-food-m.svg; text: name;}
+node|z16-[amenity=cafe],
+area|z16-[amenity=cafe],
+{icon-image: calm-cafe-m.svg; text: name;}
+node|z16-[tourism=hotel],
+area|z16-[tourism=hotel],
+node|z16-[tourism=guest_house],
+area|z16-[tourism=guest_house],
+node|z16-[tourism=hostel],
+area|z16-[tourism=hostel],
+{icon-image: calm-hotel-m.svg; text: name;}
+node|z17-[amenity=toilets],
+area|z17-[amenity=toilets],
+{icon-image: calm-toilets-m.svg;}
+
+/* 2. Areas: no hatching, which the engine draws for these types whenever they have a fill. */
+
+area|z8-[leisure=nature_reserve],
+area|z8-[boundary=national_park],
+area|z8-[boundary=protected_area],
+area|z8-[boundary=aboriginal_lands],
+area|z8-[landuse=military],
+area|z8-[amenity=prison],
+area|z13-[piste:type=downhill],
+area|z13-[piste:type=sled],
+area|z13-[piste:type=snow_park],
+{fill-opacity: 0;}
+
+/* Protected areas get a soft wide seam instead of a dashed border. */
+line|z8-[leisure=nature_reserve],
+line|z8-[boundary=national_park],
+line|z8-[boundary=protected_area][protect_class=1],
+{color: @calm_reserve; opacity: 0.18; dashes: none; casing-width: 0; linecap: round; width: 2;}
+line|z12-[leisure=nature_reserve],
+line|z12-[boundary=national_park],
+line|z12-[boundary=protected_area][protect_class=1],
+{width: 4;}
+line|z15-[leisure=nature_reserve],
+line|z15-[boundary=national_park],
+line|z15-[boundary=protected_area][protect_class=1],
+{width: 6;}
+line|z8-[boundary=aboriginal_lands],
+{width: 0;}
+
+/* 3. Lines: one soft system for everything walked or ridden off-road. */
+
+line|z11-[highway=path],
+line|z11-[highway=footway],
+line|z12-[highway=steps],
+line|z12-[highway=ladder],
+line|z11-[highway=bridleway],
+line|z12-[piste:type=hike],
+{color: @calm_path; opacity: 1; dashes: none; casing-width: 0; linecap: round;}
+line|z11-[highway=path][_path_grade=difficult],
+{color: @calm_path_difficult;}
+line|z11-[highway=path][_path_grade=expert],
+{color: @calm_path_expert;}
+line|z11-[highway=track],
+{color: @calm_track; opacity: 1; dashes: none; casing-width: 0; linecap: round;}
+line|z11-[highway=cycleway],
+{color: @calm_cycle; opacity: 1; dashes: none; casing-width: 0; linecap: round;}
+line|z11-[highway=path][bicycle=designated]::cycleline,
+line|z11-[highway=footway][bicycle=designated]::cycleline,
+{width: 0;}
+/* In towns footways are many and short: keep them light. */
+line|z11-[highway=footway],
+{color: @calm_footway;}
+
+line|z11[highway=path],
+line|z11[highway=footway],
+line|z11[highway=bridleway],
+line|z11[highway=cycleway],
+{width: 0.7; opacity: 0.6;}
+line|z11[highway=track],
+{width: 0.9; opacity: 0.6;}
+line|z12[highway=path],
+line|z12[highway=footway],
+line|z12[highway=steps],
+line|z12[highway=ladder],
+line|z12[highway=bridleway],
+line|z12[highway=cycleway],
+line|z12[piste:type=hike],
+{width: 0.8; opacity: 0.75;}
+line|z12[highway=track],
+{width: 1; opacity: 0.75;}
+line|z13[highway=path],
+line|z13[highway=footway],
+line|z13[highway=steps],
+line|z13[highway=ladder],
+line|z13[highway=bridleway],
+line|z13[highway=cycleway],
+line|z13[piste:type=hike],
+{width: 1;}
+line|z13[highway=track],
+{width: 1.2;}
+line|z14[highway=path],
+line|z14[highway=footway],
+line|z14[highway=steps],
+line|z14[highway=ladder],
+line|z14[highway=bridleway],
+line|z14[highway=cycleway],
+line|z14[piste:type=hike],
+{width: 1.2;}
+line|z14[highway=track],
+{width: 1.5;}
+line|z15[highway=path],
+line|z15[highway=footway],
+line|z15[highway=steps],
+line|z15[highway=ladder],
+line|z15[highway=bridleway],
+line|z15[highway=cycleway],
+line|z15[piste:type=hike],
+{width: 1.5;}
+line|z15[highway=track],
+{width: 1.9;}
+line|z16[highway=path],
+line|z16[highway=footway],
+line|z16[highway=steps],
+line|z16[highway=ladder],
+line|z16[highway=bridleway],
+line|z16[highway=cycleway],
+line|z16[piste:type=hike],
+{width: 1.8;}
+line|z16[highway=track],
+{width: 2.3;}
+line|z17[highway=path],
+line|z17[highway=footway],
+line|z17[highway=steps],
+line|z17[highway=ladder],
+line|z17[highway=bridleway],
+line|z17[highway=cycleway],
+line|z17[piste:type=hike],
+{width: 2.2;}
+line|z17[highway=track],
+{width: 2.8;}
+line|z18-[highway=path],
+line|z18-[highway=footway],
+line|z18-[highway=steps],
+line|z18-[highway=ladder],
+line|z18-[highway=bridleway],
+line|z18-[highway=cycleway],
+line|z18-[piste:type=hike],
+{width: 2.6;}
+line|z18-[highway=track],
+{width: 3.3;}
+
+/* Cliffs: a soft shaded edge instead of saw teeth. */
+line|z12-[natural=cliff],
+line|z12-[natural=earth_bank],
+{color: @cliff; dashes: none; linecap: round; opacity: 0.3; width: 1.2;}
+line|z14[natural=cliff],
+line|z14[natural=earth_bank],
+{width: 1.6;}
+line|z15[natural=cliff],
+line|z15[natural=earth_bank],
+{width: 2.2;}
+line|z16[natural=cliff],
+line|z16[natural=earth_bank],
+{width: 2.8; opacity: 0.35;}
+line|z17-[natural=cliff],
+line|z17-[natural=earth_bank],
+{width: 3.6; opacity: 0.35;}
+line|z15-[barrier=ditch],
+{dashes: none; opacity: 0.35; width: 1;}
+
+/* Ski runs: a thin hint instead of broad colored bands. */
+line|z12-[piste:type=downhill],
+line|z12-[piste:type=sled],
+line|z12-[piste:type=nordic],
+line|z12-[piste:type=skitour],
+line|z15-[piste:type=connection],
+{opacity: 0.25; width: 1; dashes: none; casing-width: 0;}
+
+/* Fainter contours. */
+line|z10-[isoline=step_1000],
+line|z10-[isoline=step_500],
+{opacity: 0.35;}
+line|z11-[isoline=step_100],
+{opacity: 0.3;}
+line|z13-[isoline=step_50],
+line|z15-[isoline=zero],
+line|z15-[isoline=step_10],
+{opacity: 0.2;}
+
+/* Pedestrian streets and old walls: plain soft lines, no dashes. */
+line|z13-[highway=pedestrian],
+line|z13-[highway=ford],
+{dashes: none; color: @calm_footway; opacity: 1;}
+line|z13-[barrier=city_wall],
+line|z13-[historic=citywalls],
+{dashes: none; opacity: 0.3;}
+
+/* Power lines cut straight across the landscape: leave them out. */
+line|z10-[power=line],
+line|z10-[power=minor_line],
+{width: 0;}
+line|z10-[power=line]::dash,
+line|z10-[power=minor_line]::dash,
+{width: 0;}
+line|z10-[power=line],
+{text: none;}

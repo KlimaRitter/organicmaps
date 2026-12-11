@@ -41,3 +41,12 @@
 @railway: #818071;
 @railway_dark: #767566;
 @railway_dash: #F5F5F5;
+
+/* Calm look (see include/Calm.mapcss) */
+@calm_path: #9C6B47;
+@calm_path_difficult: #86593A;
+@calm_path_expert: #6E4A33;
+@calm_track: #9B8A68;
+@calm_footway: #C8B79C;
+@calm_cycle: #6E7BC4;
+@calm_reserve: #5E7A55;

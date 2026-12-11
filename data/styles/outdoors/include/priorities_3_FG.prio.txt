@@ -40,21 +40,21 @@ aerialway-t-bar                                     # line z13- (also has line::
 aerialway-zip_line                                  # line z13- (also has line::dash z13-, pathtext z15-)
 === 370
 
-historic-citywalls                                  # line z14- (also has pathtext z16-)
+historic-citywalls                                  # line z14-
 === 360
 
-power-line                                          # line z13- (also has line::dash z13-, pathtext z15-)
-power-minor_line                                    # line z15- (also has line::dash z15-)
+power-line                                          # WARNING: no style defined (the type will be not included into map data)
+power-minor_line                                    # WARNING: no style defined (the type will be not included into map data)
 === 350
 
-power-line::dash                                    # line::dash z13- (also has line z13-, pathtext z15-)
-power-minor_line::dash                              # line::dash z15- (also has line z15-)
+power-line::dash                                    # WARNING: no style defined (the type will be not included into map data)
+power-minor_line::dash                              # WARNING: no style defined (the type will be not included into map data)
 === 340
 
 highway-cycleway                                    # line z11- (also has pathtext z13-)
 highway-cycleway-bridge                             # line z11- (also has line::bridgeblack z17-, line::bridgewhite z15-, pathtext z13-)
 highway-cycleway-tunnel                             # line z11- (also has line::tunnelBackground z17-, line::tunnelCasing z17-, pathtext z13-)
-highway-footway-crossing                            # line z16-
+highway-footway-crossing                            # line z11-
 highway-ladder                                      # line z12- (also has icon z16-)
 highway-steps                                       # line z12- (also has pathtext z13-)
 highway-steps-bridge                                # line z12- (also has line::bridgeblack z17-, line::bridgewhite z15-, pathtext z13-)
@@ -63,12 +63,12 @@ hwtag-oneway::arrows                                # line::arrows z15-
 waterway-weir                                       # line z14- (also has pathtext z15-)
 === 330
 
-barrier-city_wall                                   # line z14- (also has pathtext z16-)
-barrier-fence                                       # line z17-
-barrier-guard_rail                                  # line z18-
+barrier-city_wall                                   # line z14-
+barrier-fence                                       # WARNING: no style defined (the type will be not included into map data)
+barrier-guard_rail                                  # WARNING: no style defined (the type will be not included into map data)
 barrier-hedge                                       # line z16-
-barrier-jersey_barrier                              # line z18- (also has icon z18-, caption(optional) z18-)
-barrier-wall                                        # line z17-
+barrier-jersey_barrier                              # WARNING: no style defined (the type will be not included into map data)
+barrier-wall                                        # WARNING: no style defined (the type will be not included into map data)
 railway-funicular                                   # line z12-
 railway-funicular-bridge                            # line z12- (also has line::bridgeblack z17-, line::bridgewhite z14-)
 railway-funicular-tunnel                            # line z12-
@@ -314,10 +314,10 @@ highway-bridleway                                   # line z11- (also has pathte
 highway-bridleway-bridge                            # line z11- (also has line::bridgeblack z17-, line::bridgewhite z15-, pathtext z13-)
 highway-bridleway-tunnel                            # line z11- (also has line::tunnelBackground z17-, line::tunnelCasing z17-, pathtext z13-)
 highway-footway                                     # line z11- (also has pathtext z13-)
-highway-footway-area                                # area z14-
-highway-footway-bicycle                             # line z11- (also has line::cycleline z13-, pathtext z13-)
+highway-footway-area                                # line z11- and area z14-
+highway-footway-bicycle                             # line z11- (also has pathtext z13-)
 highway-path                                        # line z11- (also has pathtext z13-)
-highway-path-bicycle                                # line z11- (also has line::cycleline z12-, pathtext z13-)
+highway-path-bicycle                                # line z11- (also has pathtext z13-)
 highway-path-difficult                              # line z11- (also has pathtext z13-)
 highway-path-expert                                 # line z11- (also has pathtext z13-)
 highway-raceway                                     # line z14- (also has pathtext z16-)
@@ -328,12 +328,12 @@ highway-track-no-access                             # line z11- (also has pathte
 highway-track-tunnel                                # line z11- (also has line::tunnelBackground z17-, line::tunnelCasing z17-, pathtext z13-)
 === 180
 
-highway-footway-bicycle::cycleline                  # line::cycleline z13- (also has line z11-, pathtext z13-)
-highway-path-bicycle::cycleline                     # line::cycleline z12- (also has line z11-, pathtext z13-)
+highway-footway-bicycle::cycleline                  # WARNING: no drule defined for the priority (also has line z11-, pathtext z13-)
+highway-path-bicycle::cycleline                     # WARNING: no drule defined for the priority (also has line z11-, pathtext z13-)
 === 170
 
 highway-construction                                # line z11- (also has pathtext z15-)
-leisure-track                                       # line z15- (also has caption z16-)
+leisure-track                                       # line z15-
 railway-abandoned                                   # line z13-
 railway-construction                                # line z13-
 railway-disused                                     # line z13-
@@ -348,7 +348,7 @@ railway-preserved-tunnel                            # line z13-
 === 160
 
 highway-footway-bridge                              # line z11- (also has line::bridgeblack z17-, line::bridgewhite z15-, pathtext z13-)
-highway-footway-sidewalk                            # line z13-
+highway-footway-sidewalk                            # line z11-
 highway-footway-tunnel                              # line z11- (also has line::tunnelBackground z17-, line::tunnelCasing z17-, pathtext z13-)
 highway-path-bridge                                 # line z11- (also has line::bridgeblack z17-, line::bridgewhite z15-, pathtext z13-)
 highway-path-horse                                  # line z11- (also has pathtext z13-)
@@ -478,7 +478,7 @@ landuse-garages                                     # area z13- (also has captio
 === 110
 
 barrier-retaining_wall                              # line z16-
-man_made-embankment                                 # line z16- (also has pathtext z18-)
+man_made-embankment                                 # line z16-
 natural-cliff                                       # line z12- (also has pathtext z14-)
 natural-earth_bank                                  # line z12-
 === 100
@@ -497,12 +497,12 @@ aeroway-taxiway                                     # line z14-
 barrier-ditch                                       # line z15-
 === 70
 
-isoline-step_10                                     # line z15- (also has pathtext z18-)
-isoline-step_100                                    # line z11- (also has pathtext z13-)
+isoline-step_10                                     # line z15-
+isoline-step_100                                    # line z11- (also has pathtext z16-)
 isoline-step_1000                                   # line z10- (also has pathtext z10-)
-isoline-step_50                                     # line z13- (also has pathtext z16-)
+isoline-step_50                                     # line z13-
 isoline-step_500                                    # line z10- (also has pathtext z11-)
-isoline-zero                                        # line z15- (also has pathtext z15-)
+isoline-zero                                        # line z15-
 === 60
 
 natural-wetland                                     # area z11- (also has caption z16-)
@@ -510,30 +510,30 @@ natural-wetland-bog                                 # area z11- (also has captio
 natural-wetland-marsh                               # area z11- (also has caption z16-)
 === 40
 
-man_made-breakwater                                 # line z14- and area z12- (also has caption z17-)
-man_made-pier                                       # line z14- and area z12- (also has caption z17-)
+man_made-breakwater                                 # line z14- and area z12-
+man_made-pier                                       # line z14- and area z12-
 waterway-dam                                        # line z14- and area z14- (also has pathtext z15-)
 === 30
 
-landuse-military                                    # area z12- (also has icon z16-, caption(optional) z17-)
-landuse-military-danger_area                        # area z8- (also has icon z16-, caption(optional) z17-)
+landuse-military                                    # WARNING: no drule defined for the priority (also has icon z16-, caption(optional) z17-)
+landuse-military-danger_area                        # WARNING: no drule defined for the priority (also has icon z16-, caption(optional) z17-)
 === 25
 
-amenity-prison                                      # area z12- (also has icon z17-, caption(optional) z17-)
-boundary-aboriginal_lands                           # line z8- and area z8-16 (also has caption z8-16)
-boundary-national_park                              # line z8- and area z8-17 (also has icon z10-17, caption z8-9, caption(optional) z11-17)
-boundary-protected_area-1                           # line z8- and area z8-17 (also has icon z10-17, caption z8-9, caption(optional) z11-17)
-leisure-nature_reserve                              # area z8-17 (also has icon z10-17, caption z9, caption(optional) z11-17)
+amenity-prison                                      # WARNING: no style defined (the type will be not included into map data)
+boundary-aboriginal_lands                           # WARNING: no drule defined for the priority (also has caption z8-16)
+boundary-national_park                              # line z8- (also has icon z10-17, caption z8-9, caption(optional) z11-17)
+boundary-protected_area-1                           # line z8- (also has icon z10-17, caption z8-9, caption(optional) z11-17)
+leisure-nature_reserve                              # line z8- (also has caption z9,11-17)
 === 20
 
-piste:type-downhill-advanced-area                   # area z13-
-piste:type-downhill-area                            # area z13-
-piste:type-downhill-easy-area                       # area z13-
-piste:type-downhill-expert-area                     # area z13-
-piste:type-downhill-intermediate-area               # area z13-
-piste:type-downhill-novice-area                     # area z13-
-piste:type-sled-area                                # area z13-
-piste:type-snow_park                                # area z13- (also has caption z15-)
+piste:type-downhill-advanced-area                   # line z12-
+piste:type-downhill-area                            # line z12-
+piste:type-downhill-easy-area                       # line z12-
+piste:type-downhill-expert-area                     # line z12-
+piste:type-downhill-intermediate-area               # line z12-
+piste:type-downhill-novice-area                     # line z12-
+piste:type-sled-area                                # line z12-
+piste:type-snow_park                                # WARNING: no drule defined for the priority (also has caption z15-)
 === 15
 
 man_made-bridge                                     # area z14-
