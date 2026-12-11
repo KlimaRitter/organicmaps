@@ -24,7 +24,7 @@ named-colors:
   BookmarkTeal #0000A58C
   BookmarkYellow #00FFC800
   GuiText #244D4D4D/#4DFFFFFF
-  MyPositionAccuracy #E12F6B3A/#E69FD3A0
+  MyPositionAccuracy #FF2F6B3A/#FF9FD3A0
   PoiDeletedMask #B3FFFFFF
   RoadShieldBlackText #00000000/#00212121
   RoadShieldBlueBackground #001A5EC1/#00294C88
