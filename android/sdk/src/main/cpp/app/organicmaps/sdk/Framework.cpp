@@ -63,6 +63,7 @@
 #include "ge0/url_generator.hpp"
 
 #include <functional>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -1489,6 +1490,29 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
   jni::TScopedLocalRef runWaysArray(env, toIntArray(runWays));
   return env->NewObject(statsClass, constructor, surfaces.get(), ways.get(), ends.get(), runSurfacesArray.get(),
                         runWaysArray.get());
+}
+
+JNIEXPORT jfloatArray Java_app_organicmaps_sdk_Framework_nativeGetScreenPoints(JNIEnv * env, jclass,
+                                                                               jdoubleArray latLons)
+{
+  jsize const size = env->GetArrayLength(latLons);
+  std::vector<double> input(size);
+  env->GetDoubleArrayRegion(latLons, 0, size, input.data());
+
+  std::vector<float> pixels(size, std::numeric_limits<float>::quiet_NaN());
+  for (jsize i = 0; i + 1 < size; i += 2)
+  {
+    if (auto const pixel = frm()->GtoScreen(mercator::FromLatLon(input[i], input[i + 1])))
+    {
+      pixels[i] = static_cast<float>(pixel->x);
+      pixels[i + 1] = static_cast<float>(pixel->y);
+    }
+  }
+
+  jfloatArray result = env->NewFloatArray(size);
+  CHECK(result, ());
+  env->SetFloatArrayRegion(result, 0, size, pixels.data());
+  return result;
 }
 
 JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetRoutePointsAtDistances(JNIEnv * env, jclass,

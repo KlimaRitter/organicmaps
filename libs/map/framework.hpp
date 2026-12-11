@@ -584,6 +584,8 @@ public:
                          bool trackVisibleViewport = false);
 
   m2::RectD GetCurrentViewport() const;
+  /// Pixel position of a mercator point in the current view, 3D included; nullopt behind the horizon.
+  std::optional<m2::PointD> GtoScreen(m2::PointD const & pt) const;
   /// The terrain hillshade light (the desktop ALT+SHIFT hotkeys, see DrapeEngine): azimuth
   /// degrees clockwise from north towards the light, altitude degrees above the
   /// horizon, and the shadow gamma (the gentle slopes lift, 1 = linear).

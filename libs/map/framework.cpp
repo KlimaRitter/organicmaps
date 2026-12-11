@@ -1305,6 +1305,17 @@ m2::RectD Framework::GetCurrentViewport() const
   return m_currentModelView.ClipRect();
 }
 
+std::optional<m2::PointD> Framework::GtoScreen(m2::PointD const & pt) const
+{
+  auto const & screen = m_currentModelView;
+  m2::PointD const pixel = screen.GtoP(pt);
+  if (!screen.isPerspective())
+    return pixel;
+  if (screen.IsReverseProjection3d(pixel))
+    return std::nullopt;
+  return screen.PtoP3d(pixel);
+}
+
 void Framework::SetTerrainLight(double azimuthDeg, double altitudeDeg, double shadowGamma)
 {
   // The shading divides by both sin(altitude) and 1 - sin(altitude) (see terrain_shade.vsh.glsl).

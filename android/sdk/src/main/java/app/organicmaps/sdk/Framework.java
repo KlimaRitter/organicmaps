@@ -324,6 +324,10 @@ public class Framework
   @Nullable
   public static native double[] nativeGetRoutePointsAtDistances(@NonNull double[] distancesMeters);
 
+  // Screen pixel positions (x, y pairs) of latitude and longitude pairs in the current view; NaN when hidden.
+  @NonNull
+  public static native float[] nativeGetScreenPoints(@NonNull double[] latLons);
+
   // Draws route sections, given as [start, end] pairs in meters, as a light line inside the route; empty clears them.
   public static native void nativeHighlightRouteSections(@NonNull double[] startEndMeters);
 
