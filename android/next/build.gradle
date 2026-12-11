@@ -6,7 +6,7 @@ plugins {
 apply from: "${rootProject.rootDir}/groovy/common-config.gradle"
 
 // The redesigned app: a new Compose UI on top of the Organic Maps SDK.
-// Build: `./gradlew :next:assembleDebug -Parm64`.
+// Build: `./gradlew :next:assembleDebug -Parm64`, or `:next:assembleFast` for an optimised core.
 android {
   namespace = 'app.organicmaps.next'
   enableKotlin = true
@@ -26,6 +26,13 @@ android {
   buildTypes {
     debug {
       applicationIdSuffix = '.debug'
+    }
+    // The debug app with the optimised core, for judging speed and smoothness: installs over the debug build.
+    fast {
+      initWith debug
+      debuggable = false
+      jniDebuggable = false
+      matchingFallbacks = ['release']
     }
     release {
       // Signed with the debug key until the app gets its own release identity.

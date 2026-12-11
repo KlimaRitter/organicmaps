@@ -22,6 +22,7 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.routing.JunctionInfo
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
@@ -176,16 +177,39 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     private fun beginDemo() {
         demoPending = false
-        // Metres per one-second step: a little faster than real life, so a test takes minutes, not an hour.
+        // Metres per one-second step: a little faster than real life, so a test takes minutes, not an hour. Bikes stay
+        // under 20 km/h, where the navigation zoom is fixed.
         val step = when (router) {
             Router.Vehicle -> 16.0
-            Router.Bicycle -> 7.0
+            Router.Bicycle -> 5.0
             Router.Pedestrian -> 3.0
             else -> 8.0
         }
-        val points = Framework.nativeGetRouteJunctionPoints(step) ?: return
+        val points = evenlySpaced(Framework.nativeGetRouteJunctionPoints(1.0) ?: return, step)
         sdk.locationHelper.startNavigationSimulation(points)
         demo = true
+    }
+
+    /**
+     * Picks points [stepM] apart from a dense polyline. Uneven steps would read as speed jumps, and the speed drives
+     * the navigation zoom, so the map would pump in and out.
+     */
+    private fun evenlySpaced(dense: Array<JunctionInfo>, stepM: Double): Array<JunctionInfo> {
+        val result = mutableListOf(dense.first())
+        val distance = FloatArray(1)
+        var walked = 0.0
+        for (i in 1 until dense.size) {
+            val a = dense[i - 1]
+            val b = dense[i]
+            Location.distanceBetween(a.mLat, a.mLon, b.mLat, b.mLon, distance)
+            walked += distance[0]
+            if (walked >= stepM) {
+                result += b
+                walked -= stepM
+            }
+        }
+        if (result.last() !== dense.last()) result += dense.last()
+        return result.toTypedArray()
     }
 
     private fun endDemo() {
