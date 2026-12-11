@@ -237,4 +237,5 @@
     <item quantity="one">%1$d stop</item>
     <item quantity="other">%1$d stops</item>
   </plurals>
+  <string name="route_demo">Demo</string>
 </resources>

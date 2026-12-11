@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -226,13 +227,20 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
             }
             if (model.summary != null || model.transitSeconds > 0) {
                 Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = onStart,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(52.dp),
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 ) {
-                    Icon(Icons.Outlined.Navigation, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.route_start), style = MaterialTheme.typography.titleSmall)
+                    Button(onClick = onStart, modifier = Modifier.weight(1f).height(52.dp)) {
+                        Icon(Icons.Outlined.Navigation, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.route_start), style = MaterialTheme.typography.titleSmall)
+                    }
+                    FilledTonalButton(onClick = model::startDemo, modifier = Modifier.height(52.dp)) {
+                        Icon(Icons.Outlined.PlayCircle, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.route_demo), style = MaterialTheme.typography.titleSmall)
+                    }
                 }
             }
         }

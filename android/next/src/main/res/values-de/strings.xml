@@ -231,4 +231,5 @@
     <item quantity="one">%1$d Haltestelle</item>
     <item quantity="other">%1$d Haltestellen</item>
   </plurals>
+  <string name="route_demo">Demo</string>
 </resources>

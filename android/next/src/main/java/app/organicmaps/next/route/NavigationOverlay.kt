@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Navigation
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -137,6 +138,7 @@ fun BoxScope.NavigationOverlay(
         ) {
             ArrivalCard(
                 info,
+                model.demo,
                 model.altitude,
                 model.transit,
                 model.weather as? RouteWeather.Ready,
@@ -413,6 +415,7 @@ private fun RecenterPill(onClick: () -> Unit) {
 @Composable
 private fun ArrivalCard(
     info: RoutingInfo?,
+    demo: Boolean,
     altitude: RouteAltitudeData?,
     transit: TransitRouteInfo?,
     weather: RouteWeather.Ready?,
@@ -447,6 +450,7 @@ private fun ArrivalCard(
                     if (info != null) {
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (demo) InfoChip(stringResource(R.string.route_demo), Icons.Outlined.PlayCircle)
                             InfoChip(formatDuration(context, seconds))
                             info.distToTarget?.takeIf { it.isValid }?.let { InfoChip(it.toString(context)) }
                             weather?.at(System.currentTimeMillis())?.let {

@@ -96,6 +96,11 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
 
+    /** Navigation runs on simulated positions along the route, for testing guidance at a desk. */
+    var demo by mutableStateOf(false)
+        private set
+    private var demoPending = false
+
     /** Current speed in m/s, or a negative value when unknown. */
     var speed by mutableFloatStateOf(-1f)
         private set
@@ -161,7 +166,37 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
+    /** Starts navigation and drives the route by itself; needs no location permission. */
+    fun startDemo() {
+        closeSections()
+        demoPending = true
+        controller.start()
+        refresh()
+    }
+
+    private fun beginDemo() {
+        demoPending = false
+        // Metres per one-second step: a little faster than real life, so a test takes minutes, not an hour.
+        val step = when (router) {
+            Router.Vehicle -> 16.0
+            Router.Bicycle -> 7.0
+            Router.Pedestrian -> 3.0
+            else -> 8.0
+        }
+        val points = Framework.nativeGetRouteJunctionPoints(step) ?: return
+        sdk.locationHelper.startNavigationSimulation(points)
+        demo = true
+    }
+
+    private fun endDemo() {
+        demoPending = false
+        if (!demo) return
+        demo = false
+        sdk.locationHelper.stopNavigationSimulation()
+    }
+
     fun cancel() {
+        endDemo()
         closeSections()
         controller.cancel()
         refresh()
@@ -255,10 +290,12 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     override fun onNavigationStarted() {
         refresh()
+        if (demoPending) beginDemo()
         startService()
     }
 
     override fun onNavigationCancelled() {
+        endDemo()
         info = null
         NavigationService.stopService(context)
         refresh()
