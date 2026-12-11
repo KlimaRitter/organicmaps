@@ -13,8 +13,10 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,10 +50,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -97,6 +102,8 @@ fun BoxScope.NavigationOverlay(
 ) {
     val info = model.info
     val pedestrian = model.router != Router.Vehicle
+    var details by remember { mutableStateOf<NavDetail?>(null) }
+    details?.let { NavDetailsSheet(model, it, onDismiss = { details = null }) }
 
     AnimatedVisibility(
         visible = info != null,
@@ -143,6 +150,7 @@ fun BoxScope.NavigationOverlay(
                 model.transit,
                 model.weather as? RouteWeather.Ready,
                 onEnd = model::cancel,
+                onOpen = { details = it },
             )
         }
     }
@@ -420,6 +428,7 @@ private fun ArrivalCard(
     transit: TransitRouteInfo?,
     weather: RouteWeather.Ready?,
     onEnd: () -> Unit,
+    onOpen: (NavDetail) -> Unit,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
@@ -429,10 +438,26 @@ private fun ArrivalCard(
         shadowElevation = 10.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 14.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 14.dp)) {
+            // The handle says the card opens up; a tap anywhere but the controls shows the trip in full.
+            Box(
+                Modifier
+                    .padding(end = 8.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .size(width = 32.dp, height = 4.dp)
+                    .background(colors.outlineVariant, CircleShape),
+            )
+            Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.Top) {
                 val seconds = info?.totalTimeInSeconds ?: 0
-                Column(Modifier.weight(1f)) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(onClickLabel = stringResource(R.string.nav_details_route)) {
+                            onOpen(NavDetail.Route)
+                        },
+                ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             if (info != null) formatArrival(context, seconds) else "—",
@@ -451,10 +476,14 @@ private fun ArrivalCard(
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (demo) InfoChip(stringResource(R.string.route_demo), Icons.Outlined.PlayCircle)
-                            InfoChip(formatDuration(context, seconds))
-                            info.distToTarget?.takeIf { it.isValid }?.let { InfoChip(it.toString(context)) }
+                            InfoChip(formatDuration(context, seconds)) { onOpen(NavDetail.Route) }
+                            info.distToTarget?.takeIf { it.isValid }?.let {
+                                InfoChip(it.toString(context)) { onOpen(NavDetail.Route) }
+                            }
                             weather?.at(System.currentTimeMillis())?.let {
-                                InfoChip("${it.temperature.roundToInt()}°", weatherIcon(it.code))
+                                InfoChip("${it.temperature.roundToInt()}°", weatherIcon(it.code)) {
+                                    onOpen(NavDetail.Weather)
+                                }
                             }
                         }
                     }
@@ -484,7 +513,15 @@ private fun ArrivalCard(
             if (altitude != null && altitude.size > 1) {
                 val traveled = altitude.getDistance(altitude.size - 1) * completion
                 Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(end = 8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClickLabel = stringResource(R.string.nav_details_elevation)) {
+                            onOpen(NavDetail.Elevation)
+                        },
+                ) {
                     ElevationProfile(
                         altitude,
                         height = 64.dp,
@@ -525,7 +562,9 @@ private fun ArrivalCard(
                         modifier = Modifier
                             .padding(end = 8.dp)
                             .fillMaxWidth()
-                            .background(colors.tertiaryContainer, RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onOpen(NavDetail.Elevation) }
+                            .background(colors.tertiaryContainer)
                             .padding(horizontal = 12.dp, vertical = 9.dp),
                     )
                 }
@@ -545,12 +584,16 @@ private fun ArrivalCard(
 }
 
 @Composable
-private fun InfoChip(text: String, icon: ImageVector? = null) {
+private fun InfoChip(text: String, icon: ImageVector? = null, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(colors.surfaceContainerHigh, CircleShape)
+            .let { if (onClick != null) it.pressed(interaction) else it }
+            .clip(CircleShape)
+            .background(colors.surfaceContainerHigh)
+            .let { if (onClick != null) it.clickable(interaction, LocalIndication.current, onClick = onClick) else it }
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
         icon?.let {

@@ -31,11 +31,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.AddLocationAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -50,6 +52,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -87,6 +90,7 @@ import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.routing.ResultCodes
+import app.organicmaps.sdk.routing.RouteMarkType
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -322,24 +326,80 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
     Spacer(Modifier.height(8.dp))
 }
 
+/** Start, the stops on the way and the destination, with a way to add or drop a stop. */
 @Composable
 private fun Endpoints(model: RouteModel) {
+    val colors = MaterialTheme.colorScheme
+    val stops = model.points.filter { it.mPointType == RouteMarkType.Intermediate }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp)) {
         Column(Modifier.weight(1f)) {
             EndpointRow(dot = true, label = endpointName(model.start, isStart = true))
-            Box(
-                Modifier.padding(
-                    start = 5.dp,
-                ).width(2.dp).height(14.dp).background(MaterialTheme.colorScheme.outlineVariant),
-            )
+            stops.forEach { stop ->
+                Rail()
+                StopRow(
+                    label = stop.mTitle?.ifBlank { null } ?: stop.mSubtitle?.ifBlank { null }
+                        ?: stringResource(R.string.route_stop),
+                    onRemove = { model.removeStop(stop) },
+                )
+            }
+            Rail()
             EndpointRow(dot = false, label = endpointName(model.end, isStart = false))
         }
         IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
     }
+    if (model.canAddStop && model.end != null) {
+        TextButton(
+            onClick = model::startStopPick,
+            modifier = Modifier.padding(start = 8.dp),
+        ) {
+            Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.route_add_stop))
+        }
+    }
+    if (model.stopLimitReached) {
+        Text(
+            stringResource(R.string.route_stop_limit),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.error,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+    }
 }
 
 @Composable
-private fun endpointName(point: MapObject?, isStart: Boolean): String = when {
+private fun Rail() {
+    Box(
+        Modifier.padding(start = 5.dp).width(2.dp).height(14.dp).background(MaterialTheme.colorScheme.outlineVariant),
+    )
+}
+
+@Composable
+private fun StopRow(label: String, onRemove: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
+        Box(Modifier.padding(horizontal = 2.dp).size(8.dp).background(colors.outline, CircleShape))
+        Spacer(Modifier.width(16.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
+            Icon(
+                Icons.Outlined.Close,
+                stringResource(R.string.route_remove_stop),
+                Modifier.size(18.dp),
+                tint = colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun endpointName(point: MapObject?, isStart: Boolean): String = when {
     point == null -> stringResource(if (isStart) R.string.route_choose_start else R.string.route_choose_end)
     point.isMyPosition -> stringResource(R.string.route_my_position)
     else -> point.title.ifBlank { point.subtitle }
@@ -461,4 +521,41 @@ private fun errorText(code: Int): Int = when (code) {
     ResultCodes.START_POINT_NOT_FOUND, ResultCodes.END_POINT_NOT_FOUND -> R.string.route_error_point
     ResultCodes.TRANSIT_ROUTE_NOT_FOUND_NO_NETWORK -> R.string.route_error_transit
     else -> R.string.route_error_generic
+}
+
+/** While a stop is being picked: the map stays free, with a word on what to do and a way out. */
+@Composable
+fun StopPickCard(onSearch: () -> Unit, onCancel: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colors.surfaceContainerLow,
+        shadowElevation = 10.dp,
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(22.dp), tint = colors.primary)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.route_add_stop), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                stringResource(R.string.route_pick_stop_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp, end = 8.dp),
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            ) {
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+                FilledTonalButton(onClick = onSearch) {
+                    Icon(Icons.Outlined.Search, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.route_pick_stop_search))
+                }
+            }
+        }
+    }
 }

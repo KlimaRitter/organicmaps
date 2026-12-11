@@ -232,4 +232,17 @@
     <item quantity="other">%1$d Haltestellen</item>
   </plurals>
   <string name="route_demo">Demo</string>
+  <string name="route_stop">Zwischenstopp</string>
+  <string name="route_add_stop">Zwischenstopp hinzufügen</string>
+  <string name="route_remove_stop">Zwischenstopp entfernen</string>
+  <string name="route_stop_limit">Auf diese Route passen keine weiteren Zwischenstopps.</string>
+  <string name="route_add_as_stop">Als Zwischenstopp</string>
+  <string name="route_set_destination">Neues Ziel</string>
+  <string name="route_pick_stop_hint">Tippe auf einen Ort auf der Karte oder suche danach.</string>
+  <string name="route_pick_stop_search">Suchen</string>
+  <string name="nav_details_route">Route</string>
+  <string name="nav_details_elevation">Höhe</string>
+  <string name="nav_details_weather">Wetter</string>
+  <string name="nav_edit_route">Route bearbeiten</string>
+  <string name="nav_edit_route_hint">Die Navigation pausiert, solange du Punkte, Zwischenstopps oder die Fortbewegung änderst.</string>
 </resources>

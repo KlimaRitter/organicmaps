@@ -24,6 +24,7 @@ import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.routing.JunctionInfo
 import app.organicmaps.sdk.routing.RouteAltitudeData
+import app.organicmaps.sdk.routing.RouteMarkData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
@@ -68,6 +69,18 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var start by mutableStateOf<MapObject?>(null)
         private set
     var end by mutableStateOf<MapObject?>(null)
+        private set
+
+    /** Start, stops and destination, in order. */
+    var points by mutableStateOf<List<RouteMarkData>>(emptyList())
+        private set
+
+    /** Waiting for the user to pick a place on the map or in search as a new stop. */
+    var pickingStop by mutableStateOf(false)
+        private set
+
+    /** Set when the core refused one more stop. */
+    var stopLimitReached by mutableStateOf(false)
         private set
 
     /** Elevation along the built route; only walking and cycling routes carry it. */
@@ -219,6 +232,55 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         sdk.locationHelper.stopNavigationSimulation()
     }
 
+    val canAddStop get() = controller.isStopPointAllowed
+
+    fun startStopPick() {
+        stopLimitReached = false
+        pickingStop = true
+    }
+
+    fun cancelStopPick() {
+        pickingStop = false
+    }
+
+    /** Adds [place] as a stop between the current ones, where it fits best along the way. */
+    fun addStop(place: MapObject) {
+        pickingStop = false
+        Framework.nativeDeactivatePopup()
+        controller.addStop(place)
+        refresh()
+    }
+
+    /** Makes [place] the new destination; the old one stays on the way as a stop. */
+    fun appendDestination(place: MapObject) {
+        pickingStop = false
+        Framework.nativeDeactivatePopup()
+        controller.waitForPoiPickToAppend()
+        controller.commitStopPick(place)
+        refresh()
+    }
+
+    fun removeStop(point: RouteMarkData) {
+        controller.removeStop(point.mPointType, point.mIntermediateIndex)
+        refresh()
+    }
+
+    override fun onAddedStop() = refresh()
+
+    override fun onRemovedStop() = refresh()
+
+    override fun onStopPointLimitReached() {
+        stopLimitReached = true
+    }
+
+    /** Back from navigation to the plan, with the same points, to change them or the way of travel. */
+    fun editRoute() {
+        endDemo()
+        closeSections()
+        controller.resetToPlanningStateIfNavigating()
+        refresh()
+    }
+
     fun cancel() {
         endDemo()
         closeSections()
@@ -243,6 +305,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         router = controller.lastRouterType
         start = controller.startPoint
         end = controller.endPoint
+        points = if (planning || navigating) Framework.nativeGetRoutePoints().toList() else emptyList()
+        if (!planning) pickingStop = false
         if (controller.isBuilt) {
             summary = controller.cachedRoutingInfo
             transit = controller.cachedTransitInfo.takeIf { router == Router.Transit }

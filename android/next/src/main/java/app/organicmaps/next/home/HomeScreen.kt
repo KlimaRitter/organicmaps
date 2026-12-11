@@ -72,6 +72,7 @@ import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.route.RouteWeather
+import app.organicmaps.next.route.StopPickCard
 import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.SavedListPage
 import app.organicmaps.next.saved.SavedListsPage
@@ -231,6 +232,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     BackHandler(enabled = stack.isNotEmpty()) { back() }
     BackHandler(enabled = stack.isEmpty() && selected != null) { place.close() }
+    BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
         if (route.sections != null) route.closeSections() else route.cancel()
     }
@@ -364,6 +366,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             when {
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
+                planning && route.pickingStop -> Sheet.PickStop
                 planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
                 else -> Sheet.None
@@ -385,12 +388,30 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             place = current,
                             location = sdk.locationHelper,
                             onClose = place::close,
-                            onRoute = { routeTo(current) },
+                            onRoute = {
+                                if (planning) {
+                                    route.appendDestination(current)
+                                    place.close()
+                                } else {
+                                    routeTo(current)
+                                }
+                            },
                             onToggleSaved = place::toggleSaved,
+                            onAddStop = if (planning && route.canAddStop) {
+                                {
+                                    route.addStop(current)
+                                    place.close()
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
                 Sheet.Sections -> RouteSectionsCard(route)
+                Sheet.PickStop -> StopPickCard(onSearch = {
+                    openSearch(focus = true)
+                }, onCancel = route::cancelStopPick)
                 // The navigation overlay measures itself; this keeps the controls above its ETA bar.
                 Sheet.Navigation -> Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 132.dp))
                 Sheet.None -> Box(Modifier.fillMaxWidth())
@@ -481,7 +502,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Sections, Navigation }
+private enum class Sheet { None, Place, Plan, Sections, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {

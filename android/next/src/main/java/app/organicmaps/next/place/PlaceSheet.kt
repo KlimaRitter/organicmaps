@@ -36,12 +36,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.AddLocationAlt
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Place
@@ -101,6 +103,7 @@ fun PlaceSheet(
     onClose: () -> Unit,
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
+    onAddStop: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -145,7 +148,7 @@ fun PlaceSheet(
                 contentKey = { "${it.lat},${it.lon},${it.title}" },
                 label = "place",
             ) { shown ->
-                PlaceContent(shown, location, onClose, onRoute, onToggleSaved)
+                PlaceContent(shown, location, onClose, onRoute, onToggleSaved, onAddStop)
             }
         }
     }
@@ -158,6 +161,7 @@ private fun PlaceContent(
     onClose: () -> Unit,
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
+    onAddStop: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val title = place.title.ifBlank { place.subtitle }.ifBlank { stringResource(R.string.place_dropped_pin) }
@@ -205,7 +209,21 @@ private fun PlaceContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            if (!place.isMyPosition) {
+            // While a route is planned, a place joins it as a stop or becomes its new destination.
+            if (onAddStop != null && !place.isMyPosition) {
+                val interaction = remember { MutableInteractionSource() }
+                Button(
+                    onClick = onAddStop,
+                    interactionSource = interaction,
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    modifier = Modifier.height(44.dp).scale(pressScale(interaction)),
+                ) {
+                    Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.route_add_as_stop))
+                }
+                ActionButton(Icons.Outlined.Flag, stringResource(R.string.route_set_destination), onClick = onRoute)
+            } else if (!place.isMyPosition) {
                 val interaction = remember { MutableInteractionSource() }
                 Button(
                     onClick = onRoute,

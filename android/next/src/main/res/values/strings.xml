@@ -238,4 +238,17 @@
     <item quantity="other">%1$d stops</item>
   </plurals>
   <string name="route_demo">Demo</string>
+  <string name="route_stop">Stop</string>
+  <string name="route_add_stop">Add a stop</string>
+  <string name="route_remove_stop">Remove stop</string>
+  <string name="route_stop_limit">No more stops fit on this route.</string>
+  <string name="route_add_as_stop">Add as stop</string>
+  <string name="route_set_destination">New destination</string>
+  <string name="route_pick_stop_hint">Tap a place on the map, or search for one.</string>
+  <string name="route_pick_stop_search">Search</string>
+  <string name="nav_details_route">Route</string>
+  <string name="nav_details_elevation">Elevation</string>
+  <string name="nav_details_weather">Weather</string>
+  <string name="nav_edit_route">Edit route</string>
+  <string name="nav_edit_route_hint">Navigation pauses while you change points, stops or the way of travel.</string>
 </resources>
