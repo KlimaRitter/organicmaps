@@ -186,6 +186,8 @@ private:
   bool m_enableAutoZoomInRouting;
   double m_autoScale2d;
   double m_autoScale3d;
+  // Smoothed speed in m/s for the auto zoom, or a negative value when unknown.
+  double m_autoZoomSpeed = -1.0;
 
   base::Timer m_lastGPSBearingTimer;
   base::Timer m_routingNotFollowTimer;

@@ -39,6 +39,9 @@ int const kZoomThreshold = 10;
 int const kMaxScaleZoomLevel = 16;
 int const kDefaultAutoZoom = 16;
 double const kUnknownAutoZoom = -1.0;
+// Weight of a new fix in the speed that drives the auto zoom: GPS speed jitters, and every crossing of a zoom level
+// reloads the tiles.
+double const kAutoZoomSpeedSmoothing = 0.25;
 
 inline int GetZoomLevel(ScreenBase const & screen)
 {
@@ -410,12 +413,16 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info, bool
 
   if (info.m_speed > 0.0)
   {
+    m_autoZoomSpeed = m_autoZoomSpeed > 0.0
+                        ? m_autoZoomSpeed + kAutoZoomSpeedSmoothing * (info.m_speed - m_autoZoomSpeed)
+                        : info.m_speed;
     double const mercatorPerMeter = m_errorRadius / info.m_horizontalAccuracy;
-    m_autoScale2d = mercatorPerMeter * CalculateZoomBySpeed(info.m_speed, false /* isPerspectiveAllowed */);
-    m_autoScale3d = mercatorPerMeter * CalculateZoomBySpeed(info.m_speed, true /* isPerspectiveAllowed */);
+    m_autoScale2d = mercatorPerMeter * CalculateZoomBySpeed(m_autoZoomSpeed, false /* isPerspectiveAllowed */);
+    m_autoScale3d = mercatorPerMeter * CalculateZoomBySpeed(m_autoZoomSpeed, true /* isPerspectiveAllowed */);
   }
   else
   {
+    m_autoZoomSpeed = -1.0;
     m_autoScale2d = m_autoScale3d = kUnknownAutoZoom;
   }
 
@@ -899,6 +906,7 @@ void MyPositionController::CheckUpdateLocation()
     if (m_updateLocationTimer.ElapsedSeconds() >= kMaxUpdateLocationInvervalSec)
     {
       m_positionIsObsolete = true;
+      m_autoZoomSpeed = -1.0;
       m_autoScale2d = m_autoScale3d = kUnknownAutoZoom;
     }
   }
