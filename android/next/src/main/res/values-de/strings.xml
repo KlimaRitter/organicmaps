@@ -262,4 +262,8 @@
   <string name="route_variant_fastest">Schnellste</string>
   <string name="route_variant_shortest">Kürzeste</string>
   <string name="route_variant_slower">%1$s länger</string>
+  <string name="route_grade_flat">Flach (unter 3 %)</string>
+  <string name="route_grade_moderate">Mäßig (3–8 %)</string>
+  <string name="route_grade_steep">Steil (8–15 %)</string>
+  <string name="route_grade_very_steep">Sehr steil (über 15 %)</string>
 </resources>

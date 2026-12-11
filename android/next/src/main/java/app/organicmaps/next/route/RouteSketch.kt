@@ -20,7 +20,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,17 +34,17 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Framework
-import app.organicmaps.sdk.routing.RouteSurfaceStats
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -160,29 +162,39 @@ private fun simplify(x: DoubleArray, y: DoubleArray, first: Int, last: Int, tole
     }
 }
 
+/** A stretch of the sketched route, in the meters of whatever measured it, with the colour it is drawn in. */
+data class SketchRun(val startM: Double, val endM: Double, val key: Int, val color: Color)
+
+/** Something pinned to the route at [atM] meters, such as the weather expected there. */
+class SketchMarker(val atM: Double, val content: @Composable () -> Unit)
+
 /**
- * The whole route as a plain line, coloured stretch by stretch by [kind], as an overview above the breakdown.
- * Behind it the surroundings are sketched by hand, just enough to find one's bearings, with a scale and north.
+ * The whole route as a plain line, coloured stretch by stretch, as an overview above a breakdown. [focus] keeps one
+ * kind of stretch in colour and fades the rest. Behind it the surroundings are sketched by hand, just enough to find
+ * one's bearings, with a scale and north.
  */
 @Composable
 fun RouteSketch(
     shape: RouteShape,
     outline: List<OutlineFeature>,
-    stats: RouteSurfaceStats,
-    kind: SectionKind,
+    runs: List<SketchRun>,
+    runsLengthM: Double,
+    description: String,
     modifier: Modifier = Modifier,
+    focus: Int? = null,
+    markers: List<SketchMarker> = emptyList(),
     height: Dp = 200.dp,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
-    val classColors = kind.classes().associate { it.index to it.color }
-    val runs = stats.runs(kind)
-    // Run ends and the outline are measured apart; stretch the runs onto the outline.
-    val toShape = shape.length / (stats.runEndMeters.lastOrNull()?.takeIf { it > 0 } ?: shape.length)
+    // Runs and the outline are measured apart; stretch the runs onto the outline.
+    val toShape = shape.length / runsLengthM.takeIf { it > 0 }.let { it ?: shape.length }
     val shapeWidth = shape.x.max() - shape.x.min()
     val shapeHeight = shape.y.max() - shape.y.min()
-    val description = stringResource(kind.title)
+    var shownFocus by remember { mutableStateOf(focus) }
+    if (focus != null) shownFocus = focus
+    val fade by animateFloatAsState(if (focus != null) 1f else 0f, Motion.standard(), label = "focus")
 
     BoxWithConstraints(
         modifier
@@ -233,9 +245,10 @@ fun RouteSketch(
                 style = Stroke(width + 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
             runs.forEach { run ->
+                val dim = if (run.key == shownFocus) 0f else fade * 0.78f
                 drawPath(
                     pathBetween(shape, run.startM * toShape, run.endM * toShape, at),
-                    classColors[run.classIndex] ?: colors.outline,
+                    run.color.copy(alpha = run.color.alpha * (1f - dim)),
                     style = Stroke(width, cap = StrokeCap.Butt, join = StrokeJoin.Round),
                 )
             }
@@ -245,6 +258,35 @@ fun RouteSketch(
             val end = at(shape.x.size - 1)
             drawCircle(colors.surface, 9.dp.toPx(), end)
             drawCircle(colors.tertiary, 6.5.dp.toPx(), end)
+        }
+        markers.forEach { marker ->
+            val p = pointAt(shape, marker.atM * toShape) { i ->
+                Offset((ox + shape.x[i] * scale).toFloat(), (oy + shape.y[i] * scale).toFloat())
+            }
+            val gap = with(density) { 6.dp.roundToPx() }
+            Box(
+                Modifier.layout { measurable, _ ->
+                    val placeable = measurable.measure(Constraints())
+                    layout(placeable.width, placeable.height) {
+                        // Above its point, but always inside the box.
+                        val x = (p.x.toInt() - placeable.width / 2).coerceIn(
+                            0,
+                            max(
+                                0,
+                                constraints.maxWidth - placeable.width,
+                            ),
+                        )
+                        val y = (p.y.toInt() - placeable.height - gap).coerceIn(
+                            0,
+                            max(
+                                0,
+                                constraints.maxHeight - placeable.height,
+                            ),
+                        )
+                        placeable.place(x, y)
+                    }
+                },
+            ) { marker.content() }
         }
         // A round length about a fifth of the box wide.
         val scaleMeters = niceLength(boxWidthPx / 5 / scale)
@@ -270,21 +312,24 @@ fun RouteSketch(
     }
 }
 
+/** The point [m] meters along the outline. */
+private fun pointAt(shape: RouteShape, m: Double, at: (Int) -> Offset): Offset {
+    val d = shape.dist
+    val i = d.indexOfFirst { it >= m }.let { if (it <= 0) 1 else it }.coerceAtMost(d.size - 1)
+    val f = ((m - d[i - 1]) / max(d[i] - d[i - 1], 1e-9)).coerceIn(0.0, 1.0).toFloat()
+    val a = at(i - 1)
+    val b = at(i)
+    return Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)
+}
+
 /** The outline from [from] to [to] meters, cut at both ends between points. */
 private fun pathBetween(shape: RouteShape, from: Double, to: Double, at: (Int) -> Offset): Path {
     val path = Path()
     val d = shape.dist
-    fun point(m: Double): Offset {
-        val i = d.indexOfFirst { it >= m }.let { if (it <= 0) 1 else it }.coerceAtMost(d.size - 1)
-        val f = ((m - d[i - 1]) / max(d[i] - d[i - 1], 1e-9)).coerceIn(0.0, 1.0).toFloat()
-        val a = at(i - 1)
-        val b = at(i)
-        return Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)
-    }
-    val p0 = point(from)
+    val p0 = pointAt(shape, from, at)
     path.moveTo(p0.x, p0.y)
     for (i in d.indices) if (d[i] > from && d[i] < to) at(i).let { path.lineTo(it.x, it.y) }
-    val p1 = point(to)
+    val p1 = pointAt(shape, to, at)
     path.lineTo(p1.x, p1.y)
     return path
 }

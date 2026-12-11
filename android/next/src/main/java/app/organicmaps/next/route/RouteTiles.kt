@@ -38,12 +38,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -59,6 +62,7 @@ import app.organicmaps.next.ui.components.pressScale
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -252,15 +256,53 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
         onDismiss()
         model.showSections(kind, index)
     }
+    // A picked row keeps its stretches in colour in the sketch; picking it again lets go.
+    var focus by remember(tile) { mutableStateOf<Int?>(null) }
+    val pick = { key: Int -> focus = if (focus == key) null else key }
     when (tile) {
-        RouteTile.Elevation -> model.altitude?.let {
-            ClimbStats(it)
+        RouteTile.Elevation -> model.altitude?.let { data ->
+            val runs = remember(data) { data.gradeRuns() }
+            Sketch(runs, data.getDistance(data.size - 1), stringResource(R.string.route_tile_elevation), focus)
+            ClimbStats(data)
             Spacer(Modifier.height(14.dp))
-            ElevationProfile(it, height = 160.dp)
+            ElevationProfile(data, height = 120.dp)
+            Spacer(Modifier.height(10.dp))
+            val labels =
+                listOf(
+                    R.string.route_grade_flat,
+                    R.string.route_grade_moderate,
+                    R.string.route_grade_steep,
+                    R.string.route_grade_very_steep,
+                )
+            val bands = GradeColors.indices.mapNotNull { band ->
+                val meters = runs.filter { it.key == band }.sumOf { it.endM - it.startM }
+                if (meters <
+                    1
+                ) {
+                    null
+                } else {
+                    LegendItem(band, GradeColors[band].second, stringResource(labels[band]), meters)
+                }
+            }
+            Legend(bands, focus, pick)
         }
-        RouteTile.Weather -> model.weather?.let {
+        RouteTile.Weather -> model.weather?.let { weather ->
+            val samples = (weather as? RouteWeather.Ready)?.samples.orEmpty()
+            val length = model.altitude?.let { it.getDistance(it.size - 1) }
+                ?: model.surfaces?.runEndMeters?.lastOrNull()
+                ?: samples.lastOrNull()?.distanceM
+            if (length != null) {
+                val color = MaterialTheme.colorScheme.primary
+                Sketch(
+                    listOf(SketchRun(0.0, length, 0, color)),
+                    length,
+                    stringResource(R.string.route_tile_weather),
+                    null,
+                    weatherMarkers(samples),
+                )
+            }
             WeatherSection(
-                it,
+                weather,
                 onMap = model.weatherOnMap,
                 onEnable = model::enableWeather,
                 onRetry = model::loadWeather,
@@ -268,8 +310,21 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
             )
         }
         RouteTile.Ways -> model.surfaces?.let {
-            Sketch(it, SectionKind.Way)
-            BreakdownSection(it, SectionKind.Way, summary = null, onShowOnMap = showOnMap, startOpen = true)
+            Sketch(
+                it.sketchRuns(SectionKind.Way),
+                it.runEndMeters.lastOrNull() ?: 0.0,
+                stringResource(R.string.route_way_types),
+                focus,
+            )
+            BreakdownSection(
+                it,
+                SectionKind.Way,
+                summary = null,
+                onShowOnMap = showOnMap,
+                startOpen = true,
+                selected = focus,
+                onSelect = pick,
+            )
         }
         RouteTile.Surface -> model.surfaces?.let {
             val total = it.surfaceMeters.sum()
@@ -277,7 +332,12 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
                 it.surfaceMeters[RouteSurfaceStats.SURFACE_PAVED_BAD]
             val unpaved = it.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_GOOD] +
                 it.surfaceMeters[RouteSurfaceStats.SURFACE_UNPAVED_BAD]
-            Sketch(it, SectionKind.Surface)
+            Sketch(
+                it.sketchRuns(SectionKind.Surface),
+                it.runEndMeters.lastOrNull() ?: 0.0,
+                stringResource(R.string.route_surfaces),
+                focus,
+            )
             BreakdownSection(
                 it,
                 SectionKind.Surface,
@@ -288,19 +348,59 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
                 ),
                 onShowOnMap = showOnMap,
                 startOpen = true,
+                selected = focus,
+                onSelect = pick,
             )
+        }
+    }
+}
+
+private fun RouteSurfaceStats.sketchRuns(kind: SectionKind): List<SketchRun> {
+    val colors = kind.classes().associate { it.index to it.color }
+    return runs(kind).map { SketchRun(it.startM, it.endM, it.classIndex, colors[it.classIndex] ?: Color.Gray) }
+}
+
+/** A few forecasts spread along the route, so the sketch says where it rains, not only whether. */
+private fun weatherMarkers(samples: List<WeatherSample>): List<SketchMarker> {
+    if (samples.isEmpty()) return emptyList()
+    val count = min(4, samples.size)
+    val picked = if (count ==
+        1
+    ) {
+        listOf(samples.first())
+    } else {
+        List(count) { samples[it * (samples.size - 1) / (count - 1)] }
+    }
+    return picked.distinct().map { sample ->
+        SketchMarker(sample.distanceM) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 6.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
+                ) {
+                    Icon(weatherIcon(sample.code), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(4.dp))
+                    Text("${sample.temperature.roundToInt()}°", style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
     }
 }
 
 /** The route's outline above a breakdown, when the route can be read; it is the same for every tile. */
 @Composable
-private fun Sketch(stats: RouteSurfaceStats, kind: SectionKind) {
-    val shape = remember(stats) { loadRouteShape() } ?: return
+private fun Sketch(
+    runs: List<SketchRun>,
+    lengthM: Double,
+    description: String,
+    focus: Int?,
+    markers: List<SketchMarker> = emptyList(),
+) {
+    val shape = remember { loadRouteShape() } ?: return
     // Map context is read off the main thread and fades in when it's there.
     val outline by produceState(emptyList<OutlineFeature>(), shape) {
         value = withContext(Dispatchers.Default) { loadMapOutline(shape) }
     }
-    RouteSketch(shape, outline, stats, kind)
+    RouteSketch(shape, outline, runs, lengthM, description, focus = focus, markers = markers)
     Spacer(Modifier.height(14.dp))
 }

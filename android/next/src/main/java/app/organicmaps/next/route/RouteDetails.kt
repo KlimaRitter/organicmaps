@@ -2,6 +2,7 @@ package app.organicmaps.next.route
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,9 +49,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
@@ -62,7 +68,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Steepness bands, from easy to hard, as hikers read them. */
-private val GradeColors =
+internal val GradeColors =
     listOf(
         3.0 to Color(0xFF8DBF8B),
         8.0 to Color(0xFFE3C565),
@@ -71,6 +77,26 @@ private val GradeColors =
     )
 
 private fun gradeColor(percent: Double): Color = GradeColors.first { abs(percent) < it.first }.second
+
+/** Index into [GradeColors] for a slope in percent, up or down alike. */
+internal fun gradeBand(percent: Double): Int = GradeColors.indexOfFirst { abs(percent) < it.first }
+
+/** The route in stretches of one steepness band, by distance from the start. */
+internal fun RouteAltitudeData.gradeRuns(): List<SketchRun> {
+    val runs = mutableListOf<SketchRun>()
+    for (i in 1 until size) {
+        val run = getDistance(i) - getDistance(i - 1)
+        if (run <= 0) continue
+        val band = gradeBand((getAltitude(i) - getAltitude(i - 1)) / run * 100)
+        val last = runs.lastOrNull()
+        if (last != null && last.key == band) {
+            runs[runs.size - 1] = last.copy(endM = getDistance(i))
+        } else {
+            runs += SketchRun(getDistance(i - 1), getDistance(i), band, GradeColors[band].second)
+        }
+    }
+    return runs
+}
 
 fun formatLength(meters: Double, context: android.content.Context): String =
     StringUtils.nativeFormatDistance(meters).toString(context)
@@ -347,6 +373,8 @@ internal fun BreakdownSection(
     summary: String?,
     onShowOnMap: (SectionKind, Int?) -> Unit,
     startOpen: Boolean = summary == null,
+    selected: Int? = null,
+    onSelect: ((Int) -> Unit)? = null,
 ) {
     val meters = stats.metersOf(kind)
     val total = meters.sum()
@@ -362,7 +390,7 @@ internal fun BreakdownSection(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { onShowOnMap(kind, null) }) {
+            TextButton(onClick = { onShowOnMap(kind, selected) }) {
                 Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.route_show_on_map))
@@ -403,36 +431,70 @@ internal fun BreakdownSection(
             enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
             exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
         ) {
-            Legend(classes.sortedByDescending { meters[it.index] }, meters) { onShowOnMap(kind, it) }
+            Legend(
+                classes.sortedByDescending {
+                    meters[it.index]
+                }.map { LegendItem(it.index, it.color, stringResource(it.label), meters[it.index]) },
+                selected,
+                onSelect ?: { onShowOnMap(kind, it) },
+            )
         }
     }
 }
 
+/** One line of a legend: a colour, what it stands for and how much of the route it covers. */
+data class LegendItem(val key: Int, val color: Color, val label: String, val meters: Double)
+
+/** Rows to pick one kind of stretch; the picked row stands out and the others step back. */
 @Composable
-private fun Legend(classes: List<SectionClass>, meters: DoubleArray, onClick: (Int) -> Unit) {
+internal fun Legend(items: List<LegendItem>, selected: Int?, onClick: (Int) -> Unit) {
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    val total = items.sumOf { it.meters }.coerceAtLeast(1.0)
     Column {
-        classes.forEach {
+        items.forEach {
+            val on = selected == it.key
+            val background by animateColorAsState(
+                if (on) colors.secondaryContainer else Color.Transparent,
+                Motion.standard(),
+                label = "legendRow",
+            )
+            val alpha by animateFloatAsState(
+                if (selected == null ||
+                    on
+                ) {
+                    1f
+                } else {
+                    0.5f
+                },
+                Motion.standard(),
+                label = "legendAlpha",
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { onClick(it.index) }
-                    .padding(vertical = 7.dp),
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(background)
+                    .selectable(on, role = Role.RadioButton) { onClick(it.key) }
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .graphicsLayer { this.alpha = alpha },
             ) {
-                Box(Modifier.size(10.dp).background(it.color, RoundedCornerShape(3.dp)))
-                Spacer(Modifier.width(10.dp))
+                Box(Modifier.size(12.dp).background(it.color, RoundedCornerShape(4.dp)))
+                Spacer(Modifier.width(12.dp))
+                Text(it.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
-                    stringResource(it.label),
+                    formatLength(it.meters, context),
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
+                    color = colors.onSurfaceVariant,
                 )
                 Text(
-                    formatLength(meters[it.index], context),
+                    "${(it.meters / total * 100).roundToInt()} %",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(52.dp),
                 )
             }
         }
