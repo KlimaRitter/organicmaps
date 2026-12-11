@@ -218,4 +218,17 @@
   <string name="weather_legend_rain">Regenrisiko</string>
   <string name="nav_heading_route">In Fahrtrichtung</string>
   <string name="nav_heading_compass">Kompass</string>
+  <string name="transit_walk">Zu Fuß</string>
+  <string name="transit_walk_total">%1$s zu Fuß · %2$s</string>
+  <string name="transit_walk_to">Zu Fuß zu %1$s</string>
+  <string name="transit_walk_to_end">Zu Fuß zum Ziel</string>
+  <string name="transit_towards">bis %1$s</string>
+  <string name="transit_ride_to">Fahren bis %1$s</string>
+  <string name="transit_from">ab %1$s</string>
+  <string name="transit_show_stops">Haltestellen zeigen</string>
+  <string name="transit_hide_stops">Haltestellen ausblenden</string>
+  <plurals name="transit_stops">
+    <item quantity="one">%1$d Haltestelle</item>
+    <item quantity="other">%1$d Haltestellen</item>
+  </plurals>
 </resources>

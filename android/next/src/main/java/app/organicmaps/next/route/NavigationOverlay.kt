@@ -78,6 +78,7 @@ import app.organicmaps.sdk.routing.LaneInfo
 import app.organicmaps.sdk.routing.LaneWay
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RoutingInfo
+import app.organicmaps.sdk.routing.TransitRouteInfo
 import kotlin.math.roundToInt
 
 /**
@@ -134,7 +135,13 @@ fun BoxScope.NavigationOverlay(
                 onCovered((root - it.positionInRoot().y).toInt())
             },
         ) {
-            ArrivalCard(info, model.altitude, model.weather as? RouteWeather.Ready, onEnd = model::cancel)
+            ArrivalCard(
+                info,
+                model.altitude,
+                model.transit,
+                model.weather as? RouteWeather.Ready,
+                onEnd = model::cancel,
+            )
         }
     }
 }
@@ -407,6 +414,7 @@ private fun RecenterPill(onClick: () -> Unit) {
 private fun ArrivalCard(
     info: RoutingInfo?,
     altitude: RouteAltitudeData?,
+    transit: TransitRouteInfo?,
     weather: RouteWeather.Ready?,
     onEnd: () -> Unit,
 ) {
@@ -462,6 +470,13 @@ private fun ArrivalCard(
                 }
             }
             val completion = ((info?.completionPercent ?: 0.0) / 100.0).toFloat()
+            if (transit != null && info != null) {
+                val elapsed = (transit.totalTime - info.totalTimeInSeconds).coerceAtLeast(0)
+                currentLeg(transit, elapsed)?.let { (leg, next) ->
+                    Spacer(Modifier.height(12.dp))
+                    TransitNowRow(leg, next, Modifier.padding(end = 8.dp))
+                }
+            }
             if (altitude != null && altitude.size > 1) {
                 val traveled = altitude.getDistance(altitude.size - 1) * completion
                 Spacer(Modifier.height(12.dp))

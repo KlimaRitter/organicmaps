@@ -224,4 +224,17 @@
   <string name="weather_legend_rain">Rain chance</string>
   <string name="nav_heading_route">Along the route</string>
   <string name="nav_heading_compass">Compass</string>
+  <string name="transit_walk">Walk</string>
+  <string name="transit_walk_total">%1$s on foot · %2$s</string>
+  <string name="transit_walk_to">Walk to %1$s</string>
+  <string name="transit_walk_to_end">Walk to your destination</string>
+  <string name="transit_towards">to %1$s</string>
+  <string name="transit_ride_to">Ride to %1$s</string>
+  <string name="transit_from">from %1$s</string>
+  <string name="transit_show_stops">Show stops</string>
+  <string name="transit_hide_stops">Hide stops</string>
+  <plurals name="transit_stops">
+    <item quantity="one">%1$d stop</item>
+    <item quantity="other">%1$d stops</item>
+  </plurals>
 </resources>

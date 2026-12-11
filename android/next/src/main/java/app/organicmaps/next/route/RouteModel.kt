@@ -26,6 +26,7 @@ import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
+import app.organicmaps.sdk.routing.TransitRouteInfo
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -56,6 +57,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var summary by mutableStateOf<RoutingInfo?>(null)
         private set
     var transitSeconds by mutableIntStateOf(0)
+        private set
+
+    /** The legs of a public transport route: walks, rides, stops. */
+    var transit by mutableStateOf<TransitRouteInfo?>(null)
         private set
     var error by mutableStateOf<RouteError?>(null)
         private set
@@ -181,9 +186,11 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         end = controller.endPoint
         if (controller.isBuilt) {
             summary = controller.cachedRoutingInfo
-            transitSeconds = controller.cachedTransitInfo?.totalTime ?: 0
+            transit = controller.cachedTransitInfo.takeIf { router == Router.Transit }
+            transitSeconds = transit?.totalTime ?: 0
         } else {
             summary = null
+            transit = null
             transitSeconds = 0
         }
         if (!planning && !navigating) error = null

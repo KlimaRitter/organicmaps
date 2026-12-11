@@ -285,6 +285,14 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
             Spacer(Modifier.height(12.dp))
             ElevationProfile(altitude)
         }
+        model.transit?.let {
+            Spacer(Modifier.height(12.dp))
+            TransitTimeline(
+                it,
+                startName = endpointName(model.start, isStart = true),
+                endName = endpointName(model.end, isStart = false),
+            )
+        }
     }
     if (surfaces != null) {
         SurfaceBreakdown(
@@ -400,6 +408,7 @@ private fun Status(model: RouteModel) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         model.altitude?.let { ClimbStats(it, Modifier.padding(top = 8.dp)) }
+                        model.transit?.let { TransitStrip(it, Modifier.padding(top = 8.dp)) }
                     }
                 }
                 Phase.Failed -> {
