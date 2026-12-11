@@ -481,7 +481,7 @@ private fun ArrivalCard(
                                 InfoChip(it.toString(context)) { onOpen(NavDetail.Route) }
                             }
                             weather?.at(System.currentTimeMillis())?.let {
-                                InfoChip("${it.temperature.roundToInt()}°", weatherIcon(it.code)) {
+                                InfoChip("${it.temperature.roundToInt()}°", weatherIcon(it)) {
                                     onOpen(NavDetail.Weather)
                                 }
                             }

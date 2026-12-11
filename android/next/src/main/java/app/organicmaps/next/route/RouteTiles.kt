@@ -102,7 +102,7 @@ fun RouteTiles(model: RouteModel, onOpen: (RouteTile) -> Unit, modifier: Modifie
             }
             Tile(RouteTile.Weather, value, { onOpen(RouteTile.Weather) }) {
                 Icon(
-                    now?.let { s -> weatherIcon(s.code) } ?: Icons.Outlined.Cloud,
+                    now?.let { s -> weatherIcon(s) } ?: Icons.Outlined.Cloud,
                     null,
                     Modifier.size(22.dp),
                     tint = MaterialTheme.colorScheme.primary,
@@ -378,7 +378,7 @@ private fun weatherMarkers(samples: List<WeatherSample>): List<SketchMarker> {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(start = 6.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
                 ) {
-                    Icon(weatherIcon(sample.code), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(weatherIcon(sample), null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(4.dp))
                     Text("${sample.temperature.roundToInt()}°", style = MaterialTheme.typography.labelMedium)
                 }

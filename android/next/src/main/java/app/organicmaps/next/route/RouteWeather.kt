@@ -24,7 +24,9 @@ import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Thunderstorm
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbCloudy
@@ -96,6 +98,8 @@ data class WeatherSample(
     val wind: Double,
     val gusts: Double,
     val code: Int,
+    /** False between sunset and sunrise, so a clear sky shows a moon. */
+    val day: Boolean = true,
 )
 
 /** A forecast pinned to a place on the route, for the labels on the map. */
@@ -142,6 +146,7 @@ private class Hourly(private val times: LongArray, private val values: Map<Strin
             wind = value("wind_speed_10m"),
             gusts = value("wind_gusts_10m"),
             code = values.getValue("weather_code")[if (f < 0.5) i else j].toInt(),
+            day = values.getValue("is_day")[if (f < 0.5) i else j] > 0.5,
         )
     }
 
@@ -153,6 +158,7 @@ private class Hourly(private val times: LongArray, private val values: Map<Strin
             "weather_code",
             "wind_speed_10m",
             "wind_gusts_10m",
+            "is_day",
         )
 
         fun parse(location: JSONObject): Hourly {
@@ -232,10 +238,12 @@ private fun fetch(url: String): String {
     }
 }
 
-/** WMO weather codes, as Open-Meteo reports them. */
-fun weatherIcon(code: Int): ImageVector = when (code) {
-    0 -> Icons.Outlined.WbSunny
-    1, 2 -> Icons.Outlined.WbCloudy
+/** The sky of a forecast: WMO weather codes, as Open-Meteo reports them, with a moon at night. */
+fun weatherIcon(sample: WeatherSample): ImageVector = weatherIcon(sample.code, sample.day)
+
+fun weatherIcon(code: Int, day: Boolean): ImageVector = when (code) {
+    0 -> if (day) Icons.Outlined.WbSunny else Icons.Outlined.DarkMode
+    1, 2 -> if (day) Icons.Outlined.WbCloudy else Icons.Outlined.NightsStay
     in 71..77, 85, 86 -> Icons.Outlined.AcUnit
     in 51..67, in 80..82 -> Icons.Outlined.WaterDrop
     in 95..99 -> Icons.Outlined.Thunderstorm
@@ -244,6 +252,8 @@ fun weatherIcon(code: Int): ImageVector = when (code) {
 
 private val WeatherIcons = listOf(
     Icons.Outlined.WbSunny,
+    Icons.Outlined.DarkMode,
+    Icons.Outlined.NightsStay,
     Icons.Outlined.WbCloudy,
     Icons.Outlined.AcUnit,
     Icons.Outlined.WaterDrop,
@@ -449,7 +459,7 @@ private fun WeatherChart(samples: List<WeatherSample>, imperial: Boolean) {
         // Sky.
         val iconSize = 18.dp.toPx()
         for (i in 0 until n step every) {
-            drawIcon(painters.getValue(weatherIcon(samples[i].code)), x(i) - iconSize / 2, 0f, iconSize, colors.primary)
+            drawIcon(painters.getValue(weatherIcon(samples[i])), x(i) - iconSize / 2, 0f, iconSize, colors.primary)
         }
 
         // Temperature: never stretch less than 3 degrees over the band, so a calm day looks calm.
@@ -639,7 +649,7 @@ fun BoxScope.WeatherMapLabels(weather: RouteWeather.Ready, traveledM: Double?) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(start = 8.dp, end = 11.dp, top = 5.dp, bottom = 5.dp),
                 ) {
-                    Icon(weatherIcon(place.sample.code), null, Modifier.size(16.dp), tint = colors.primary)
+                    Icon(weatherIcon(place.sample), null, Modifier.size(16.dp), tint = colors.primary)
                     Spacer(Modifier.width(5.dp))
                     Text("${place.sample.temperature.roundToInt()}°", style = MaterialTheme.typography.labelLarge)
                     if (rainy) {
