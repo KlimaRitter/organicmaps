@@ -3,10 +3,10 @@
 # A color is written once, or once per variant separated by '/' when the variants differ.
 variants: light dark
 named-colors:
-  Arrow3D #0050AAFF/#0041C8FF
-  Arrow3DObsolete #4882AAC8
-  Arrow3DOutline #00FFFFFF
-  Arrow3DShadow #C23C3C3C
+  Arrow3D #003B8A4A/#008FD394
+  Arrow3DObsolete #4894A897/#486F8572
+  Arrow3DOutline #00FFFFFF/#00F2F0EA
+  Arrow3DShadow #C21E2A20/#C23C3C3C
   BookmarkBlue #000066CC
   BookmarkBlueGray #00597380
   BookmarkBrown #00804633
@@ -24,7 +24,7 @@ named-colors:
   BookmarkTeal #0000A58C
   BookmarkYellow #00FFC800
   GuiText #244D4D4D/#4DFFFFFF
-  MyPositionAccuracy #EB000000/#F0FFFFFF
+  MyPositionAccuracy #E12F6B3A/#E69FD3A0
   PoiDeletedMask #B3FFFFFF
   RoadShieldBlackText #00000000/#00212121
   RoadShieldBlueBackground #001A5EC1/#00294C88
