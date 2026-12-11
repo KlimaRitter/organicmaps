@@ -33,15 +33,15 @@ named-colors:
   RoadShieldRedBackground #00E63534/#009F1A17
   RoadShieldUKYellowText #00FFD400/#00B49E0E
   RoadShieldWhiteText #00FFFFFF/#00B7B6B6
-  Route #000087FF
-  RouteArrowsMaskBicycle #CC9C27B0/#80FF4B8C
-  RouteArrowsMaskCar #CC033B80/#B3055FCD
-  RouteBicycle #339C27B0/#4DFF4B8C
+  Route #002F7A3E/#005FB46E
+  RouteArrowsMaskBicycle #CC123A1C/#801E4A28
+  RouteArrowsMaskCar #CC123A1C/#B31E4A28
+  RouteBicycle #273B8A4A/#337CC788
   RouteFake #00A8A8A8
   RouteFakeOutline #00717171
-  RouteFirstSegmentArrowsMaskBicycle #FF9C27B0/#FFFF4B8C
-  RouteFirstSegmentArrowsMaskCar #FF033B80/#FF055FCD
-  RouteMarkInterBg #00006C35
+  RouteFirstSegmentArrowsMaskBicycle #FF123A1C/#FF1E4A28
+  RouteFirstSegmentArrowsMaskCar #FF123A1C/#FF1E4A28
+  RouteMarkInterBg #002F6B3A
   RouteMarkInterOutline #00FFFFFF
   RouteMarkInterText #00FFFFFF
   RouteMarkPrimaryText #00000000/#00888888
@@ -51,16 +51,16 @@ named-colors:
   RouteMaskBicycle #80000000
   RouteMaskCar #B3000000/#80000000
   RouteMaskPedestrian #80000000
-  RouteOutline #00055FCD
-  RoutePedestrian #331D339E/#4DFFB94B
+  RouteOutline #001C4E27/#002C6638
+  RoutePedestrian #272F7A3E/#337CC788
   RoutePreview #B3000000/#B3FFFFFF
-  RouteRuler #331D339E/#4DFFB94B
+  RouteRuler #27B5653E/#33D98B62
   RouteTrafficG0 #009B2300/#005E0F0D
   RouteTrafficG1 #00E82705/#007F1311
   RouteTrafficG2 #00E82705/#007F1311
   RouteTrafficG3 #FFFFE500/#FF9E8216
   SearchmarkDefault #00249CF2
-  Selection #5C1E96F0/#5CFFFFFF
+  Selection #5C3B8A4A/#5C9FD3A0
   SpeedCameraMarkBg #00F51E30
   SpeedCameraMarkOutline #00FFFFFF
   SpeedCameraMarkText #00FFFFFF
