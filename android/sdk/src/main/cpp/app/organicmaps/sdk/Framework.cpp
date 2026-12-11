@@ -1492,6 +1492,28 @@ JNIEXPORT jobject Java_app_organicmaps_sdk_Framework_nativeGetRouteSurfaceStats(
                         runWaysArray.get());
 }
 
+JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetRouteVariants(JNIEnv * env, jclass)
+{
+  auto const variants = frm()->GetRoutingManager().GetRouteVariants();
+  std::vector<double> flat;
+  flat.reserve(variants.size() * 3);
+  for (auto const & v : variants)
+  {
+    flat.push_back(v.m_timeSec);
+    flat.push_back(v.m_distanceM);
+    flat.push_back(v.m_isActive ? 1.0 : 0.0);
+  }
+  jdoubleArray array = env->NewDoubleArray(static_cast<jsize>(flat.size()));
+  CHECK(array, ());
+  env->SetDoubleArrayRegion(array, 0, static_cast<jsize>(flat.size()), flat.data());
+  return array;
+}
+
+JNIEXPORT jboolean Java_app_organicmaps_sdk_Framework_nativeSelectRouteVariant(JNIEnv *, jclass, jint index)
+{
+  return static_cast<jboolean>(frm()->GetRoutingManager().SwapActiveAlternative(static_cast<size_t>(index)));
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetRoutingHeadingFromCompass(JNIEnv *, jclass,
                                                                                      jboolean fromCompass)
 {

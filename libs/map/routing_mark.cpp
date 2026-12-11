@@ -54,10 +54,14 @@ int constexpr kMinRouteAltMarkZoom = 7;
 
 // Direct colors — theme color constants (e.g. "RouteMarkInterBg") resolve unpredictably across themes
 // so we hard-code the balloon palette to keep the ETA text readable on any background.
-dp::Color const kRouteAltMarkBg{255, 255, 255, 255};            // white
-dp::Color const kRouteAltMarkText{34, 34, 34, 255};             // near-black
-dp::Color const kRouteAltMarkActiveOutline{36, 116, 233, 255};  // route-blue
-dp::Color const kRouteAltMarkAltOutline{160, 160, 160, 255};    // muted gray
+// The chosen route's balloon is filled in the route green, the others stay white with slate,
+// the colour their line is drawn in.
+dp::Color const kRouteAltMarkBg{255, 255, 255, 255};
+dp::Color const kRouteAltMarkText{56, 66, 74, 255};
+dp::Color const kRouteAltMarkActiveBg{47, 122, 62, 255};
+dp::Color const kRouteAltMarkActiveText{255, 255, 255, 255};
+dp::Color const kRouteAltMarkActiveOutline{255, 255, 255, 255};
+dp::Color const kRouteAltMarkAltOutline{115, 130, 143, 255};
 }  // namespace
 
 RouteMarkPoint::RouteMarkPoint(m2::PointD const & ptOrg, Type type) : UserMark(ptOrg, type)
@@ -802,10 +806,10 @@ void RouteAltMark::RefreshBackground()
   // White fill (always) keeps the dark ETA text readable regardless of the route's color.
   // Outline distinguishes active vs alternative: active gets route-blue, alternatives get muted gray.
   dp::Color const outline = m_isActive ? kRouteAltMarkActiveOutline : kRouteAltMarkAltOutline;
-
+  m_titleDecl.m_primaryTextFont.m_color = m_isActive ? kRouteAltMarkActiveText : kRouteAltMarkText;
   for (auto & kv : m_textBg.m_zoomInfo)
   {
-    kv.second.m_color = kRouteAltMarkBg;
+    kv.second.m_color = m_isActive ? kRouteAltMarkActiveBg : kRouteAltMarkBg;
     kv.second.m_outlineColor = outline;
   }
 }

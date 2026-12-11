@@ -716,7 +716,8 @@ void RoutingManager::CreateRoadWarningMarks(RoadWarningsCollection && roadWarnin
 namespace
 {
 // Multiplier applied to the alpha channel of subroute colors for alternative (non-active) routes.
-float constexpr kAlternativeRouteAlphaMul = 0.5f;
+// Below 1 marks a subroute as an alternative; the renderer also draws it in slate.
+float constexpr kAlternativeRouteAlphaMul = 0.9f;
 
 }  // namespace
 
@@ -1020,6 +1021,25 @@ bool RoutingManager::SwapActiveAlternative(size_t idx)
   { hasWarnings = InsertRoute(result); });
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : RouterResultCode::NoError, storage::CountriesSet());
   return true;
+}
+
+std::vector<RoutingManager::RouteVariant> RoutingManager::GetRouteVariants() const
+{
+  std::vector<RouteVariant> variants;
+  if (m_routingSession.IsFollowing())
+    return variants;
+  m_routingSession.RouteCall([&](RoutesResult const & result)
+  {
+    for (size_t i = 0; i < result.m_routes.size(); ++i)
+    {
+      auto const & route = result.m_routes[i];
+      if (!route.IsValid())
+        continue;
+      variants.push_back({route.GetTotalTimeSec(), route.GetRouteSegments().back().GetDistFromBeginningMeters(),
+                          i == result.m_activeIdx});
+    }
+  });
+  return variants;
 }
 
 bool RoutingManager::TryTapOnAlternativeRoute(m2::PointD const & mercator, double mercatorPerPixel)

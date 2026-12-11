@@ -5,6 +5,8 @@
 
 #include "shaders/programs.hpp"
 
+#include "indexer/map_style_reader.hpp"
+
 #include "base/math.hpp"
 
 #include "drape/drape_routine.hpp"
@@ -224,12 +226,18 @@ RouteRenderer::Subroutes::iterator FindSubroute(RouteRenderer::Subroutes & subro
   { return info.m_subrouteId == subrouteId; });
 }
 
+// Alternatives are drawn a bit narrower and in slate, so the chosen route stands out at a glance.
+float constexpr kAlternativeWidthFactor = 0.75f;
+glsl::vec4 const kAlternativeLight(0.45f, 0.51f, 0.56f, 1.0f);
+glsl::vec4 const kAlternativeDark(0.58f, 0.64f, 0.69f, 1.0f);
+
 float GetCurrentHalfWidth(df::RouteRenderer::SubrouteInfo const & subrouteInfo)
 {
+  float const factor = subrouteInfo.m_subroute->IsAlternative() ? kAlternativeWidthFactor : 1.0f;
   if (subrouteInfo.m_subroute->m_maxPixelWidth < 0.0f)
-    return subrouteInfo.m_baseHalfWidth;
+    return subrouteInfo.m_baseHalfWidth * factor;
 
-  return std::min(subrouteInfo.m_baseHalfWidth, subrouteInfo.m_subroute->m_maxPixelWidth * 0.5f);
+  return std::min(subrouteInfo.m_baseHalfWidth, subrouteInfo.m_subroute->m_maxPixelWidth * 0.5f) * factor;
 }
 }  // namespace
 
@@ -501,6 +509,11 @@ void RouteRenderer::RenderSubroute(ref_ptr<dp::GraphicsContext> context, ref_ptr
   frameValues.SetTo(params);
   params.m_modelView = glsl::make_mat4(adjScreen.GetShapeModelView().m_data);
   params.m_color = glsl::ToVec4(df::GetColorConstant(style.m_color));
+  if (subrouteInfo.m_subroute->IsAlternative())
+  {
+    auto const & slate = MapStyleIsDark(GetStyleReader().GetCurrentStyle()) ? kAlternativeDark : kAlternativeLight;
+    params.m_color = glsl::vec4(glsl::vec3(slate), params.m_color.a);
+  }
   params.m_color.a *= subrouteInfo.m_subroute->m_alphaMul;
   params.m_routeParams = glsl::vec4(currentHalfWidth, screenHalfWidth, dist, trafficShown ? 1.0f : 0.0f);
 

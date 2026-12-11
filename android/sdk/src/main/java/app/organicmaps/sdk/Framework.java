@@ -319,6 +319,14 @@ public class Framework
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteSurfaceStats nativeGetRouteSurfaceStats();
 
+  /// The routes offered for the current plan as (time in seconds, distance in meters, 1 if chosen) triples.
+  @NonNull
+  public static native double[] nativeGetRouteVariants();
+
+  /// Makes the variant at |index| of {@link #nativeGetRouteVariants} the chosen route; the route is reported as
+  /// built again.
+  public static native boolean nativeSelectRouteVariant(int index);
+
   // Latitude and longitude pairs of the built route at the given distances from its start in meters, or null
   // without a route.
   @Nullable

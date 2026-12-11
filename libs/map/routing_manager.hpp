@@ -252,6 +252,15 @@ public:
   /// unavailable or belong to another result. Re-renders the drape to highlight the selected variant.
   bool SwapActiveAlternative(size_t idx);
 
+  struct RouteVariant
+  {
+    double m_timeSec = 0.0;
+    double m_distanceM = 0.0;
+    bool m_isActive = false;
+  };
+  /// The routes offered for the current plan, in the order SwapActiveAlternative takes; empty while following.
+  std::vector<RouteVariant> GetRouteVariants() const;
+
   /// \brief Hit-tests |mercator| against the alternative-route polylines. If one is closer than
   /// a tap-area threshold (kTapPixels * |mercatorPerPixel|), swaps it to active and returns true.
   /// No-op when navigation is active (alts aren't drawn then) or there are no alternatives.
