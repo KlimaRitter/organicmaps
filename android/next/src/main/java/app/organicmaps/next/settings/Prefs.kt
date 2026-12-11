@@ -35,6 +35,15 @@ class Prefs(context: Context) {
         store.edit { putBoolean("weather_on_map", value) }
     }
 
+    /** While navigating, the map turns with the compass instead of the travel direction. */
+    var navHeadingCompass by mutableStateOf(store.getBoolean("nav_heading_compass", false))
+        private set
+
+    fun updateNavHeadingCompass(value: Boolean) {
+        navHeadingCompass = value
+        store.edit { putBoolean("nav_heading_compass", value) }
+    }
+
     fun updateRouteWeather(value: Boolean) {
         routeWeather = value
         store.edit { putBoolean("route_weather", value) }

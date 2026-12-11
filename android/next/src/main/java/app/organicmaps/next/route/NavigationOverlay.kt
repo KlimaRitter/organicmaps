@@ -1,7 +1,9 @@
 package app.organicmaps.next.route
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -28,10 +30,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -40,6 +44,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -55,6 +60,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,6 +89,8 @@ fun BoxScope.NavigationOverlay(
     model: RouteModel,
     following: Boolean,
     onRecenter: () -> Unit,
+    headingFromCompass: Boolean,
+    onHeadingChange: (Boolean) -> Unit,
     onCovered: (Int) -> Unit = {},
 ) {
     val info = model.info
@@ -113,6 +121,11 @@ fun BoxScope.NavigationOverlay(
             ) {
                 RecenterPill(onRecenter)
             }
+            HeadingToggle(
+                fromCompass = headingFromCompass,
+                onChange = onHeadingChange,
+                modifier = Modifier.align(Alignment.BottomEnd),
+            )
         }
         // Reports how much of the screen bottom the card covers, so the position arrow stays above it.
         Box(
@@ -311,6 +324,55 @@ private fun SpeedCluster(speed: Float, limit: Double, modifier: Modifier = Modif
                 )
             }
         }
+    }
+}
+
+/** Two-way switch for how the map turns: along the route, or with the phone like a compass. */
+@Composable
+private fun HeadingToggle(fromCompass: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = CircleShape,
+        color = colors.surfaceContainerLowest,
+        shadowElevation = 6.dp,
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            HeadingOption(Icons.Outlined.Navigation, R.string.nav_heading_route, !fromCompass) { onChange(false) }
+            HeadingOption(Icons.Outlined.Explore, R.string.nav_heading_compass, fromCompass) { onChange(true) }
+        }
+    }
+}
+
+@Composable
+private fun HeadingOption(icon: ImageVector, @StringRes label: Int, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val container by animateColorAsState(
+        if (selected) colors.primaryContainer else Color.Transparent,
+        Motion.standard(),
+        label = "heading",
+    )
+    val content by animateColorAsState(
+        if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        Motion.standard(),
+        label = "headingIcon",
+    )
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(44.dp)
+            .pressed(interaction)
+            .background(container, CircleShape)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+                interactionSource = interaction,
+                indication = ripple(bounded = false, radius = 22.dp),
+            ),
+    ) {
+        Icon(icon, stringResource(label), Modifier.size(22.dp), tint = content)
     }
 }
 

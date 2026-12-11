@@ -81,6 +81,7 @@ import app.organicmaps.next.search.SearchScreen
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.next.settings.SettingsPage
 import app.organicmaps.next.ui.theme.Motion
+import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
@@ -281,6 +282,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             modifier = Modifier.fillMaxSize(),
         )
 
+        LaunchedEffect(prefs.navHeadingCompass) {
+            Framework.nativeSetRoutingHeadingFromCompass(prefs.navHeadingCompass)
+        }
+
         val weather = route.weather
         if (prefs.weatherOnMap && (planning || navigating) && weather is RouteWeather.Ready) {
             val lengthM = weather.places.lastOrNull()?.sample?.distanceM ?: 0.0
@@ -326,6 +331,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 route,
                 following = location.mode == LocationState.FOLLOW_AND_ROTATE || location.mode == LocationState.FOLLOW,
                 onRecenter = location::onPositionButton,
+                headingFromCompass = prefs.navHeadingCompass,
+                onHeadingChange = prefs::updateNavHeadingCompass,
                 onCovered = { navCovered = it },
             )
         }

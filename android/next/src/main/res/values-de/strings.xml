@@ -216,4 +216,6 @@
   <string name="route_weather_source_short">Open-Meteo.com</string>
   <string name="weather_legend_temperature">Temperatur</string>
   <string name="weather_legend_rain">Regenrisiko</string>
+  <string name="nav_heading_route">In Fahrtrichtung</string>
+  <string name="nav_heading_compass">Kompass</string>
 </resources>

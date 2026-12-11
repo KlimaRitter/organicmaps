@@ -222,4 +222,6 @@
   <string name="route_weather_source_short">Open-Meteo.com</string>
   <string name="weather_legend_temperature">Temperature</string>
   <string name="weather_legend_rain">Rain chance</string>
+  <string name="nav_heading_route">Along the route</string>
+  <string name="nav_heading_compass">Compass</string>
 </resources>
