@@ -17,7 +17,7 @@ colors
   Selection-color: #3B8A4A;
   Selection-opacity: 0.64;
   Route-color: #2F7A3E;
-  RouteOutline-color: #1C4E27;
+  RouteOutline-color: #FFFFFF;
   RouteTrafficG0-color: #9B2300;
   RouteTrafficG1-color: #E82705;
   RouteTrafficG2-color: #E82705;
@@ -46,7 +46,7 @@ colors
   RouteMaskPedestrian-color: #000000;
   RouteMaskPedestrian-opacity: 0.5;
   RouteFake-color: #A8A8A8;
-  RouteFakeOutline-color: #717171;
+  RouteFakeOutline-color: #FFFFFF;
   Arrow3D-color: #3B8A4A;
   Arrow3DObsolete-color: #94A897;
   Arrow3DObsolete-opacity: 0.72;
