@@ -1479,14 +1479,6 @@ type amenity-hospital
     symbol name=hospital-m priority=5100 min_distance=4
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-4900
 type amenity-hunting_stand
-  z14
-    symbol name=hunting-tower-m priority=2300
-  z15
-    symbol name=hunting-tower-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z16
-    symbol name=hunting-tower-m priority=2300
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z17
     symbol name=hunting-tower-m priority=2300
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3336,12 +3328,6 @@ type attraction-water_slide
   z20
     line width=1 color=#00376A80/#002D423F join=round cap=round priority=280
 type barrier-block
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3352,12 +3338,6 @@ type barrier-block
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-bollard
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3394,12 +3374,6 @@ type barrier-border_control
     symbol name=bcontrol-m priority=5800
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4200
 type barrier-chain
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3430,12 +3404,6 @@ type barrier-city_wall
     line width=11 color=#4DE1DAC4/#4D322F2C join=round cap=round dash=[8,8,3,8] priority=320
     path_text primary[height=10 color=#004F473E/#00948C7D stroke=#33F2EFE6/#331A1918] priority=2957
 type barrier-cycle_barrier
-  z16
-    symbol name=cycle_barrier-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=cycle_barrier-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=cycle_barrier-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3446,12 +3414,6 @@ type barrier-cycle_barrier
     symbol name=cycle_barrier-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-debris
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3475,12 +3437,6 @@ type barrier-ditch
   z20
     line width=1.8 color=#338C5826/#337A4F26 join=round cap=round dash=[0.9,0.9] priority=70
 type barrier-entrance
-  z16
-    symbol name=entrance-barrier-s priority=220
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-9780
-  z17
-    symbol name=entrance-barrier-s priority=220
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-9780
   z18
     symbol name=entrance-barrier-s priority=220
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-9780
@@ -3491,25 +3447,15 @@ type barrier-entrance
     symbol name=entrance-barrier-s priority=220
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-9780
 type barrier-fence
-  z15
-    line width=1 color=#4D898379/#4D4B443D join=round cap=butt priority=320
-  z16
-    line width=1 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z17
-    line width=1.3 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1 color=#8D898379/#8D4B443D join=round cap=round priority=320
   z18
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z19
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z20
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
 type barrier-gate
-  z16
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3520,18 +3466,12 @@ type barrier-gate
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-guard_rail
-  z15
-    line width=1 color=#80898379/#804B443D join=round cap=butt priority=320
-  z16
-    line width=1 color=#80898379/#804B443D join=round cap=round priority=320
-  z17
-    line width=1.3 color=#66898379/#664B443D join=round cap=round priority=320
   z18
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
   z19
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
   z20
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
 type barrier-hedge
   z16
     line width=1.6 color=#9995B07D/#991C301A join=round cap=round priority=320
@@ -3544,35 +3484,19 @@ type barrier-hedge
   z20
     line width=4 color=#3395B07D/#331C301A join=round cap=round priority=320
 type barrier-jersey_barrier
-  z15
-    line width=1 color=#80898379/#804B443D join=round cap=butt priority=320
-  z16
-    line width=1 color=#80898379/#804B443D join=round cap=round priority=320
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    line width=1.3 color=#66898379/#664B443D join=round cap=round priority=320
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z19
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z20
-    line width=1.5 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1.3 color=#80898379/#804B443D join=round cap=round priority=320
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-kissing_gate
-  z16
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3583,12 +3507,6 @@ type barrier-kissing_gate
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-lift_gate
-  z16
-    symbol name=lift_gate-m priority=2300 min_distance=30
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=lift_gate-m priority=2300 min_distance=20
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=lift_gate-m priority=2300 min_distance=20
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3599,12 +3517,6 @@ type barrier-lift_gate
     symbol name=lift_gate-m priority=2300 min_distance=20
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-log
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3626,12 +3538,6 @@ type barrier-retaining_wall
   z20
     line width=4.5 color=#4D898379/#4D4B443D join=round cap=round dash=[6,3,3,1.5] priority=100
 type barrier-stile
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3642,12 +3548,6 @@ type barrier-stile
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-swing_gate
-  z16
-    symbol name=lift_gate-m priority=2300 min_distance=30
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=lift_gate-m priority=2300 min_distance=20
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=lift_gate-m priority=2300 min_distance=20
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3684,12 +3584,6 @@ type barrier-toll_booth
     symbol name=toll_booth-m priority=6600
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-3400
 type barrier-turnstile
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3700,25 +3594,15 @@ type barrier-turnstile
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-wall
-  z15
-    line width=1 color=#4D898379/#4D4B443D join=round cap=butt priority=320
-  z16
-    line width=1 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z17
-    line width=1.3 color=#33898379/#334B443D join=round cap=round priority=320
+    line width=1 color=#8D898379/#8D4B443D join=round cap=round priority=320
   z18
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z19
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
   z20
-    line width=1.5 color=#00898379/#004B443D join=round cap=round priority=320
+    line width=1.3 color=#4D898379/#4D4B443D join=round cap=round priority=320
 type barrier-wicket_gate
-  z16
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=gate-s priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -3729,12 +3613,6 @@ type barrier-wicket_gate
     symbol name=gate-s priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
 type barrier-yes
-  z16
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
-  z17
-    symbol name=dot-m priority=2300
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
   z18
     symbol name=dot-m priority=2300
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7700
@@ -4137,10 +4015,6 @@ type building
     area color=#00DAD3BC/#00383532 border[width=1 color=#00C3BBA2/#004E4A46 join=round cap=round] priority=130
     caption primary[height=11 color=#00686052/#00988D80] secondary[height=10 color=#00686052/#00988D80 dy=1] priority=230
 type building-address
-  z16
-    caption primary[height=8 color=#006D6656/#009A9084] secondary[height=8 color=#006D6656/#009A9084 dy=1] priority=-9970
-  z17
-    caption primary[height=8 color=#006D6656/#009A9084] secondary[height=8 color=#006D6656/#009A9084 dy=1] priority=-9970
   z18
     caption primary[height=10 color=#006D6656/#009A9084] secondary[height=8 color=#006D6656/#009A9084 dy=1] priority=-9970
   z19
@@ -8401,12 +8275,6 @@ type historic-battlefield
     symbol name=monument-m priority=5200 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4800
 type historic-boundary_stone
-  z15
-    symbol name=monument-m priority=1550
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
-  z16
-    symbol name=monument-m priority=1550 min_distance=8
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
   z17
     symbol name=monument-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
@@ -8858,15 +8726,6 @@ type historic-locomotive
     symbol name=locomotive-m priority=3050
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-6950
 type historic-memorial
-  z15
-    symbol name=monument-m priority=4150 min_distance=24
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-5850
-  z16
-    symbol name=monument-m priority=4150 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-5850
-  z17
-    symbol name=monument-m priority=4150 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-5850
   z18
     symbol name=monument-m priority=4150 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-5850
@@ -8877,9 +8736,6 @@ type historic-memorial
     symbol name=monument-m priority=4150 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-5850
 type historic-memorial-cross
-  z17
-    symbol name=cross-m priority=1550 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
   z18
     symbol name=cross-m priority=1550 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
@@ -8900,15 +8756,6 @@ type historic-memorial-plaque
     symbol name=plaque-m priority=210 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-9790
 type historic-memorial-sculpture
-  z15
-    symbol name=monument-m priority=2590 min_distance=24
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
-  z16
-    symbol name=monument-m priority=2590 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
-  z17
-    symbol name=monument-m priority=2590 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
   z18
     symbol name=monument-m priority=2590 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
@@ -8919,15 +8766,6 @@ type historic-memorial-sculpture
     symbol name=monument-m priority=2590 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
 type historic-memorial-statue
-  z15
-    symbol name=monument-m priority=2590 min_distance=24
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
-  z16
-    symbol name=monument-m priority=2590 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
-  z17
-    symbol name=monument-m priority=2590 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
   z18
     symbol name=monument-m priority=2590 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-7410
@@ -8945,15 +8783,6 @@ type historic-memorial-stolperstein
     symbol name=plaque-m priority=200 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-9800
 type historic-memorial-war_memorial
-  z15
-    symbol name=monument-m priority=5200 min_distance=24
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4800
-  z16
-    symbol name=monument-m priority=5200 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4800
-  z17
-    symbol name=monument-m priority=5200 min_distance=12
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4800
   z18
     symbol name=monument-m priority=5200 min_distance=12
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-4800
@@ -9073,12 +8902,6 @@ type historic-ship
     symbol name=historic-ship-m priority=3050 min_distance=8
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-6950
 type historic-stone
-  z15
-    symbol name=stone-m priority=210
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-9790
-  z16
-    symbol name=stone-m priority=210
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-9790
   z17
     symbol name=stone-m priority=210
     caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-9790
@@ -9130,12 +8953,6 @@ type historic-tomb
     symbol name=tomb-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
 type historic-wayside_cross
-  z15
-    symbol name=wayside_cross-m priority=1550
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
-  z16
-    symbol name=wayside_cross-m priority=1550
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
   z17
     symbol name=wayside_cross-m priority=1550
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
@@ -9149,12 +8966,6 @@ type historic-wayside_cross
     symbol name=wayside_cross-m priority=1550
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
 type historic-wayside_shrine
-  z15
-    symbol name=wayside_shrine-m priority=1550
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
-  z16
-    symbol name=wayside_shrine-m priority=1550 min_distance=8
-    caption primary[height=10 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
   z17
     symbol name=wayside_shrine-m priority=1550 min_distance=8
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
@@ -9204,10 +9015,8 @@ type isoline-step_10
     line width=0.8 color=#C07F805E/#C05A5C44 join=round cap=butt priority=60
   z16
     line width=0.8 color=#A67F805E/#A65A5C44 join=round cap=round priority=60
-    path_text primary[height=9 color=#00767556/#005A5C44] priority=1000
   z17
     line width=0.8 color=#A67F805E/#A65A5C44 join=round cap=round priority=60
-    path_text primary[height=9 color=#00767556/#005A5C44] priority=1000
   z18
     line width=0.8 color=#8D7F805E/#8D5A5C44 join=round cap=round priority=60
     path_text primary[height=9 color=#00767556/#005A5C44] priority=1000
@@ -9287,7 +9096,6 @@ type isoline-step_50
     line width=0.8 color=#C07F805E/#C05A5C44 join=round cap=butt priority=60
   z15
     line width=0.8 color=#C07F805E/#C05A5C44 join=round cap=butt priority=60
-    path_text primary[height=9 color=#00767556/#005A5C44] priority=1250
   z16
     line width=0.8 color=#A67F805E/#A65A5C44 join=round cap=round priority=60
     path_text primary[height=9 color=#00767556/#005A5C44] priority=1250
@@ -11374,14 +11182,6 @@ type man_made-crane
     symbol name=crane-m priority=850
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-9150
 type man_made-cross
-  z14
-    symbol name=cross-m priority=1550
-  z15
-    symbol name=cross-m priority=1550
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
-  z16
-    symbol name=cross-m priority=1550
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
   z17
     symbol name=cross-m priority=1550
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-8450
@@ -11682,17 +11482,6 @@ type man_made-storage_tank
     symbol name=storage-tank-m priority=450
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-9550
 type man_made-survey_point
-  z14
-    symbol name=survey_point-m priority=-9950
-  z15
-    symbol name=survey_point-m priority=-9950
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z16
-    symbol name=survey_point-m priority=-9950
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z17
-    symbol name=survey_point-m priority=-9950
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
   z18
     symbol name=survey_point-m priority=-9950
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
@@ -24333,15 +24122,6 @@ type tourism-hotel
     symbol name=hotel-m priority=2750 min_distance=16
     caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-7250
 type tourism-information
-  z15
-    symbol name=information-m priority=-9950
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z16
-    symbol name=information-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z17
-    symbol name=information-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
   z18
     symbol name=information-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
@@ -24352,15 +24132,6 @@ type tourism-information
     symbol name=information-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
 type tourism-information-board
-  z15
-    symbol name=board-m priority=-9950
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z16
-    symbol name=board-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z17
-    symbol name=board-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
   z18
     symbol name=board-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
@@ -24371,15 +24142,6 @@ type tourism-information-board
     symbol name=board-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
 type tourism-information-guidepost
-  z15
-    symbol name=guidepost-m priority=-9950
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z16
-    symbol name=guidepost-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z17
-    symbol name=guidepost-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
   z18
     symbol name=guidepost-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
@@ -24390,15 +24152,6 @@ type tourism-information-guidepost
     symbol name=guidepost-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
 type tourism-information-map
-  z15
-    symbol name=map-m priority=-9950
-    caption primary[height=11 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z16
-    symbol name=map-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
-  z17
-    symbol name=map-m priority=-9950 min_distance=10
-    caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
   z18
     symbol name=map-m priority=-9950 min_distance=10
     caption primary[height=12 color=#00474038/#00B4AC9B dy=1 optional] priority=-10000
