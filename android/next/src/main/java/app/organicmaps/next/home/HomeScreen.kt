@@ -37,6 +37,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -123,7 +124,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val route = remember { RouteModel(app, sdk, prefs) }
     val saved = remember { SavedModel() }
     val downloads = remember { DownloadsModel(sdk, prefs) }
-    var terrain by remember { mutableStateOf(IsolinesManager.isEnabled()) }
+    // Hillshading and contour lines belong to the outdoors style.
+    LaunchedEffect(prefs.outdoors) {
+        if (IsolinesManager.isEnabled() != prefs.outdoors) IsolinesManager.setEnabled(prefs.outdoors)
+    }
 
     val stack = remember { mutableStateListOf<Screen>() }
     var forward by remember { mutableStateOf(true) }
@@ -301,15 +305,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     DownloadPrompt(downloads, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
-                    LayersButton(
-                        outdoors = prefs.outdoors,
-                        onOutdoors = prefs::updateOutdoors,
-                        terrain = terrain,
-                        onTerrain = {
-                            IsolinesManager.setEnabled(it)
-                            terrain = IsolinesManager.isEnabled()
-                        },
-                    )
+                    LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
                 }
             }
         }

@@ -37,6 +37,9 @@
   <string name="layers">Map layers</string>
   <string name="layer_standard">Standard</string>
   <string name="layer_outdoors">Outdoors</string>
+  <string name="layer_map_style">Map style</string>
+  <string name="layer_standard_body">Everyday</string>
+  <string name="layer_outdoors_body">with terrain</string>
   <string name="zoom_in">Zoom in</string>
   <string name="zoom_out">Zoom out</string>
   <string name="my_position">My position</string>
@@ -176,8 +179,6 @@
   <string name="cat_shopping_query">Shopping </string>
   <string name="cat_pharmacy">Pharmacy</string>
   <string name="cat_pharmacy_query">Pharmacy </string>
-  <string name="layer_terrain">Terrain</string>
-  <string name="layer_terrain_body">Hillshading and contour lines</string>
   <string name="route_ascent">Ascent</string>
   <string name="route_descent">Descent</string>
   <string name="route_surfaces">Surfaces</string>

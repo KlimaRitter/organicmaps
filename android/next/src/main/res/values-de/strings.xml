@@ -34,6 +34,9 @@
   <string name="layers">Kartenebenen</string>
   <string name="layer_standard">Standard</string>
   <string name="layer_outdoors">Outdoor</string>
+  <string name="layer_map_style">Kartenstil</string>
+  <string name="layer_standard_body">Alltag</string>
+  <string name="layer_outdoors_body">mit Gelände</string>
   <string name="zoom_in">Vergrößern</string>
   <string name="zoom_out">Verkleinern</string>
   <string name="my_position">Mein Standort</string>
@@ -170,8 +173,6 @@
   <string name="cat_shopping_query">Einkaufen </string>
   <string name="cat_pharmacy">Apotheke</string>
   <string name="cat_pharmacy_query">Apotheke </string>
-  <string name="layer_terrain">Gelände</string>
-  <string name="layer_terrain_body">Schummerung und Höhenlinien</string>
   <string name="route_ascent">Anstieg</string>
   <string name="route_descent">Abstieg</string>
   <string name="route_surfaces">Oberflächen</string>

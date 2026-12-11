@@ -4,8 +4,12 @@ import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -13,9 +17,15 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -38,6 +48,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
@@ -70,16 +81,24 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -95,6 +114,8 @@ import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.location.LocationState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 enum class Tab(val label: Int, val icon: ImageVector) {
     Map(R.string.tab_map, Icons.Outlined.Map),
@@ -201,45 +222,117 @@ private fun RoundMapButton(icon: ImageVector, description: String, onClick: () -
     }
 }
 
+/** Two map styles, each with a small preview; Outdoors brings hillshading and contour lines along. */
 @Composable
-internal fun LayersButton(
-    outdoors: Boolean,
-    onOutdoors: (Boolean) -> Unit,
-    terrain: Boolean,
-    onTerrain: (Boolean) -> Unit,
-) {
+internal fun LayersButton(outdoors: Boolean, onSelect: (Boolean) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Box {
         RoundMapButton(Icons.Outlined.Layers, stringResource(R.string.layers)) { open = true }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.medium) {
-            listOf(false to R.string.layer_standard, true to R.string.layer_outdoors).forEach { (value, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    trailingIcon = { if (outdoors == value) Icon(Icons.Outlined.Check, null) },
-                    onClick = {
-                        onOutdoors(value)
-                        open = false
-                    },
-                )
-            }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            // Hillshading and contour lines from the terrain data that comes with each map.
-            DropdownMenuItem(
-                text = {
-                    Column {
-                        Text(stringResource(R.string.layer_terrain))
-                        Text(
-                            stringResource(R.string.layer_terrain_body),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            shadowElevation = 8.dp,
+        ) {
+            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 10.dp)) {
+                Text(stringResource(R.string.layer_map_style), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StyleTile(
+                        R.drawable.map_style_standard,
+                        R.string.layer_standard,
+                        R.string.layer_standard_body,
+                        selected = !outdoors,
+                    ) {
+                        onSelect(false)
+                        scope.launch {
+                            // Lets the selection show before the menu goes.
+                            delay(180)
+                            open = false
+                        }
                     }
-                },
-                leadingIcon = { Icon(Icons.Outlined.Terrain, null) },
-                trailingIcon = { Switch(checked = terrain, onCheckedChange = null) },
-                onClick = { onTerrain(!terrain) },
-            )
+                    StyleTile(
+                        R.drawable.map_style_outdoors,
+                        R.string.layer_outdoors,
+                        R.string.layer_outdoors_body,
+                        selected = outdoors,
+                    ) {
+                        onSelect(true)
+                        scope.launch {
+                            delay(180)
+                            open = false
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun StyleTile(
+    @DrawableRes preview: Int,
+    @StringRes label: Int,
+    @StringRes body: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, Motion.standard(), label = "tilePress")
+    val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant, label = "tileBorder")
+    val borderWidth by animateDpAsState(if (selected) 3.dp else 1.dp, label = "tileBorderWidth")
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+        Modifier
+            .width(104.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(interactionSource = interaction, indication = null, role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected },
+    ) {
+        Box(Modifier.size(104.dp)) {
+            Image(
+                painterResource(preview),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).border(
+                    borderWidth,
+                    border,
+                    RoundedCornerShape(18.dp),
+                ),
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = selected,
+                enter = scaleIn(Motion.standard()) + fadeIn(Motion.standard()),
+                exit = scaleOut(Motion.exit()) + fadeOut(Motion.exit()),
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier =
+                    Modifier
+                        .size(22.dp)
+                        .background(colors.primary, CircleShape)
+                        .border(2.dp, colors.surfaceContainerLow, CircleShape),
+                ) {
+                    Icon(Icons.Outlined.Check, null, Modifier.size(14.dp), tint = colors.onPrimary)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (selected) colors.primary else colors.onSurface,
+        )
+        Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
 }
 
