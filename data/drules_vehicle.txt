@@ -38,7 +38,7 @@ named-colors:
   RouteArrowsMaskCar #CC123A1C/#B31E4A28
   RouteBicycle #273B8A4A/#337CC788
   RouteFake #00A8A8A8
-  RouteFakeOutline #00717171
+  RouteFakeOutline #00FFFFFF/#00F2F0EA
   RouteFirstSegmentArrowsMaskBicycle #FF123A1C/#FF1E4A28
   RouteFirstSegmentArrowsMaskCar #FF123A1C/#FF1E4A28
   RouteMarkInterBg #002F6B3A
@@ -51,7 +51,7 @@ named-colors:
   RouteMaskBicycle #80000000
   RouteMaskCar #B3000000/#80000000
   RouteMaskPedestrian #80000000
-  RouteOutline #001C4E27/#002C6638
+  RouteOutline #00FFFFFF/#00F2F0EA
   RoutePedestrian #272F7A3E/#337CC788
   RoutePreview #B3000000/#B3FFFFFF
   RouteRuler #27B5653E/#33D98B62
