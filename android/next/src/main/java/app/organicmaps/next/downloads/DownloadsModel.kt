@@ -5,13 +5,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.organicmaps.next.settings.Prefs
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.util.ConnectionState
 
 /** Map downloads: the region under the map, the catalogue and live progress. */
-class DownloadsModel(private val sdk: OrganicMaps) :
+class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
     MapManager.StorageCallback,
     MapManager.CurrentCountryChangedListener {
     private var slot = 0
@@ -49,8 +50,23 @@ class DownloadsModel(private val sdk: OrganicMaps) :
         MapManager.nativeUnsubscribeOnCountryChanged()
     }
 
+    /** Regions already tried automatically, so a failure isn't retried on every pan. */
+    private val autoTried = mutableSetOf<String>()
+
     override fun onCurrentCountryChanged(countryId: String?) {
         currentRegion = countryId?.takeIf { it.isNotEmpty() }?.let { CountryItem.fill(it) }
+        currentRegion?.let(::autoDownload)
+    }
+
+    /** The engine names a region only once the map is zoomed in on it, so this never pulls whole continents. */
+    private fun autoDownload(region: CountryItem) {
+        if (!prefs.autoDownload || region.status != CountryItem.STATUS_DOWNLOADABLE || !autoTried.add(region.id)) return
+        val connection = ConnectionState.INSTANCE
+        val allowed = connection.isWifiConnected || (connection.isMobileConnected && prefs.autoDownloadMobile)
+        if (!allowed || !MapManager.nativeHasSpaceToDownloadCountry(region.id)) return
+        if (connection.isMobileConnected) MapManager.nativeEnableDownloadOn3g()
+        MapManager.startDownload(region.id)
+        refresh()
     }
 
     override fun onStatusChanged(data: List<MapManager.StorageCallbackData>) {
@@ -102,12 +118,23 @@ class DownloadsModel(private val sdk: OrganicMaps) :
             return
         }
         action()
+        refresh()
     }
 
     fun allowCellular() {
         MapManager.nativeEnableDownloadOn3g()
         pendingCellular?.invoke()
         pendingCellular = null
+        refresh()
+    }
+
+    /**
+     * The engine reports nothing while it fetches the server list before the first download, but the region is
+     * already queued: re-read it so the tap shows at once.
+     */
+    private fun refresh() {
+        currentRegion?.let { currentRegion = CountryItem.fill(it.id) }
+        version++
     }
 
     fun dismissDialogs() {
@@ -117,7 +144,10 @@ class DownloadsModel(private val sdk: OrganicMaps) :
 
     fun download(id: String) = guarded(id) { MapManager.startDownload(id) }
 
-    fun cancel(id: String) = MapManager.cancel(id)
+    fun cancel(id: String) {
+        MapManager.cancel(id)
+        refresh()
+    }
 
     fun retry(id: String) = guarded(id) { MapManager.retryDownload(id) }
 

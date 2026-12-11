@@ -118,7 +118,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val place = remember { PlaceModel() }
     val route = remember { RouteModel(app, sdk) }
     val saved = remember { SavedModel() }
-    val downloads = remember { DownloadsModel(sdk) }
+    val downloads = remember { DownloadsModel(sdk, prefs) }
 
     val stack = remember { mutableStateListOf<Screen>() }
     var forward by remember { mutableStateOf(true) }

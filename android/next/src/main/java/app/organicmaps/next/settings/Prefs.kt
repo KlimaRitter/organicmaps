@@ -17,6 +17,22 @@ class Prefs(context: Context) {
     var outdoors by mutableStateOf(store.getBoolean("outdoors", false))
         private set
 
+    /** Load the map of the region in view by itself, so the app feels online. */
+    var autoDownload by mutableStateOf(store.getBoolean("auto_download", true))
+        private set
+    var autoDownloadMobile by mutableStateOf(store.getBoolean("auto_download_mobile", false))
+        private set
+
+    fun updateAutoDownload(value: Boolean) {
+        autoDownload = value
+        store.edit { putBoolean("auto_download", value) }
+    }
+
+    fun updateAutoDownloadMobile(value: Boolean) {
+        autoDownloadMobile = value
+        store.edit { putBoolean("auto_download_mobile", value) }
+    }
+
     fun updateTheme(value: ThemeMode) {
         theme = value
         store.edit { putInt("theme", value.ordinal) }

@@ -72,6 +72,24 @@ fun SettingsPage(prefs: Prefs, onBack: () -> Unit, onDownloads: () -> Unit) {
                 }
             }
 
+            SectionTitle(stringResource(R.string.settings_maps))
+            Card {
+                Toggle(
+                    stringResource(R.string.settings_auto_download),
+                    stringResource(R.string.settings_auto_download_body),
+                    prefs.autoDownload,
+                    prefs::updateAutoDownload,
+                )
+                if (prefs.autoDownload) {
+                    Toggle(
+                        stringResource(R.string.settings_auto_download_mobile),
+                        stringResource(R.string.settings_auto_download_mobile_body),
+                        prefs.autoDownloadMobile,
+                        prefs::updateAutoDownloadMobile,
+                    )
+                }
+            }
+
             SectionTitle(stringResource(R.string.settings_appearance))
             Card {
                 Choice(
