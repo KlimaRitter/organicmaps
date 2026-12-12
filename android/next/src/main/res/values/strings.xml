@@ -273,4 +273,19 @@
   <string name="route_grade_moderate">Moderate (3–8 %)</string>
   <string name="route_grade_steep">Steep (8–15 %)</string>
   <string name="route_grade_very_steep">Very steep (over 15 %)</string>
+<string name="record_start">Record track</string>
+  <string name="record_active">Recording track</string>
+  <string name="record_channel">Track recording</string>
+  <string name="record_save_stop">Save and stop</string>
+  <string name="record_distance">Distance</string>
+  <string name="record_time">Time</string>
+  <string name="record_ascent">Ascent</string>
+  <string name="record_descent">Descent</string>
+  <string name="record_name">Name</string>
+  <string name="record_name_hint">Named after today’s date</string>
+  <string name="record_save">Save track</string>
+  <string name="record_discard">Discard</string>
+  <string name="record_discard_confirm">Really discard?</string>
+  <string name="record_saved">Track saved</string>
+  <string name="record_nothing">Nothing recorded yet</string>
 </resources>

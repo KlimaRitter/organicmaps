@@ -67,6 +67,9 @@ import app.organicmaps.next.map.MapWidgetInsets
 import app.organicmaps.next.map.mapStyleFor
 import app.organicmaps.next.place.PlaceModel
 import app.organicmaps.next.place.PlaceSheet
+import app.organicmaps.next.record.FinishRecordingSheet
+import app.organicmaps.next.record.RecordButton
+import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
@@ -163,12 +166,18 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     // Permissions: location for the position and routing, notifications for the navigation card.
     var pendingStart by remember { mutableStateOf(false) }
+    var pendingRecord by remember { mutableStateOf(false) }
+    var finishingRecord by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val locationGranted =
                 result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                     result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
             if (locationGranted) location.onPermissionResult(true)
+            if (pendingRecord) {
+                pendingRecord = false
+                if (locationGranted) Recording.start(app, sdk)
+            }
             if (pendingStart) {
                 pendingStart = false
                 route.startNavigation()
@@ -192,6 +201,19 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         }
     }
 
+    fun startRecording() {
+        val missing = locationPermissions.filterNot(::granted).toMutableList()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
+            missing += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (missing.isEmpty()) {
+            Recording.start(app, sdk)
+        } else {
+            pendingRecord = true
+            permissions.launch(missing.toTypedArray())
+        }
+    }
+
     fun routeTo(target: MapObject) {
         if (locationPermissions.none(::granted)) permissions.launch(locationPermissions)
         route.routeTo(target)
@@ -203,6 +225,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         lifecycle.addObserver(location)
         lifecycle.addObserver(route)
         search.attach()
+        Recording.sync(app)
         place.attach()
         saved.attach()
         downloads.attach()
@@ -214,6 +237,13 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             lifecycle.removeObserver(route)
             lifecycle.removeObserver(location)
         }
+    }
+
+    if (finishingRecord) {
+        FinishRecordingSheet(
+            onDismiss = { finishingRecord = false },
+            onSaved = { finishingRecord = false },
+        )
     }
 
     // Places, routes and files other apps hand over.
@@ -355,7 +385,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     DownloadPrompt(downloads, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
-                    LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
+                        RecordButton(onStart = ::startRecording, onOpen = { finishingRecord = true })
+                    }
                 }
             }
         }

@@ -14,6 +14,8 @@ import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.location.SensorListener
+import app.organicmaps.sdk.location.TrackRecorder
+import app.organicmaps.sdk.routing.RoutingController
 
 /**
  * Owns the position mode for the screen: forwards compass data to the map, keeps location updates in step with
@@ -46,7 +48,10 @@ class LocationUi(private val context: Context, private val sdk: OrganicMaps) :
     override fun onStop(owner: LifecycleOwner) {
         LocationState.nativeRemoveListener()
         sdk.sensorHelper.removeListener(this)
-        sdk.locationHelper.stop()
+        // Guidance and track recording keep the position coming in the background.
+        if (!RoutingController.get().isNavigating && !TrackRecorder.nativeIsTrackRecordingEnabled()) {
+            sdk.locationHelper.stop()
+        }
     }
 
     // Permission is checked just above restartWithNewMode().
