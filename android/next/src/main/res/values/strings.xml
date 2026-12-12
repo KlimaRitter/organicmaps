@@ -328,4 +328,13 @@
   <string name="dir_sw">SW</string>
   <string name="dir_w">W</string>
   <string name="dir_nw">NW</string>
+<string name="route_maps_missing">Maps needed for this route</string>
+  <string name="route_maps_outdated">Newer maps for this route</string>
+  <string name="route_maps_download">Download · %1$s</string>
+  <string name="route_maps_update">Update · %1$s</string>
+  <string name="route_maps_loading">Loading maps… %1$d %%</string>
+  <plurals name="route_maps_ready">
+    <item quantity="one">The map for this route is on your phone</item>
+    <item quantity="other">All %1$d maps for this route are on your phone</item>
+  </plurals>
 </resources>

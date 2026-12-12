@@ -323,6 +323,7 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
             Text(stringResource(R.string.round_trip_other))
         }
     }
+    if (!model.reordering) RouteMapsCard(model.maps, Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp))
     // Details stay one tap away, so the plan is short enough to read at a glance.
     var tile by remember { mutableStateOf<RouteTile?>(null) }
     tile?.let { RouteTilePopup(model, it, onDismiss = { tile = null }) }

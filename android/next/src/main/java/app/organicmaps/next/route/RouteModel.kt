@@ -20,7 +20,6 @@ import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
-import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.routing.FollowTrackResult
@@ -124,6 +123,9 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
 
+    /** Maps the route crosses, offered for download or update while planning. */
+    val maps = RouteMaps(onAllReady = { if (error != null) retry() })
+
     /** The loop being planned, so another one can be drawn from the same wishes. */
     var roundTrip by mutableStateOf<RoundTrip?>(null)
         private set
@@ -145,6 +147,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         controller.attach(this)
         controller.restore()
         sdk.locationHelper.addListener(this)
+        maps.attach()
         refresh()
         if (controller.isBuilt && surfaces == null) loadDetails()
     }
@@ -153,6 +156,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         controller.onSaveState(this)
         controller.detach(this)
         sdk.locationHelper.removeListener(this)
+        maps.detach()
     }
 
     /** Plans a route from the current position to [destination]. */
@@ -395,10 +399,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         controller.rebuildLastRoute()
     }
 
-    fun downloadMissingMaps() {
-        val maps = error?.missingMaps ?: return
-        MapManager.startDownload(maps.toTypedArray(), true)
-    }
+    fun downloadMissingMaps() = maps.download()
 
     private fun refresh() {
         planning = controller.isPlanning
@@ -410,6 +411,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         end = controller.endPoint
         points = if (planning || navigating) Framework.nativeGetRoutePoints().toList() else emptyList()
         if (!planning) {
+            if (maps.maps.isNotEmpty()) maps.clear()
             roundTrip = null
             pickingStop = false
             reordering = false
@@ -534,11 +536,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         error = null
         refresh()
         loadDetails()
+        maps.loadAlongRoute()
     }
 
     override fun onCommonBuildError(lastResultCode: Int, lastMissingMaps: Array<String>) {
         refresh()
         error = RouteError(lastResultCode, lastMissingMaps.toList())
+        maps.show(lastMissingMaps.toList())
     }
 
     override fun onDrivingOptionsBuildError() {
