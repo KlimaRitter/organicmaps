@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Reorder
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
@@ -90,6 +91,7 @@ import app.organicmaps.next.ui.formatDuration
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.routing.FollowedTrackInfo
 import app.organicmaps.sdk.routing.ResultCodes
 import app.organicmaps.sdk.routing.RouteMarkType
 import kotlin.math.abs
@@ -285,11 +287,13 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
                 }
             },
     ) {
-        Modes.forEachIndexed { i, (router, icon, label) ->
+        // A track is followed on foot, by bike or by car; there is no transit along it.
+        val modes = if (model.track != null) Modes.filter { it.first != Router.Transit } else Modes
+        modes.forEachIndexed { i, (router, icon, label) ->
             SegmentedButton(
                 selected = model.router == router,
                 onClick = { model.selectRouter(router) },
-                shape = SegmentedButtonDefaults.itemShape(i, Modes.size),
+                shape = SegmentedButtonDefaults.itemShape(i, modes.size),
                 icon = {},
                 label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
             )
@@ -305,7 +309,12 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         )
     }
     Spacer(Modifier.height(8.dp))
-    if (model.reordering) StopOrderEditor(model) else Endpoints(model)
+    val track = model.track
+    when {
+        track != null -> TrackEndpoints(track, onReverse = model::reverseTrack)
+        model.reordering -> StopOrderEditor(model)
+        else -> Endpoints(model)
+    }
     // Details stay one tap away, so the plan is short enough to read at a glance.
     var tile by remember { mutableStateOf<RouteTile?>(null) }
     tile?.let { RouteTilePopup(model, it, onDismiss = { tile = null }) }
@@ -370,6 +379,48 @@ private fun Endpoints(model: RouteModel) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.error,
             modifier = Modifier.padding(horizontal = 20.dp),
+        )
+    }
+}
+
+/** Following a saved track: the way leads from here to the track, then along it. */
+@Composable
+private fun TrackEndpoints(track: FollowedTrackInfo, onReverse: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp)) {
+        Column(Modifier.weight(1f)) {
+            EndpointRow(dot = true, label = stringResource(R.string.route_my_position))
+            Rail()
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
+                Icon(Icons.Outlined.Route, null, tint = colors.primary, modifier = Modifier.size(12.dp))
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(
+                        track.name.ifBlank { stringResource(R.string.track_unnamed) },
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        stringResource(
+                            if (track.isReversed) R.string.track_follow_reversed else R.string.track_follow_hint,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (track.canReverse()) {
+            IconButton(onClick = onReverse) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.track_reverse)) }
+        }
+    }
+    if (track.endsAtGap()) {
+        Text(
+            stringResource(R.string.track_ends_at_gap),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         )
     }
 }

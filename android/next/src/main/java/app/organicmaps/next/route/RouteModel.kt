@@ -22,6 +22,8 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.location.LocationListener
 import app.organicmaps.sdk.location.LocationState
+import app.organicmaps.sdk.routing.FollowTrackResult
+import app.organicmaps.sdk.routing.FollowedTrackInfo
 import app.organicmaps.sdk.routing.JunctionInfo
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RouteMarkData
@@ -120,6 +122,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
 
+    /** The saved track being followed, or null for an ordinary route. */
+    var track by mutableStateOf<FollowedTrackInfo?>(null)
+        private set
+
     /** Navigation runs on simulated positions along the route, for testing guidance at a desk. */
     var demo by mutableStateOf(false)
         private set
@@ -153,7 +159,21 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     fun selectRouter(value: Router) {
         if (value == router) return
-        controller.setRouterType(value)
+        if (track != null) controller.setFollowTrackProfile(value) else controller.setRouterType(value)
+        refresh()
+    }
+
+    /** Plans along a saved track, from the current position to its nearest end. */
+    fun followTrack(trackId: Long): Boolean {
+        if (LocationState.getMode() == LocationState.NOT_FOLLOW_NO_POSITION) LocationState.nativeSwitchToNextMode()
+        val ok = controller.navigateTrack(trackId) == FollowTrackResult.Ok
+        Framework.nativeDeactivatePopup()
+        refresh()
+        return ok
+    }
+
+    fun reverseTrack() {
+        controller.reverseFollowedTrack()
         refresh()
     }
 
@@ -346,6 +366,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     private fun refresh() {
         planning = controller.isPlanning
+        track = if (controller.isFollowingTrack) controller.followedTrackInfo else null
         navigating = controller.isNavigating
         building = controller.isBuilding
         router = controller.lastRouterType

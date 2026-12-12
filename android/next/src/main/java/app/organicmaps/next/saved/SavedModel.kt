@@ -20,6 +20,8 @@ data class SavedPlace(
     val lon: Double,
 )
 
+data class SavedTrack(val id: Long, val name: String, val meters: Double, val color: Int)
+
 /** Bookmark lists, refreshed whenever the engine reports a change. */
 class SavedModel :
     DataChangedListener,
@@ -83,6 +85,17 @@ class SavedModel :
             )
         }
     }
+
+    fun tracks(listId: Long): List<SavedTrack> {
+        val category = manager.getCategoryById(listId)
+        return (0 until category.tracksCount).map { i ->
+            val track = manager.getTrack(category.getTrackIdByPosition(i))
+            val length = track.trackStatistics?.length ?: 0.0
+            SavedTrack(track.trackId, track.name, length, track.color)
+        }
+    }
+
+    fun deleteTrack(trackId: Long) = manager.deleteTrack(trackId)
 
     fun create(name: String) {
         if (name.isNotBlank()) manager.createCategory(name.trim())

@@ -3,6 +3,7 @@ package app.organicmaps.next.home
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.organicmaps.next.R
 import app.organicmaps.next.downloads.BrowsePage
 import app.organicmaps.next.downloads.DownloadDialogs
 import app.organicmaps.next.downloads.DownloadPrompt
@@ -211,6 +213,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         } else {
             pendingRecord = true
             permissions.launch(missing.toTypedArray())
+        }
+    }
+
+    fun followTrack(trackId: Long) {
+        if (locationPermissions.none(::granted)) permissions.launch(locationPermissions)
+        if (route.followTrack(trackId)) {
+            toMap()
+        } else {
+            Toast.makeText(context, R.string.track_follow_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -502,7 +513,14 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         },
                     )
                 Screen.Saved -> SavedListsPage(saved, onBack = ::toMap, onOpen = { go(Screen.SavedList(it)) })
-                is Screen.SavedList -> SavedListPage(saved, screen.id, onBack = ::back, onShowOnMap = ::toMap)
+                is Screen.SavedList ->
+                    SavedListPage(
+                        saved,
+                        screen.id,
+                        onBack = ::back,
+                        onShowOnMap = ::toMap,
+                        onFollowTrack = ::followTrack,
+                    )
                 Screen.RouteTab -> {
                     val shortcuts = remember(saved.version) { saved.lists.flatMap { saved.places(it.id) }.take(8) }
                     RouteTabPage(

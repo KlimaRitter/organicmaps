@@ -51,10 +51,7 @@ sealed interface IncomingResult {
 /** Opens the place, route, search or file in [intent]; links need the map engine, so this waits for it. */
 suspend fun handleIncoming(context: Context, intent: Intent): IncomingResult {
     streams(intent)?.let { uris ->
-        Toast.makeText(context, R.string.import_started, Toast.LENGTH_SHORT).show()
-        val tempDir = File(StorageUtils.getTempPath(context))
-        val resolver = context.contentResolver
-        withContext(Dispatchers.IO) { BookmarkManager.INSTANCE.importBookmarksFiles(resolver, uris, tempDir) }
+        importFiles(context, uris)
         return IncomingResult.Imported
     }
     val uri = intent.data ?: return IncomingResult.Nothing
@@ -103,4 +100,13 @@ private fun streams(intent: Intent): List<Uri>? {
     }
     val files = uris.filter { it.scheme == ContentResolver.SCHEME_CONTENT || it.scheme == ContentResolver.SCHEME_FILE }
     return files.takeIf { it.isNotEmpty() }
+}
+
+/** Imports GPX, KML and KMZ files into the saved lists; the lists refresh once the engine has read them. */
+suspend fun importFiles(context: Context, uris: List<Uri>) {
+    if (uris.isEmpty()) return
+    Toast.makeText(context, R.string.import_started, Toast.LENGTH_SHORT).show()
+    val tempDir = File(StorageUtils.getTempPath(context))
+    val resolver = context.contentResolver
+    withContext(Dispatchers.IO) { BookmarkManager.INSTANCE.importBookmarksFiles(resolver, uris, tempDir) }
 }

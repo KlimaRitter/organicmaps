@@ -1,5 +1,7 @@
 package app.organicmaps.next.saved
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +20,16 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,29 +43,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
+import app.organicmaps.next.home.importFiles
+import app.organicmaps.next.route.formatLength
 import app.organicmaps.next.ui.components.EmptyState
 import app.organicmaps.next.ui.components.IconBadge
 import app.organicmaps.next.ui.components.ListRow
 import app.organicmaps.next.ui.components.Page
+import app.organicmaps.next.ui.components.SectionTitle
 import app.organicmaps.next.ui.components.SubtitleText
 import app.organicmaps.next.ui.theme.Motion
+import kotlinx.coroutines.launch
 
 @Composable
 fun SavedListsPage(model: SavedModel, onBack: () -> Unit, onOpen: (Long) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // GPX, KML and KMZ files; many file managers report them as generic binary data, so offer every file.
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        scope.launch { importFiles(context, uris) }
+    }
     var creating by remember { mutableStateOf(false) }
     Page(
         title = stringResource(R.string.saved_title),
         onBack = onBack,
         actions = {
+            IconButton(onClick = { importer.launch(arrayOf("*/*")) }) {
+                Icon(Icons.Outlined.FileOpen, stringResource(R.string.saved_import))
+            }
             IconButton(onClick = {
                 creating = true
             }) { Icon(Icons.Outlined.Add, stringResource(R.string.saved_new_list)) }
@@ -120,7 +140,13 @@ private fun listCount(list: SavedList): String {
 }
 
 @Composable
-fun SavedListPage(model: SavedModel, listId: Long, onBack: () -> Unit, onShowOnMap: () -> Unit) {
+fun SavedListPage(
+    model: SavedModel,
+    listId: Long,
+    onBack: () -> Unit,
+    onShowOnMap: () -> Unit,
+    onFollowTrack: (Long) -> Unit,
+) {
     val list = model.lists.firstOrNull { it.id == listId }
     if (list == null) {
         // Deleted while open.
@@ -128,6 +154,7 @@ fun SavedListPage(model: SavedModel, listId: Long, onBack: () -> Unit, onShowOnM
         return
     }
     val places = remember(listId, model.version) { model.places(listId) }
+    val tracks = remember(listId, model.version) { model.tracks(listId) }
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -166,7 +193,7 @@ fun SavedListPage(model: SavedModel, listId: Long, onBack: () -> Unit, onShowOnM
             }
         },
     ) {
-        if (places.isEmpty()) {
+        if (places.isEmpty() && tracks.isEmpty()) {
             EmptyState(
                 icon = Icons.Outlined.BookmarkBorder,
                 title = stringResource(R.string.saved_list_empty_title),
@@ -177,6 +204,19 @@ fun SavedListPage(model: SavedModel, listId: Long, onBack: () -> Unit, onShowOnM
             contentPadding = PaddingValues(bottom = 96.dp),
             modifier = Modifier.fillMaxSize().navigationBarsPadding(),
         ) {
+            if (tracks.isNotEmpty()) {
+                item(key = "tracks") { SectionTitle(stringResource(R.string.saved_tracks_title)) }
+                items(tracks, key = { "t${it.id}" }) { track ->
+                    SwipeToDelete(onDelete = { model.deleteTrack(track.id) }) {
+                        TrackRow(track, onFollow = { onFollowTrack(track.id) })
+                    }
+                }
+                if (places.isNotEmpty()) {
+                    item(key = "places") {
+                        SectionTitle(stringResource(R.string.saved_places_title))
+                    }
+                }
+            }
             items(places, key = { it.id }) { place ->
                 SwipeToDelete(onDelete = { model.deletePlace(place.id) }) {
                     ListRow(
@@ -221,6 +261,30 @@ fun SavedListPage(model: SavedModel, listId: Long, onBack: () -> Unit, onShowOnM
             dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** A track in its own colour; tapping plans the way along it. */
+@Composable
+private fun TrackRow(track: SavedTrack, onFollow: () -> Unit) {
+    val context = LocalContext.current
+    ListRow(
+        icon = {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(40.dp).background(Color(track.color).copy(alpha = 0.16f), CircleShape),
+            ) {
+                Icon(Icons.Outlined.Route, null, tint = Color(track.color), modifier = Modifier.size(22.dp))
+            }
+        },
+        title = track.name.ifBlank { stringResource(R.string.track_unnamed) },
+        subtitle = { if (track.meters > 0) SubtitleText(formatLength(track.meters, context)) },
+        onClick = onFollow,
+        trailing = {
+            FilledTonalButton(onClick = onFollow, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                Text(stringResource(R.string.track_follow))
+            }
+        },
+    )
 }
 
 @Composable

@@ -282,4 +282,14 @@
   <string name="record_discard_confirm">Wirklich verwerfen?</string>
   <string name="record_saved">Strecke gespeichert</string>
   <string name="record_nothing">Noch nichts aufgezeichnet</string>
+<string name="saved_import">GPX oder KML importieren</string>
+  <string name="saved_tracks_title">Strecken</string>
+  <string name="saved_places_title">Orte</string>
+  <string name="track_unnamed">Unbenannte Strecke</string>
+  <string name="track_follow">Nachfahren</string>
+  <string name="track_follow_hint">Zur Strecke, dann an ihr entlang</string>
+  <string name="track_follow_reversed">In umgekehrter Richtung entlang</string>
+  <string name="track_reverse">Richtung umkehren</string>
+  <string name="track_ends_at_gap">Die Strecke hat hier eine Lücke, deshalb endet die Route dort.</string>
+  <string name="track_follow_failed">Diese Strecke lässt sich gerade nicht nachfahren</string>
 </resources>
