@@ -310,4 +310,22 @@
   <string name="share_preparing">Preparing the file…</string>
   <string name="share_empty">This list is empty</string>
   <string name="share_failed">The file could not be created</string>
+<string name="round_trip">Round trip</string>
+  <string name="round_trip_teaser">A loop from where you are</string>
+  <string name="round_trip_body">Choose how far and which way. Fernweh plans a loop that goes out and comes back on other paths.</string>
+  <string name="round_trip_length">Length</string>
+  <string name="round_trip_direction">Direction</string>
+  <string name="round_trip_any">Surprise me</string>
+  <string name="round_trip_plan">Plan loop</string>
+  <string name="round_trip_other">Another loop</string>
+  <string name="round_trip_home">Back home</string>
+  <string name="round_trip_no_position">Finding your position… try again in a moment</string>
+  <string name="dir_n">N</string>
+  <string name="dir_ne">NE</string>
+  <string name="dir_e">E</string>
+  <string name="dir_se">SE</string>
+  <string name="dir_s">S</string>
+  <string name="dir_sw">SW</string>
+  <string name="dir_w">W</string>
+  <string name="dir_nw">NW</string>
 </resources>

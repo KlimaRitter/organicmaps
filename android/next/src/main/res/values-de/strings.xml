@@ -304,4 +304,22 @@
   <string name="share_preparing">Datei wird vorbereitet…</string>
   <string name="share_empty">Diese Liste ist leer</string>
   <string name="share_failed">Die Datei konnte nicht erstellt werden</string>
+<string name="round_trip">Rundtour</string>
+  <string name="round_trip_teaser">Eine Runde ab deinem Standort</string>
+  <string name="round_trip_body">Wähle, wie weit und in welche Richtung. Fernweh plant eine Runde, die auf anderen Wegen zurückführt.</string>
+  <string name="round_trip_length">Länge</string>
+  <string name="round_trip_direction">Richtung</string>
+  <string name="round_trip_any">Überrasch mich</string>
+  <string name="round_trip_plan">Runde planen</string>
+  <string name="round_trip_other">Andere Runde</string>
+  <string name="round_trip_home">Zurück zum Start</string>
+  <string name="round_trip_no_position">Standort wird gesucht… gleich nochmal versuchen</string>
+  <string name="dir_n">N</string>
+  <string name="dir_ne">NO</string>
+  <string name="dir_e">O</string>
+  <string name="dir_se">SO</string>
+  <string name="dir_s">S</string>
+  <string name="dir_sw">SW</string>
+  <string name="dir_w">W</string>
+  <string name="dir_nw">NW</string>
 </resources>

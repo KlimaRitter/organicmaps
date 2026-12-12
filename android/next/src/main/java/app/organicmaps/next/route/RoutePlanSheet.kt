@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.AddLocationAlt
+import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
@@ -314,6 +315,13 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         track != null -> TrackEndpoints(track, onReverse = model::reverseTrack)
         model.reordering -> StopOrderEditor(model)
         else -> Endpoints(model)
+    }
+    if (model.roundTrip != null && !model.reordering) {
+        TextButton(onClick = model::shuffleRoundTrip, modifier = Modifier.padding(start = 8.dp)) {
+            Icon(Icons.Outlined.Casino, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.round_trip_other))
+        }
     }
     // Details stay one tap away, so the plan is short enough to read at a glance.
     var tile by remember { mutableStateOf<RouteTile?>(null) }

@@ -73,6 +73,7 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
+import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteSectionsCard
@@ -174,6 +175,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var pendingRecord by remember { mutableStateOf(false) }
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
+    var planningRoundTrip by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val locationGranted =
@@ -252,6 +254,24 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             lifecycle.removeObserver(route)
             lifecycle.removeObserver(location)
         }
+    }
+
+    if (planningRoundTrip) {
+        RoundTripSheet(
+            onDismiss = { planningRoundTrip = false },
+            onPlan = { meters, bearing, router ->
+                if (locationPermissions.none(::granted)) {
+                    permissions.launch(locationPermissions)
+                } else if (route.planRoundTrip(meters, bearing, router)) {
+                    planningRoundTrip = false
+                    toMap()
+                } else {
+                    // The position comes a moment after the button turns it on.
+                    location.onPositionButton()
+                    Toast.makeText(context, R.string.round_trip_no_position, Toast.LENGTH_SHORT).show()
+                }
+            },
+        )
     }
 
     editingPlace?.let { id ->
@@ -552,6 +572,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         onPlace = {
                             routeTo(MapObject.createMapObject(MapObject.BOOKMARK, it.name, it.type, it.lat, it.lon))
                         },
+                        onRoundTrip = { planningRoundTrip = true },
                     )
                 }
                 Screen.Settings -> SettingsPage(prefs, onBack = ::back, onDownloads = { go(Screen.Downloads) })

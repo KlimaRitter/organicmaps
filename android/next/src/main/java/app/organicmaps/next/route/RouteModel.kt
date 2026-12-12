@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import app.organicmaps.next.R
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.routing.NavigationService
 import app.organicmaps.sdk.Framework
@@ -33,6 +34,7 @@ import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.routing.TransitRouteInfo
 import kotlin.math.roundToInt
+import kotlin.random.Random
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -122,6 +124,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
 
+    /** The loop being planned, so another one can be drawn from the same wishes. */
+    var roundTrip by mutableStateOf<RoundTrip?>(null)
+        private set
+
     /** The saved track being followed, or null for an ordinary route. */
     var track by mutableStateOf<FollowedTrackInfo?>(null)
         private set
@@ -160,6 +166,36 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun selectRouter(value: Router) {
         if (value == router) return
         if (track != null) controller.setFollowTrackProfile(value) else controller.setRouterType(value)
+        refresh()
+    }
+
+    /** Plans a loop from the current position; false while the position is still unknown. */
+    fun planRoundTrip(meters: Double, bearing: Double?, value: Router): Boolean {
+        val here = sdk.locationHelper.myPosition ?: return false
+        controller.prepare(null, null, value)
+        applyRoundTrip(here.lat, here.lon, RoundTrip(meters, bearing ?: Random.nextDouble(360.0), value))
+        return true
+    }
+
+    /** Another loop of the same length, turned towards a different direction. */
+    fun shuffleRoundTrip() {
+        val trip = roundTrip ?: return
+        val home = start ?: return
+        val bearing = (trip.bearing + Random.nextDouble(60.0, 150.0)) % 360
+        applyRoundTrip(home.lat, home.lon, trip.copy(bearing = bearing))
+    }
+
+    private fun applyRoundTrip(lat: Double, lon: Double, trip: RoundTrip) {
+        roundTrip = trip
+        Framework.nativeRemoveRoutePoints()
+        Framework.addRoutePoint(RouteMarkData(null, null, RouteMarkType.Start, 0, true, true, false, lat, lon), false)
+        roundTripStops(lat, lon, trip).forEachIndexed { i, (stopLat, stopLon) ->
+            val stop = RouteMarkData(null, null, RouteMarkType.Intermediate, i, true, false, false, stopLat, stopLon)
+            Framework.addRoutePoint(stop, false)
+        }
+        val home = context.getString(R.string.round_trip_home)
+        Framework.addRoutePoint(RouteMarkData(home, null, RouteMarkType.Finish, 0, true, false, false, lat, lon), false)
+        controller.launchPlanning()
         refresh()
     }
 
@@ -374,6 +410,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         end = controller.endPoint
         points = if (planning || navigating) Framework.nativeGetRoutePoints().toList() else emptyList()
         if (!planning) {
+            roundTrip = null
             pickingStop = false
             reordering = false
         }
