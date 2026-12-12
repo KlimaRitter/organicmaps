@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,12 +22,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Cloud
@@ -51,6 +50,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -221,11 +221,13 @@ fun RouteTilePopup(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit) {
                 shape = RoundedCornerShape(28.dp),
                 color = colors.surfaceContainerLow,
                 shadowElevation = 16.dp,
-                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(max = 560.dp),
+                // The card fits its content without scrolling; on a short screen the sketch gives up height.
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = LocalConfiguration.current.screenHeightDp.dp - 64.dp),
             ) {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 12.dp, bottom = 18.dp),
-                ) {
+                Column(Modifier.padding(start = 20.dp, end = 12.dp, bottom = 18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
                         Text(
                             stringResource(tile.label),
@@ -240,7 +242,7 @@ fun RouteTilePopup(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit) {
                         ) { Icon(Icons.Outlined.Close, stringResource(R.string.close)) }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Column(Modifier.padding(end = 8.dp)) {
+                    Column(Modifier.weight(1f, fill = false).padding(end = 8.dp)) {
                         TileDetail(model, tile, onDismiss)
                     }
                 }
@@ -250,12 +252,7 @@ fun RouteTilePopup(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit) {
-    // Highlighting a class on the map leaves the card, so the map can be seen.
-    val showOnMap = { kind: SectionKind, index: Int? ->
-        onDismiss()
-        model.showSections(kind, index)
-    }
+private fun ColumnScope.TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit) {
     // A picked row keeps its stretches in colour in the sketch; picking it again lets go.
     var focus by remember(tile) { mutableStateOf<Int?>(null) }
     val pick = { key: Int -> focus = if (focus == key) null else key }
@@ -320,7 +317,6 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
                 it,
                 SectionKind.Way,
                 summary = null,
-                onShowOnMap = showOnMap,
                 startOpen = true,
                 selected = focus,
                 onSelect = pick,
@@ -346,7 +342,6 @@ private fun TileDetail(model: RouteModel, tile: RouteTile, onDismiss: () -> Unit
                     (paved / total * 100).roundToInt(),
                     (unpaved / total * 100).roundToInt(),
                 ),
-                onShowOnMap = showOnMap,
                 startOpen = true,
                 selected = focus,
                 onSelect = pick,
@@ -389,7 +384,7 @@ private fun weatherMarkers(samples: List<WeatherSample>): List<SketchMarker> {
 
 /** The route's outline above a breakdown, when the route can be read; it is the same for every tile. */
 @Composable
-private fun Sketch(
+private fun ColumnScope.Sketch(
     runs: List<SketchRun>,
     lengthM: Double,
     description: String,
@@ -401,6 +396,15 @@ private fun Sketch(
     val outline by produceState(emptyList<OutlineFeature>(), shape) {
         value = withContext(Dispatchers.Default) { loadMapOutline(shape) }
     }
-    RouteSketch(shape, outline, runs, lengthM, description, focus = focus, markers = markers)
+    RouteSketch(
+        shape,
+        outline,
+        runs,
+        lengthM,
+        description,
+        focus = focus,
+        markers = markers,
+        modifier = Modifier.weight(1f, fill = false),
+    )
     Spacer(Modifier.height(14.dp))
 }

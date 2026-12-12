@@ -333,15 +333,11 @@ private fun altitudeAt(data: RouteAltitudeData, distance: Double): Int {
 }
 
 /**
- * Surfaces and way types, Komoot style: a bar and a short summary each, a legend to open, and a way to see the
- * stretches on the map. Tapping a legend row shows that class on the map right away.
+ * Surfaces and way types, Komoot style: a bar and a short summary each, and a legend to open. Tapping a legend row
+ * opens the breakdown with the route sketch.
  */
 @Composable
-fun SurfaceBreakdown(
-    stats: RouteSurfaceStats,
-    onShowOnMap: (SectionKind, Int?) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SurfaceBreakdown(stats: RouteSurfaceStats, onOpen: (SectionKind) -> Unit, modifier: Modifier = Modifier) {
     val total = stats.surfaceMeters.sum()
     if (total <= 0) return
     val paved = stats.surfaceMeters[RouteSurfaceStats.SURFACE_PAVED_GOOD] +
@@ -359,10 +355,10 @@ fun SurfaceBreakdown(
                 (paved / total * 100).roundToInt(),
                 (unpaved / total * 100).roundToInt(),
             ),
-            onShowOnMap = onShowOnMap,
+            onSelect = { onOpen(SectionKind.Surface) },
         )
         Spacer(Modifier.height(12.dp))
-        BreakdownSection(stats, SectionKind.Way, summary = null, onShowOnMap = onShowOnMap)
+        BreakdownSection(stats, SectionKind.Way, summary = null, onSelect = { onOpen(SectionKind.Way) })
     }
 }
 
@@ -371,10 +367,9 @@ internal fun BreakdownSection(
     stats: RouteSurfaceStats,
     kind: SectionKind,
     summary: String?,
-    onShowOnMap: (SectionKind, Int?) -> Unit,
+    onSelect: (Int) -> Unit,
     startOpen: Boolean = summary == null,
     selected: Int? = null,
-    onSelect: ((Int) -> Unit)? = null,
 ) {
     val meters = stats.metersOf(kind)
     val total = meters.sum()
@@ -384,18 +379,11 @@ internal fun BreakdownSection(
     val chevron by animateFloatAsState(if (open) 180f else 0f, Motion.standard(), label = "chevron")
 
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(kind.title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = { onShowOnMap(kind, selected) }) {
-                Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.route_show_on_map))
-            }
-        }
+        Text(
+            stringResource(kind.title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(bottom = 10.dp),
+        )
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape),
@@ -436,7 +424,7 @@ internal fun BreakdownSection(
                     meters[it.index]
                 }.map { LegendItem(it.index, it.color, stringResource(it.label), meters[it.index]) },
                 selected,
-                onSelect ?: { onShowOnMap(kind, it) },
+                onSelect,
             )
         }
     }

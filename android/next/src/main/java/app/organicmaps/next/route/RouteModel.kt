@@ -111,14 +111,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private val scope = MainScope()
     private var weatherJob: Job? = null
 
-    /** The breakdown shown section by section on the map, if any. */
-    var sections by mutableStateOf<SectionKind?>(null)
-        private set
-
-    /** The class of [sections] whose stretches are highlighted on the route. */
-    var sectionClass by mutableStateOf<Int?>(null)
-        private set
-
     /** Live guidance while navigating. */
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
@@ -222,37 +214,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
-    fun showSections(kind: SectionKind, classIndex: Int? = null) {
-        if (kind != sections) {
-            selectSectionClass(null)
-            sections = kind
-        }
-        selectSectionClass(classIndex)
-    }
-
-    fun selectSectionClass(classIndex: Int?) {
-        val kind = sections ?: return
-        if (classIndex == sectionClass) return
-        sectionClass = classIndex
-        val runs = surfaces?.runs(kind).orEmpty().filter { it.classIndex == classIndex }
-        Framework.nativeHighlightRouteSections(runs.flatMap { listOf(it.startM, it.endM) }.toDoubleArray())
-    }
-
-    fun closeSections() {
-        if (sections == null) return
-        selectSectionClass(null)
-        sections = null
-    }
-
     fun startNavigation() {
-        closeSections()
         controller.start()
         refresh()
     }
 
     /** Starts navigation and drives the route by itself; needs no location permission. */
     fun startDemo() {
-        closeSections()
         demoPending = true
         controller.start()
         refresh()
@@ -336,7 +304,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     fun startReorder() {
-        closeSections()
         reordering = true
     }
 
@@ -382,14 +349,12 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     /** Back from navigation to the plan, with the same points, to change them or the way of travel. */
     fun editRoute() {
         endDemo()
-        closeSections()
         controller.resetToPlanningStateIfNavigating()
         refresh()
     }
 
     fun cancel() {
         endDemo()
-        closeSections()
         controller.cancel()
         refresh()
     }
@@ -444,9 +409,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     private fun loadDetails() {
-        // A rebuilt route drops the highlight with the old geometry.
-        sections = null
-        sectionClass = null
         val outdoor = router == Router.Pedestrian || router == Router.Bicycle
         altitude = if (outdoor) Framework.nativeGetRouteAltitudeData() else null
         surfaces = if (outdoor) Framework.nativeGetRouteSurfaceStats() else null
@@ -483,8 +445,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private fun clearDetails() {
         weatherJob?.cancel()
         weather = null
-        sections = null
-        sectionClass = null
         altitude = null
         surfaces = null
     }
