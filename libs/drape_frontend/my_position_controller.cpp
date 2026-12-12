@@ -8,6 +8,7 @@
 #include "drape_frontend/user_event_stream.hpp"
 #include "drape_frontend/visual_params.hpp"
 
+#include "geometry/angles.hpp"
 #include "geometry/mercator.hpp"
 
 #include "platform/measurement_utils.hpp"
@@ -42,6 +43,10 @@ double const kUnknownAutoZoom = -1.0;
 // Weight of a new fix in the speed that drives the auto zoom: GPS speed jitters, and every crossing of a zoom level
 // reloads the tiles.
 double const kAutoZoomSpeedSmoothing = 0.25;
+double const kFixIntervalSmoothing = 0.3;
+double const kGlideLag = 1.25;
+double const kCompassSmoothing = 0.2;
+double const kCompassDeadbandRad = math::DegToRad(1.5);
 
 inline int GetZoomLevel(ScreenBase const & screen)
 {
@@ -402,8 +407,15 @@ void MyPositionController::NextMode(ScreenBase const & screen)
 
 void MyPositionController::OnLocationUpdate(location::GpsInfo const & info, bool isNavigable, ScreenBase const & screen)
 {
-  m_fixIntervalSec = m_fixTimer.ElapsedSeconds();
+  // Fixes come unevenly, so the glide follows their average pace. A long gap starts over.
+  double const intervalSec = m_fixTimer.ElapsedSeconds();
   m_fixTimer.Reset();
+  if (intervalSec >= kMaxAnimationTimeSec)
+    m_fixIntervalSec = 0.0;
+  else if (m_fixIntervalSec > 0.0)
+    m_fixIntervalSec += kFixIntervalSmoothing * (intervalSec - m_fixIntervalSec);
+  else
+    m_fixIntervalSec = intervalSec;
 
   auto const oldPose = GetDrawablePose();
 
@@ -448,7 +460,7 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info, bool
 
   if (m_isPositionAssigned && (!AlmostCurrentPosition(oldPose.m_position) || !AlmostCurrentAzimut(oldPose.m_azimuth)))
   {
-    AnimateArrow(oldPose, screen);
+    AnimateArrow(oldPose, screen, true /* isFix */);
     m_isDirtyViewport = true;
   }
 
@@ -557,11 +569,22 @@ void MyPositionController::OnCompassUpdate(location::CompassInfo const & info, S
 
   auto const oldPose = GetDrawablePose();
 
-  SetDirection(info.m_bearing);
+  // The compass trembles: while it turns the map in navigation, only a steady change of direction comes through.
+  if (compassOnly && m_isDirectionAssigned)
+  {
+    double const delta = ang::GetShortestDistance(m_drawDirection, info.m_bearing);
+    if (std::fabs(delta) < kCompassDeadbandRad)
+      return;
+    SetDirection(ang::AngleIn2PI(m_drawDirection + kCompassSmoothing * delta));
+  }
+  else
+  {
+    SetDirection(info.m_bearing);
+  }
 
   if (m_isPositionAssigned && m_mode == location::FollowAndRotate && !AlmostCurrentAzimut(oldPose.m_azimuth))
   {
-    AnimateArrow(oldPose, screen);
+    AnimateArrow(oldPose, screen, false /* isFix */);
     m_isDirtyViewport = true;
   }
 }
@@ -788,12 +811,18 @@ ArrowPose MyPositionController::GetDrawablePose() const
   return m_animationSystem.GetArrowPose().value_or(ArrowPose{m_position, m_drawDirection});
 }
 
-void MyPositionController::AnimateArrow(ArrowPose const & oldPose, ScreenBase const & screen)
+void MyPositionController::AnimateArrow(ArrowPose const & oldPose, ScreenBase const & screen, bool isFix)
 {
   ArrowPose target{AdjustPointForViewport(m_position, screen), m_drawDirection};
-  // While navigating, the camera glides over the time to the next fix as GPS fixes come about once a second.
-  if (m_isInRouting && m_mode == location::FollowAndRotate && m_fixIntervalSec < kMaxAnimationTimeSec)
-    target.m_minMoveDuration = m_fixIntervalSec;
+  // While navigating, the camera glides to each fix a little longer than the time to the next one. It never stops
+  // and waits, and its speed stays even: what is left of one glide joins the next.
+  if (m_isInRouting && m_mode == location::FollowAndRotate && m_fixIntervalSec > 0.0)
+  {
+    // A compass turn between fixes keeps the rest of the glide.
+    if (isFix)
+      m_glideSec = std::min(kGlideLag * m_fixIntervalSec, kMaxAnimationTimeSec);
+    target.m_minMoveDuration = std::max(0.0, m_glideSec - m_fixTimer.ElapsedSeconds());
+  }
   m2::PointD const start(mercator::NearestWrapX(oldPose.m_position.x, target.m_position.x), oldPose.m_position.y);
   double const moveDuration = GetMoveDuration(start, target.m_position, screen);
   double const rotateDuration = GetRotateDuration(oldPose.m_azimuth, target.m_azimuth);
