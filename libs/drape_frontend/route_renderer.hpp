@@ -21,6 +21,7 @@ namespace df
 {
 extern std::string const kRouteColor;
 extern std::string const kRouteOutlineColor;
+extern std::string const kRouteRimColor;
 extern std::string const kRoutePedestrian;
 extern std::string const kRouteBicycle;
 extern std::string const kRouteRuler;

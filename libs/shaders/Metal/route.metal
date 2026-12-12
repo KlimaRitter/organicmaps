@@ -66,10 +66,21 @@ vertex RouteFragment_T vsRoute(const RouteVertex_T in [[stage_in]],
 constant float kRouteRimStart = 0.6;
 constant float kRouteLineEdge = 0.8;
 constant float kRouteShadowAlpha = 0.3;
+// Light chevrons every kRouteArrowPeriod half widths point the way once the line is wide enough to hold them.
+constant float kRouteArrowPeriod = 9.0;
+constant float3 kRouteArrowColor = float3(0.91, 0.95, 0.89);
 
-float4 SoftRoute(float4 color, float4 rimColor, float r)
+float RouteChevron(float along, float across)
+{
+  float t = (fract(along / kRouteArrowPeriod) - 0.5) * kRouteArrowPeriod;
+  float d = abs(t + across * 0.9 - 0.3);
+  return (1.0 - smoothstep(0.14, 0.24, d)) * (1.0 - smoothstep(0.36, 0.44, across));
+}
+
+float4 SoftRoute(float4 color, float4 rimColor, float r, float arrows)
 {
   float3 lineRgb = mix(color.rgb, rimColor.rgb, smoothstep(kRouteRimStart - 0.05, kRouteRimStart, r));
+  lineRgb = mix(lineRgb, kRouteArrowColor, arrows * 0.9);
   float body = color.a * (1.0 - smoothstep(kRouteLineEdge - 0.05, kRouteLineEdge, r));
   float shadow = color.a * kRouteShadowAlpha * (1.0 - smoothstep(kRouteLineEdge - 0.15, 1.0, r));
   float alpha = body + shadow * (1.0 - body);
@@ -93,7 +104,12 @@ fragment float4 fsRoute(const RouteFragment_T in [[stage_in]],
   float4 color = mix(mix(mainColor, float4(in.color.rgb, 1.0), in.color.a), mainColor,
                      step(uniforms.u_routeParams.w, 0.0));
   color = float4(mix(color.rgb, uniforms.u_maskColor.rgb, uniforms.u_maskColor.a), color.a);
-  return SoftRoute(color, mainOutlineColor, abs(in.lengthParams.y));
+  float r = abs(in.lengthParams.y);
+  // Alternatives and fake segments carry no rim, and no arrows either.
+  float arrows = step(0.02, distance(mainColor.rgb, mainOutlineColor.rgb)) * (1.0 - coefs.x) * (1.0 - coefs.y);
+  arrows *= smoothstep(5.0, 7.0, uniforms.u_routeParams.x) *
+            RouteChevron(in.lengthParams.x / uniforms.u_routeParams.y, r);
+  return SoftRoute(color, mainOutlineColor, r, arrows);
 }
 
 // Distance from the dash capsule's axis in half widths; the round caps have the line's half width.

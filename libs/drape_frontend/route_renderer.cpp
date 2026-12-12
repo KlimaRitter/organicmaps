@@ -20,6 +20,7 @@ namespace df
 {
 std::string const kRouteColor = "Route";
 std::string const kRouteOutlineColor = "RouteOutline";
+std::string const kRouteRimColor = "RouteRim";
 std::string const kRoutePedestrian = "RoutePedestrian";
 std::string const kRouteBicycle = "RouteBicycle";
 std::string const kRouteRuler = "RouteRuler";
@@ -526,8 +527,11 @@ void RouteRenderer::RenderSubroute(ref_ptr<dp::GraphicsContext> context, ref_ptr
     params.m_pattern = glsl::vec2(static_cast<float>(screenHalfWidth * style.m_pattern.m_dashLength),
                                   static_cast<float>(screenHalfWidth * style.m_pattern.m_gapLength));
   }
-  // Solid lines and dashes both draw a light rim in the outline color.
+  // Solid lines and dashes both draw a rim in the outline color.
   params.m_outlineColor = glsl::ToVec4(df::GetColorConstant(style.m_outlineColor));
+  // A rimless alternative also gets no direction arrows.
+  if (subrouteInfo.m_subroute->IsAlternative())
+    params.m_outlineColor = params.m_color;
   params.m_fakeBorders =
       glsl::vec2(subrouteData->m_subroute->m_headFakeDistance, subrouteData->m_subroute->m_tailFakeDistance);
   params.m_fakeColor = glsl::ToVec4(df::GetColorConstant(kRouteFakeColor));

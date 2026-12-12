@@ -894,7 +894,7 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     case RouterType::Vehicle:
     {
       subroute->m_routeType = df::RouteType::Car;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteColor, df::kRouteOutlineColor));
+      subroute->AddStyle(df::SubrouteStyle(df::kRouteColor, df::kRouteRimColor));
       // Skip traffic colors on alternatives — keep them visually muted and easy to distinguish.
       if (isActive)
       {
@@ -913,13 +913,13 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     case RouterType::Pedestrian:
     {
       subroute->m_routeType = df::RouteType::Pedestrian;
-      subroute->AddStyle(df::SubrouteStyle(df::kRoutePedestrian, df::kRouteOutlineColor, df::RoutePattern(6.5, 2.5)));
+      subroute->AddStyle(df::SubrouteStyle(df::kRoutePedestrian, df::kRouteRimColor));
       break;
     }
     case RouterType::Bicycle:
     {
       subroute->m_routeType = df::RouteType::Bicycle;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteBicycle, df::kRouteOutlineColor, df::RoutePattern(9.0, 2.5)));
+      subroute->AddStyle(df::SubrouteStyle(df::kRouteBicycle, df::kRouteRimColor));
       if (isActive)
         FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
       break;
