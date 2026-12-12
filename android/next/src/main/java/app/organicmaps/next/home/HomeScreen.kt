@@ -83,6 +83,7 @@ import app.organicmaps.next.route.StopPickCard
 import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.EditSavedSheet
 import app.organicmaps.next.saved.EditTarget
+import app.organicmaps.next.saved.SaveToListSheet
 import app.organicmaps.next.saved.SavedListPage
 import app.organicmaps.next.saved.SavedListsPage
 import app.organicmaps.next.saved.SavedModel
@@ -95,6 +96,7 @@ import app.organicmaps.sdk.Framework
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.Bookmark
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager
 import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
@@ -176,6 +178,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
     var planningRoundTrip by remember { mutableStateOf(false) }
+    var choosingList by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val locationGranted =
@@ -254,6 +257,21 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             lifecycle.removeObserver(route)
             lifecycle.removeObserver(location)
         }
+    }
+
+    if (choosingList) {
+        SaveToListSheet(
+            saved.lists,
+            onDismiss = { choosingList = false },
+            onPick = { listId ->
+                choosingList = false
+                place.save(listId)
+            },
+            onCreate = { name ->
+                choosingList = false
+                place.save(BookmarkManager.INSTANCE.createCategory(name))
+            },
+        )
     }
 
     if (planningRoundTrip) {
@@ -509,7 +527,9 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                                     routeTo(current)
                                 }
                             },
-                            onToggleSaved = place::toggleSaved,
+                            onToggleSaved = {
+                                if (current.isBookmark) place.unsave() else choosingList = true
+                            },
                             onEdit = { (current as? Bookmark)?.let { editingPlace = it.bookmarkId } },
                             onAddStop = if (planning && route.canAddStop) {
                                 {

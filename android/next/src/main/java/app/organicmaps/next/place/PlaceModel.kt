@@ -41,13 +41,21 @@ class PlaceModel : PlacePageActivationListener {
         }
     }
 
-    /** The engine reopens the selection as a bookmark (or a plain place), which updates [place]. */
-    fun toggleSaved() {
+    /** Removes the shown bookmark; the engine reopens the selection as a plain place. */
+    fun unsave() {
+        if (place?.isBookmark == true) Framework.nativeDeleteBookmarkFromMapObject()
+    }
+
+    /** Saves the shown place into [listId]; the engine reopens the selection as a bookmark. */
+    fun save(listId: Long) {
         val current = place ?: return
-        if (current.isBookmark) {
-            Framework.nativeDeleteBookmarkFromMapObject()
-        } else {
-            BookmarkManager.INSTANCE.addNewBookmark(current.lat, current.lon)
+        if (current.isBookmark) return
+        val manager = BookmarkManager.INSTANCE
+        val bookmark = manager.addNewBookmark(current.lat, current.lon) ?: return
+        // A move also makes the list the next default.
+        if (bookmark.categoryId != listId) {
+            manager.getBookmarkInfo(bookmark.bookmarkId)?.changeCategory(listId)
+            reloadBookmark(bookmark.bookmarkId)
         }
     }
 }
