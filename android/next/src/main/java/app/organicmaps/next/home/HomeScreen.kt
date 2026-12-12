@@ -365,6 +365,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var sheetHeight by remember { mutableIntStateOf(0) }
     var barHeight by remember { mutableIntStateOf(0) }
     var navCovered by remember { mutableIntStateOf(0) }
+    LaunchedEffect(navigating) { if (!navigating) navCovered = 0 }
     val bottomPx = maxOf(
         if (showBottomBar) barHeight else 0,
         if (selected != null || planning ||
@@ -466,7 +467,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 onRecenter = location::onPositionButton,
                 headingFromCompass = prefs.navHeadingCompass,
                 onHeadingChange = prefs::updateNavHeadingCompass,
-                onCovered = { navCovered = it },
+                // The arrow keeps its place when the card grows or shrinks, so the map doesn't drift up and down.
+                onCovered = { navCovered = maxOf(navCovered, it) },
             )
         }
 
