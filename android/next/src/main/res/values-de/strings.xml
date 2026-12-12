@@ -331,4 +331,18 @@
     <item quantity="one">Die Karte für diese Route ist auf dem Handy</item>
     <item quantity="other">Alle %1$d Karten für diese Route sind auf dem Handy</item>
   </plurals>
+<string name="welcome_skip">Überspringen</string>
+  <string name="welcome_title">Willkommen bei Fernweh</string>
+  <string name="welcome_body">Karten zum Wandern, Radfahren und Reisen, die ohne Netz funktionieren. Ohne Konto, ohne Tracking, auf Basis von OpenStreetMap.</string>
+  <string name="welcome_location_title">Wo bist du?</string>
+  <string name="welcome_location_body">Dein Standort zeigt dich auf der Karte, führt dich entlang von Routen und zeichnet deine Strecken auf. Er verlässt dein Handy nie.</string>
+  <string name="welcome_location_allow">Standort erlauben</string>
+  <string name="welcome_later">Nicht jetzt</string>
+  <string name="welcome_maps_title">Karten auf dem Handy</string>
+  <string name="welcome_maps_body">Fernweh lädt die Karte der Gegend, die du dir ansiehst, einmal herunter und behält sie für unterwegs. Verwalten kannst du die Karten jederzeit in den Einstellungen.</string>
+  <string name="welcome_maps_auto">Karten automatisch laden</string>
+  <string name="welcome_maps_mobile">Auch über mobile Daten</string>
+  <string name="welcome_next">Weiter</string>
+  <string name="welcome_start">Los geht’s</string>
+<string name="save_to_list">In Liste speichern</string>
 </resources>

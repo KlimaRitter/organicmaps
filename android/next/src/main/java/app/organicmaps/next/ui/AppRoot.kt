@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.organicmaps.next.R
 import app.organicmaps.next.home.HomeScreen
+import app.organicmaps.next.home.Welcome
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.OrganicMaps
@@ -43,6 +44,11 @@ fun AppRoot(sdk: OrganicMaps, prefs: Prefs, dark: Boolean, initFailed: Boolean) 
             title = stringResource(R.string.init_failed_title),
             body = stringResource(R.string.init_failed_body),
         )
+        return
+    }
+
+    if (!prefs.welcomed) {
+        Welcome(prefs, onDone = prefs::markWelcomed)
         return
     }
 

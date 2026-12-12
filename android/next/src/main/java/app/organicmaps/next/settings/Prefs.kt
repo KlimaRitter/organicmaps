@@ -59,6 +59,15 @@ class Prefs(context: Context) {
         store.edit { putBoolean("auto_download_mobile", value) }
     }
 
+    /** The welcome pages were seen once. */
+    var welcomed by mutableStateOf(store.getBoolean("welcomed", false))
+        private set
+
+    fun markWelcomed() {
+        welcomed = true
+        store.edit { putBoolean("welcomed", true) }
+    }
+
     fun updateTheme(value: ThemeMode) {
         theme = value
         store.edit { putInt("theme", value.ordinal) }

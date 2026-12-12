@@ -337,4 +337,18 @@
     <item quantity="one">The map for this route is on your phone</item>
     <item quantity="other">All %1$d maps for this route are on your phone</item>
   </plurals>
+<string name="welcome_skip">Skip</string>
+  <string name="welcome_title">Welcome to Fernweh</string>
+  <string name="welcome_body">Maps for walking, cycling and travelling that work without a connection. No account, no tracking, built on OpenStreetMap.</string>
+  <string name="welcome_location_title">Where are you?</string>
+  <string name="welcome_location_body">Your position shows you on the map, guides you along routes and records your tracks. It never leaves your phone.</string>
+  <string name="welcome_location_allow">Allow location</string>
+  <string name="welcome_later">Not now</string>
+  <string name="welcome_maps_title">Maps on your phone</string>
+  <string name="welcome_maps_body">Fernweh loads the map of the region you look at, once, and keeps it for offline use. You can manage maps any time in the settings.</string>
+  <string name="welcome_maps_auto">Load maps automatically</string>
+  <string name="welcome_maps_mobile">Also on mobile data</string>
+  <string name="welcome_next">Continue</string>
+  <string name="welcome_start">Let’s go</string>
+<string name="save_to_list">Save to list</string>
 </resources>
