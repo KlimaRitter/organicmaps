@@ -292,4 +292,16 @@
   <string name="track_reverse">Richtung umkehren</string>
   <string name="track_ends_at_gap">Die Strecke hat hier eine Lücke, deshalb endet die Route dort.</string>
   <string name="track_follow_failed">Diese Strecke lässt sich gerade nicht nachfahren</string>
+<string name="edit_place">Ort bearbeiten</string>
+  <string name="edit_track">Strecke bearbeiten</string>
+  <string name="edit_name">Name</string>
+  <string name="edit_notes">Notizen</string>
+  <string name="edit_color">Farbe</string>
+  <string name="edit_list">Liste</string>
+  <string name="edit_delete_confirm">Wirklich löschen?</string>
+  <string name="saved_share_list">Liste teilen</string>
+  <string name="saved_export_gpx">Als GPX exportieren</string>
+  <string name="share_preparing">Datei wird vorbereitet…</string>
+  <string name="share_empty">Diese Liste ist leer</string>
+  <string name="share_failed">Die Datei konnte nicht erstellt werden</string>
 </resources>

@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Flag
@@ -103,6 +104,7 @@ fun PlaceSheet(
     onClose: () -> Unit,
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
+    onEdit: () -> Unit,
     onAddStop: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -148,7 +150,7 @@ fun PlaceSheet(
                 contentKey = { "${it.lat},${it.lon},${it.title}" },
                 label = "place",
             ) { shown ->
-                PlaceContent(shown, location, onClose, onRoute, onToggleSaved, onAddStop)
+                PlaceContent(shown, location, onClose, onRoute, onToggleSaved, onEdit, onAddStop)
             }
         }
     }
@@ -161,6 +163,7 @@ private fun PlaceContent(
     onClose: () -> Unit,
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
+    onEdit: () -> Unit,
     onAddStop: (() -> Unit)?,
 ) {
     val context = LocalContext.current
@@ -241,6 +244,13 @@ private fun PlaceContent(
                 label = stringResource(if (place.isBookmark) R.string.place_saved else R.string.place_save),
                 onClick = onToggleSaved,
             )
+            if (place.isBookmark) {
+                ActionButton(
+                    Icons.Outlined.Edit,
+                    stringResource(R.string.edit_place),
+                    onClick = onEdit,
+                )
+            }
             ActionButton(Icons.Outlined.Share, stringResource(R.string.place_share)) {
                 val data = Framework.nativeGetShareData()
                 val send =

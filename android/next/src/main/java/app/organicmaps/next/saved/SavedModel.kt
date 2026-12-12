@@ -60,7 +60,7 @@ class SavedModel :
         refresh()
     }
 
-    private fun refresh() {
+    fun refresh() {
         lists =
             manager.categories.map {
                 SavedList(it.id, it.name, it.bookmarksCount, it.tracksCount, it.isVisible)

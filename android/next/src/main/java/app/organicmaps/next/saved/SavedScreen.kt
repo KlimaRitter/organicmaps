@@ -20,10 +20,12 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -63,6 +65,7 @@ import app.organicmaps.next.ui.components.Page
 import app.organicmaps.next.ui.components.SectionTitle
 import app.organicmaps.next.ui.components.SubtitleText
 import app.organicmaps.next.ui.theme.Motion
+import app.organicmaps.sdk.bookmarks.data.FileType
 import kotlinx.coroutines.launch
 
 @Composable
@@ -158,6 +161,8 @@ fun SavedListPage(
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<EditTarget?>(null) }
+    val context = LocalContext.current
 
     Page(
         title = list.name,
@@ -178,6 +183,22 @@ fun SavedListPage(
                         onClick = {
                             menu = false
                             renaming = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.saved_share_list)) },
+                        leadingIcon = { Icon(Icons.Outlined.Share, null) },
+                        onClick = {
+                            menu = false
+                            Sharing.shareList(context, listId, FileType.Kmz)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.saved_export_gpx)) },
+                        leadingIcon = { Icon(Icons.Outlined.FileDownload, null) },
+                        onClick = {
+                            menu = false
+                            Sharing.shareList(context, listId, FileType.Gpx)
                         },
                     )
                     DropdownMenuItem(
@@ -208,7 +229,11 @@ fun SavedListPage(
                 item(key = "tracks") { SectionTitle(stringResource(R.string.saved_tracks_title)) }
                 items(tracks, key = { "t${it.id}" }) { track ->
                     SwipeToDelete(onDelete = { model.deleteTrack(track.id) }) {
-                        TrackRow(track, onFollow = { onFollowTrack(track.id) })
+                        TrackRow(
+                            track,
+                            onClick = { editing = EditTarget.Track(track.id) },
+                            onFollow = { onFollowTrack(track.id) },
+                        )
                     }
                 }
                 if (places.isNotEmpty()) {
@@ -230,12 +255,32 @@ fun SavedListPage(
                             model.showPlace(place.id)
                             onShowOnMap()
                         },
+                        trailing = {
+                            IconButton(onClick = { editing = EditTarget.Place(place.id) }) {
+                                Icon(
+                                    Icons.Outlined.Edit,
+                                    stringResource(R.string.edit_place),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
                     )
                 }
             }
         }
     }
 
+    editing?.let { target ->
+        EditSavedSheet(
+            target,
+            model.lists,
+            onDismiss = { editing = null },
+            onSaved = {
+                editing = null
+                model.refresh()
+            },
+        )
+    }
     if (renaming) {
         NameDialog(
             title = stringResource(R.string.saved_rename),
@@ -263,9 +308,9 @@ fun SavedListPage(
     }
 }
 
-/** A track in its own colour; tapping plans the way along it. */
+/** A track in its own colour; tapping edits it, the button plans the way along it. */
 @Composable
-private fun TrackRow(track: SavedTrack, onFollow: () -> Unit) {
+private fun TrackRow(track: SavedTrack, onClick: () -> Unit, onFollow: () -> Unit) {
     val context = LocalContext.current
     ListRow(
         icon = {
@@ -278,7 +323,7 @@ private fun TrackRow(track: SavedTrack, onFollow: () -> Unit) {
         },
         title = track.name.ifBlank { stringResource(R.string.track_unnamed) },
         subtitle = { if (track.meters > 0) SubtitleText(formatLength(track.meters, context)) },
-        onClick = onFollow,
+        onClick = onClick,
         trailing = {
             FilledTonalButton(onClick = onFollow, contentPadding = PaddingValues(horizontal = 14.dp)) {
                 Text(stringResource(R.string.track_follow))

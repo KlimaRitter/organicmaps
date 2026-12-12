@@ -298,4 +298,16 @@
   <string name="track_reverse">Reverse direction</string>
   <string name="track_ends_at_gap">The track has a gap here, so the route ends there.</string>
   <string name="track_follow_failed">This track can’t be followed right now</string>
+<string name="edit_place">Edit place</string>
+  <string name="edit_track">Edit track</string>
+  <string name="edit_name">Name</string>
+  <string name="edit_notes">Notes</string>
+  <string name="edit_color">Colour</string>
+  <string name="edit_list">List</string>
+  <string name="edit_delete_confirm">Really delete?</string>
+  <string name="saved_share_list">Share list</string>
+  <string name="saved_export_gpx">Export as GPX</string>
+  <string name="share_preparing">Preparing the file…</string>
+  <string name="share_empty">This list is empty</string>
+  <string name="share_failed">The file could not be created</string>
 </resources>

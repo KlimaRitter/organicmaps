@@ -32,6 +32,15 @@ class PlaceModel : PlacePageActivationListener {
         place = null
     }
 
+    /** Shows the edited bookmark, or closes the card when it was deleted. */
+    fun reloadBookmark(id: Long) {
+        if (BookmarkManager.INSTANCE.getBookmarkInfo(id) == null) {
+            close()
+        } else {
+            BookmarkManager.INSTANCE.updateBookmarkPlacePage(id)?.let { place = it }
+        }
+    }
+
     /** The engine reopens the selection as a bookmark (or a plain place), which updates [place]. */
     fun toggleSaved() {
         val current = place ?: return
