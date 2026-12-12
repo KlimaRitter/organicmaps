@@ -353,6 +353,40 @@ UNIT_TEST(NextTurnsTest)
 //        0          * Start
 //           0  0.0001    0.0002
 //
+UNIT_TEST(RouteHeadingLooksAhead)
+{
+  // North with a 1 m jog after 100 m, then east after another 100 m.
+  vector<m2::PointD> const kGeometry = {{0.0, 0.0},    {0.0, 0.0},   {0.0, 0.0009}, {0.00001, 0.001},
+                                        {0.0, 0.0011}, {0.0, 0.002}, {0.002, 0.002}};
+  Route route;
+  route.SetRoutingSettings(GetRoutingSettings(VehicleType::Pedestrian));
+  route.SetGeometry(kGeometry.begin(), kGeometry.end());
+  vector<RouteSegment> routeSegments;
+  RouteSegmentsFrom({}, kGeometry, {}, {}, routeSegments);
+  FillSegmentInfo(vector<double>(routeSegments.size(), 1.0), routeSegments);
+  route.SetRouteSegments(std::move(routeSegments));
+
+  auto const getBearing = [&route](double x, double y)
+  {
+    auto pos = GetGps(x, y);
+    pos.m_speed = 1.4;
+    route.MoveIterator(pos);
+    location::RouteMatchingInfo info;
+    TEST(route.MatchLocationToRoute(pos, info), ());
+    return pos.m_bearing;
+  };
+
+  // On the jog the heading stays nearly north instead of turning by 6 degrees.
+  double const onJog = getBearing(0.000005, 0.00095);
+  TEST(onJog < 3.0 || onJog > 357.0, (onJog));
+  // Far from the turn the heading is north, and it starts to turn east just before the turn.
+  TEST_ALMOST_EQUAL_ABS(getBearing(0.0, 0.0015), 0.0, 1e-6, ());
+  double const beforeTurn = getBearing(0.0, 0.00195);
+  TEST(beforeTurn > 10.0 && beforeTurn < 80.0, (beforeTurn));
+  // At the finish the heading keeps the direction of the last segment.
+  TEST_ALMOST_EQUAL_ABS(getBearing(0.002, 0.002), 90.0, 1e-6, ());
+}
+
 UNIT_TEST(SelfIntersectedRouteMatchingTest)
 {
   vector<m2::PointD> const kRouteGeometry = {{0.0001, 0.0},    {0.0001, 0.0},    {0.0001, 0.0002},

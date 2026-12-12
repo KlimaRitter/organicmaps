@@ -548,7 +548,8 @@ public:
 private:
   friend std::string DebugPrint(Route const & r);
 
-  double GetPolySegAngle(size_t ind) const;
+  /// \returns The angle from the position on the route to the route a little further ahead, in degrees.
+  double GetHeadingAngle(FollowedPolyline::Iter const & iter, double speedMps) const;
   void GetClosestTurnAfterIdx(size_t segIdx, turns::TurnItem & turn) const;
 
   /// \returns Estimated time from the beginning.
