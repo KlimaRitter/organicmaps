@@ -3,6 +3,9 @@
 </div>
 <h1 align="center">Organic Maps</h1>
 
+> **Fernweh**: In diesem Fork entsteht eine neue Android-App auf Basis von Organic Maps. Mehr dazu in [android/next](android/next/README.md).
+
+
 **Organic Maps** is a privacy-first offline maps & GPS app for hiking, cycling, biking, and driving. Absolutely free. No ads. No tracking. Created and maintained by MapsWithMe (MAPS.ME) founders, developed with love by the open-source community. Powered by [OpenStreetMap](https://www.openstreetmap.org) data. Installed by [over 6 million users worldwide](https://organicmaps.app/news/2025-12-31/organic-maps-2025-year-in-review/).
 
 [<img src="docs/badges/apple-appstore.png" alt="App Store" width="140">](https://apps.apple.com/app/organic-maps/id1567437057)
