@@ -76,7 +76,6 @@ import app.organicmaps.next.route.NavigationOverlay
 import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
-import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.route.RouteWeather
 import app.organicmaps.next.route.StopPickCard
@@ -357,7 +356,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.reordering) { route.cancelReorder() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
-        if (route.sections != null) route.closeSections() else route.cancel()
+        route.cancel()
     }
 
     // Heights of whatever sits at the bottom, so controls and map widgets stay clear of it.
@@ -365,6 +364,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var sheetHeight by remember { mutableIntStateOf(0) }
     var barHeight by remember { mutableIntStateOf(0) }
     var navCovered by remember { mutableIntStateOf(0) }
+    LaunchedEffect(navigating) { if (!navigating) navCovered = 0 }
     val bottomPx = maxOf(
         if (showBottomBar) barHeight else 0,
         if (selected != null || planning ||
@@ -466,7 +466,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 onRecenter = location::onPositionButton,
                 headingFromCompass = prefs.navHeadingCompass,
                 onHeadingChange = prefs::updateNavHeadingCompass,
-                onCovered = { navCovered = it },
+                // The arrow keeps its place when the card grows or shrinks, so the map doesn't drift up and down.
+                onCovered = { navCovered = maxOf(navCovered, it) },
             )
         }
 
@@ -498,7 +499,6 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
                 planning && route.pickingStop -> Sheet.PickStop
-                planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
                 else -> Sheet.None
             }
@@ -542,7 +542,6 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         )
                     }
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
-                Sheet.Sections -> RouteSectionsCard(route)
                 Sheet.PickStop -> StopPickCard(onSearch = {
                     openSearch(focus = true)
                 }, onCancel = route::cancelStopPick)
@@ -644,7 +643,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Sections, PickStop, Navigation }
+private enum class Sheet { None, Place, Plan, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {

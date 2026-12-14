@@ -11,8 +11,9 @@ RoutingSettings GetRoutingSettings(VehicleType vehicleType)
   switch (vehicleType)
   {
   case VehicleType::Pedestrian:
+    // The GPS bearing of a walker jitters, so the route turns the map on foot as well.
     return {.m_useDirectionForRouteBuilding = false,
-            .m_matchRoute = false,
+            .m_matchRoute = true,
             .m_soundDirection = true,
             .m_matchingThresholdM = 20.0,
             .m_showTurnAfterNext = false,
