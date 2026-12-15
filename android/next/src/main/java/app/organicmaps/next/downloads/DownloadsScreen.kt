@@ -30,6 +30,8 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Public
@@ -77,7 +79,6 @@ import kotlin.math.roundToInt
 
 @Composable
 fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Unit) {
-    val context = LocalContext.current
     val items = remember(model.version) { model.list(null) }
     val updatable = remember(model.version) { model.updatableCount() }
     Page(
@@ -124,43 +125,17 @@ fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Uni
                     }
                 }
             }
-            item { SectionTitle(stringResource(R.string.downloads_on_device)) }
-            items(items, key = { it.id }) { item ->
-                var menu by remember { mutableStateOf(false) }
-                ListRow(
-                    icon = { IconBadge(Icons.Outlined.Map) },
-                    title = item.name,
-                    subtitle = { SubtitleText(subtitle(context, item, downloaded = true)) },
-                    onClick = { menu = true },
-                    trailing = {
-                        Box {
-                            StatusAction(model, item)
-                            DropdownMenu(expanded = menu, onDismissRequest = {
-                                menu = false
-                            }, shape = MaterialTheme.shapes.medium) {
-                                if (item.status == CountryItem.STATUS_UPDATABLE) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.downloads_update)) },
-                                        leadingIcon = { Icon(Icons.Outlined.Update, null) },
-                                        onClick = {
-                                            menu = false
-                                            model.update(item.id)
-                                        },
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.delete)) },
-                                    leadingIcon = { Icon(Icons.Outlined.Delete, null) },
-                                    onClick = {
-                                        menu = false
-                                        model.delete(item.id)
-                                    },
-                                )
-                            }
-                        }
-                    },
+            val (borrowed, kept) = items.partition { model.leases.isLeased(it.id) }
+            if (borrowed.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.downloads_borrowed)) }
+                items(borrowed, key = { it.id }) { item -> DownloadedRow(model, item) }
+            }
+            item {
+                SectionTitle(
+                    stringResource(if (borrowed.isEmpty()) R.string.downloads_on_device else R.string.downloads_kept),
                 )
             }
+            items(kept, key = { it.id }) { item -> DownloadedRow(model, item) }
             item {
                 FilledTonalButton(onClick = onBrowse, modifier = Modifier.padding(20.dp).fillMaxWidth().height(48.dp)) {
                     Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
@@ -170,6 +145,77 @@ fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Uni
             }
         }
     }
+}
+
+/** A map on the device; borrowed maps wear the terracotta hourglass and their days left. */
+@Composable
+private fun DownloadedRow(model: DownloadsModel, item: CountryItem) {
+    val context = LocalContext.current
+    val expiry = model.leases.expiry(item.id)
+    var menu by remember { mutableStateOf(false) }
+    ListRow(
+        icon = {
+            if (expiry != null) {
+                IconBadge(
+                    Icons.Outlined.HourglassTop,
+                    container = MaterialTheme.colorScheme.tertiaryContainer,
+                    content = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            } else {
+                IconBadge(Icons.Outlined.Map)
+            }
+        },
+        title = item.name,
+        subtitle = {
+            val base = subtitle(context, item, downloaded = true)
+            SubtitleText(
+                if (expiry == null) {
+                    base
+                } else {
+                    val days = MapLeases.daysLeft(expiry)
+                    "${context.resources.getQuantityString(R.plurals.downloads_days_left, days, days)} · $base"
+                },
+            )
+        },
+        onClick = { menu = true },
+        trailing = {
+            Box {
+                StatusAction(model, item)
+                DropdownMenu(expanded = menu, onDismissRequest = {
+                    menu = false
+                }, shape = MaterialTheme.shapes.medium) {
+                    if (expiry != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.downloads_keep)) },
+                            leadingIcon = { Icon(Icons.Outlined.Home, null) },
+                            onClick = {
+                                menu = false
+                                model.keep(item.id)
+                            },
+                        )
+                    }
+                    if (item.status == CountryItem.STATUS_UPDATABLE) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.downloads_update)) },
+                            leadingIcon = { Icon(Icons.Outlined.Update, null) },
+                            onClick = {
+                                menu = false
+                                model.update(item.id)
+                            },
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.delete)) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                        onClick = {
+                            menu = false
+                            model.delete(item.id)
+                        },
+                    )
+                }
+            }
+        },
+    )
 }
 
 /** One level of the map catalogue: continents, countries, regions. */
@@ -189,11 +235,11 @@ fun BrowsePage(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier =
-            Modifier
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .fillMaxWidth()
-                .height(48.dp)
-                .let { it },
+                Modifier
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .let { it },
         ) {
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
@@ -310,6 +356,7 @@ fun StatusAction(model: DownloadsModel, item: CountryItem) {
                     }
                 }
             }
+
             CountryItem.STATUS_DOWNLOADABLE, CountryItem.STATUS_PARTLY ->
                 IconButton(onClick = { model.download(item.id) }) {
                     Icon(
@@ -318,6 +365,7 @@ fun StatusAction(model: DownloadsModel, item: CountryItem) {
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
+
             CountryItem.STATUS_FAILED ->
                 IconButton(onClick = { model.retry(item.id) }) {
                     Icon(
@@ -326,6 +374,7 @@ fun StatusAction(model: DownloadsModel, item: CountryItem) {
                         tint = MaterialTheme.colorScheme.error,
                     )
                 }
+
             CountryItem.STATUS_UPDATABLE ->
                 IconButton(onClick = { model.update(item.id) }) {
                     Icon(
@@ -334,10 +383,12 @@ fun StatusAction(model: DownloadsModel, item: CountryItem) {
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
+
             CountryItem.STATUS_DONE ->
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
                 }
+
             else -> Spacer(Modifier.size(48.dp))
         }
     }
@@ -389,7 +440,7 @@ fun DownloadPrompt(model: DownloadsModel, modifier: Modifier = Modifier) {
                     }) { Text(stringResource(R.string.route_retry)) }
                 } else if (!active) {
                     Button(onClick = {
-                        model.download(region.id)
+                        model.choose(region.id)
                     }) { Text(stringResource(R.string.downloads_download)) }
                 } else {
                     StatusAction(model, region)

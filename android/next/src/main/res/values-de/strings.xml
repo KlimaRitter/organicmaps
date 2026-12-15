@@ -127,6 +127,18 @@
   <string name="downloads_error_offline">keine Verbindung</string>
   <string name="downloads_error_space">Nicht genug Speicher</string>
   <string name="downloads_no_space_body">Gib etwas Speicher auf deinem Handy frei und versuch es dann erneut.</string>
+  <string name="downloads_keep_body">Bleibt, bis du sie löschst · %1$s</string>
+  <string name="downloads_borrow">Leihen</string>
+  <string name="downloads_borrow_body">Verschwindet nach %1$d Tagen ohne Nutzung</string>
+  <string name="downloads_keep">Behalten</string>
+  <string name="downloads_borrowed">Geliehen</string>
+  <string name="downloads_kept">Behalten</string>
+  <string name="downloads_seam_done">%1$s ist offline da</string>
+  <string name="downloads_seam_borrowed">%1$s für %2$d Tage geliehen</string>
+  <plurals name="downloads_days_left">
+    <item quantity="one">noch %1$d Tag</item>
+    <item quantity="other">noch %1$d Tage</item>
+  </plurals>
   <string name="downloads_cellular_title">Über mobile Daten laden?</string>
   <string name="downloads_cellular_body">Du bist nicht im WLAN. Karten können groß sein und viel von deinem Datenvolumen verbrauchen. Mobile Downloads bleiben für die nächste Stunde erlaubt.</string>
   <string name="ok">OK</string>
@@ -135,7 +147,7 @@
   <string name="settings_downloads_body">Karten laden und aktualisieren</string>
   <string name="settings_maps">Karten</string>
   <string name="settings_auto_download">Karten automatisch laden</string>
-  <string name="settings_auto_download_body">Die Karte der Gegend, in die du hineinzoomst, wird im WLAN von selbst geladen – du musst nicht daran denken.</string>
+  <string name="settings_auto_download_body">Die Karte der Gegend, in die du hineinzoomst, wird im WLAN von selbst geliehen und verschwindet nach 14 Tagen ohne Nutzung wieder.</string>
   <string name="settings_auto_download_mobile">Auch über mobile Daten</string>
   <string name="settings_auto_download_mobile_body">Eine Region braucht meist 20–300 MB.</string>
   <string name="settings_appearance">Darstellung</string>
