@@ -304,6 +304,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 toMap()
                 go(Screen.Saved)
             },
+            onShowMap = {
+                trailsAround = null
+                toMap()
+            },
         )
     }
 
