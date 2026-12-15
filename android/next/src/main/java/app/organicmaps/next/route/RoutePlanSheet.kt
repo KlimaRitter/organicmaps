@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Reorder
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
@@ -331,7 +330,7 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
     when {
         track != null -> TrackEndpoints(track, onReverse = model::reverseTrack)
         model.reordering -> StopOrderEditor(model)
-        else -> Endpoints(model)
+        else -> RoutePoints(model)
     }
     if (model.roundTrip != null && !model.reordering) {
         TextButton(onClick = model::shuffleRoundTrip, modifier = Modifier.padding(start = 8.dp)) {
@@ -360,53 +359,6 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         }
     }
     Spacer(Modifier.height(8.dp))
-}
-
-/** Start, the stops on the way and the destination, with a way to add or drop a stop. */
-@Composable
-private fun Endpoints(model: RouteModel) {
-    val colors = MaterialTheme.colorScheme
-    val stops = model.points.filter { it.mPointType == RouteMarkType.Intermediate }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp)) {
-        Column(Modifier.weight(1f)) {
-            EndpointRow(dot = true, label = endpointName(model.start, isStart = true))
-            stops.forEach { stop ->
-                Rail()
-                StopRow(
-                    label = stop.mTitle?.ifBlank { null } ?: stop.mSubtitle?.ifBlank { null }
-                        ?: stringResource(R.string.route_stop),
-                    onRemove = { model.removeStop(stop) },
-                )
-            }
-            Rail()
-            EndpointRow(dot = false, label = endpointName(model.end, isStart = false))
-        }
-        IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
-    }
-    Row(Modifier.padding(start = 8.dp)) {
-        if (model.canAddStop && model.end != null) {
-            TextButton(onClick = model::startStopPick) {
-                Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.route_add_stop))
-            }
-        }
-        if (stops.isNotEmpty()) {
-            TextButton(onClick = model::startReorder) {
-                Icon(Icons.Outlined.Reorder, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.route_reorder))
-            }
-        }
-    }
-    if (model.stopLimitReached) {
-        Text(
-            stringResource(R.string.route_stop_limit),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.error,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-    }
 }
 
 /** Following a saved track: the way leads from here to the track, then along it. */
@@ -456,30 +408,6 @@ private fun Rail() {
     Box(
         Modifier.padding(start = 5.dp).width(2.dp).height(14.dp).background(MaterialTheme.colorScheme.outlineVariant),
     )
-}
-
-@Composable
-private fun StopRow(label: String, onRemove: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
-        Box(Modifier.padding(horizontal = 2.dp).size(8.dp).background(colors.outline, CircleShape))
-        Spacer(Modifier.width(16.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
-            Icon(
-                Icons.Outlined.Close,
-                stringResource(R.string.route_remove_stop),
-                Modifier.size(18.dp),
-                tint = colors.onSurfaceVariant,
-            )
-        }
-    }
 }
 
 @Composable
