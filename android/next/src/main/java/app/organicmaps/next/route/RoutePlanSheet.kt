@@ -169,6 +169,17 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
         return before - heightPx
     }
 
+    // A changed route folds the sheet down so the map can show the whole route above it.
+    val seenOverview = remember { model.overviewRequest }
+    LaunchedEffect(model.overviewRequest) {
+        if (model.overviewRequest == seenOverview || detent == Detent.Peek || heightPx < 0f) return@LaunchedEffect
+        detent = Detent.Peek
+        settling?.cancel()
+        animate(heightPx, minAnchorState.value, animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)) { v, _ ->
+            heightPx = v
+        }
+    }
+
     // Follows content changes, such as a new route, without leaving the chosen detent.
     LaunchedEffect(anchors) {
         val target = anchors.getValue(detent)

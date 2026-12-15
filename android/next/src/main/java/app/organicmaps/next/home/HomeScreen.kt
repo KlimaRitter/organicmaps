@@ -45,6 +45,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +105,10 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -133,6 +138,7 @@ private fun Screen?.tab(): Tab? = when (this) {
 private val bottomBarScreens = setOf(null, Screen.Saved, Screen.RouteTab)
 
 @Composable
+@OptIn(FlowPreview::class)
 fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -463,10 +469,11 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 Framework.nativeSetVisibleRect(0, 0, mapSize.width, mapSize.height)
             }
         }
+        val currentBottomPx by rememberUpdatedState(bottomPx)
         LaunchedEffect(route.overviewRequest) {
             if (route.overviewRequest == 0) return@LaunchedEffect
-            // Let the sheet settle at the height of the new route first.
-            delay(300)
+            // Wait until the sheet has folded down and settled at its new height, then fit the route above it.
+            withTimeoutOrNull(1500) { snapshotFlow { currentBottomPx }.debounce(250).first() }
             Framework.nativeShowRouteOverview()
         }
 
