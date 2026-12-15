@@ -224,6 +224,9 @@
   <string name="weather_legend_rain">Rain chance</string>
   <string name="nav_heading_route">Along the route</string>
   <string name="nav_heading_compass">Compass</string>
+  <string name="nav_voice_mute">Mute voice guidance</string>
+  <string name="nav_voice_unmute">Turn voice guidance on</string>
+  <string name="nav_voice_muted">Muted</string>
   <string name="transit_walk">Walk</string>
   <string name="transit_walk_total">%1$s on foot · %2$s</string>
   <string name="transit_walk_to">Walk to %1$s</string>
