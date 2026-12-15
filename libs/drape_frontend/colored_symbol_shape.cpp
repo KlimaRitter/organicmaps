@@ -215,7 +215,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
                            2 * static_cast<uint32_t>(m_params.m_radiusInPixels));
     // Here we use an equilateral triangle to render circle (incircle of a triangle).
     static float const kSqrt3 = static_cast<float>(sqrt(3.0f));
-    float r = radius - m_params.m_outlineWidth;
+    float r = m_params.m_radiusInPixels - m_params.m_outlineWidth;
 
     V::TTexCoord uv2(uv.x, uv.y, norm(0.0, 0.0));
     buffer.push_back(V(position, V::TNormal(-r * kSqrt3, -r, r, 1.0f), uv2));
@@ -226,7 +226,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
     {
       outlineStart = buffer.size();
       hasOutlineGeometry = true;
-      r = radius;
+      r = m_params.m_radiusInPixels;
       V::TTexCoord uvOutline2(uvOutline.x, uvOutline.y, norm(0.0, 0.0));
       buffer.push_back(V(position, V::TNormal(-r * kSqrt3, -r, r, 1.0f), uvOutline2));
       buffer.push_back(V(position, V::TNormal(r * kSqrt3, -r, r, 1.0f), uvOutline2));
@@ -298,7 +298,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
 
     // Here we use an right triangle to render a quarter of circle.
     static float const kSqrt2 = static_cast<float>(sqrt(2.0f));
-    float r = m_params.m_radiusInPixels - m_params.m_outlineWidth;
+    float r = radius - m_params.m_outlineWidth;
     V::TTexCoord uv2(uv.x, uv.y, norm(-halfWidthBody, halfHeightBody));
     buffer.push_back(V(position, V::TNormal(0.0, 0.0, r, 0.0f), uv2));
     buffer.push_back(V(position, V::TNormal(0.0, r * kSqrt2, r, 0.0f), uv2));
@@ -343,7 +343,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
         buffer.push_back(V(position, V::TNormal(norm(halfWidth, -halfHeightBody), v, 0.0f), uvOutline));
       }
 
-      r = m_params.m_radiusInPixels;
+      r = radius;
       V::TTexCoord const uvOutline2(outlineUv.x, outlineUv.y, norm(-halfWidthBody, halfHeightBody));
       buffer.push_back(V(position, V::TNormal(0.0, 0.0, r, 0.0f), uvOutline2));
       buffer.push_back(V(position, V::TNormal(0.0, r * kSqrt2, r, 0.0f), uvOutline2));
