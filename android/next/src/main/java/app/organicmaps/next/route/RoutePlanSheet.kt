@@ -148,7 +148,9 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
             when {
                 // A quick flick moves one detent in its direction; otherwise the nearest one wins.
                 velocity < -800f -> sorted.firstOrNull { it.value > current + 1 } ?: sorted.last()
+
                 velocity > 800f -> sorted.lastOrNull { it.value < current - 1 } ?: sorted.first()
+
                 else -> sorted.minBy { abs(it.value - current) }
             }
         detent = target.key
@@ -281,15 +283,16 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .onPlaced {
-                if (model.variants.size < 2 ||
+                if ((model.variants.size < 2 && model.roundTrip == null) ||
                     model.reordering
                 ) {
                     onPeekEnd((it.positionInParent().y + it.size.height).toInt())
                 }
             },
     ) {
-        // A track is followed on foot, by bike or by car; there is no transit along it.
-        val modes = if (model.track != null) Modes.filter { it.first != Router.Transit } else Modes
+        // A track or a loop is followed on foot, by bike or by car; there is no transit along it.
+        val modes =
+            if (model.track != null || model.roundTrip != null) Modes.filter { it.first != Router.Transit } else Modes
         modes.forEachIndexed { i, (router, icon, label) ->
             SegmentedButton(
                 selected = model.router == router,
@@ -299,6 +302,20 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
                 label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
             )
         }
+    }
+    // A loop's length stays in the smallest detent too: tuning it is what a loop is planned with.
+    val trip = model.roundTrip
+    if (trip != null && !model.reordering) {
+        RoundTripLength(
+            trip,
+            onResize = model::resizeRoundTrip,
+            modifier =
+                Modifier
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp)
+                    .onPlaced {
+                        if (model.variants.size < 2) onPeekEnd((it.positionInParent().y + it.size.height).toInt())
+                    },
+        )
     }
     // Several routes on offer: they are the choice to make before anything else, so they stay in view too.
     if (model.variants.size > 1 && !model.reordering) {
@@ -524,6 +541,7 @@ private fun Status(model: RouteModel) {
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     }
                 }
+
                 Phase.Ready -> {
                     val info = model.summary
                     val seconds = info?.totalTimeInSeconds ?: model.transitSeconds
@@ -545,6 +563,7 @@ private fun Status(model: RouteModel) {
                         model.transit?.let { TransitStrip(it, Modifier.padding(top = 8.dp)) }
                     }
                 }
+
                 Phase.Failed -> {
                     val error = model.error
                     Column(Modifier.padding(vertical = 8.dp)) {
@@ -563,6 +582,7 @@ private fun Status(model: RouteModel) {
                         }
                     }
                 }
+
                 Phase.Idle ->
                     Text(
                         stringResource(R.string.route_pick_hint),

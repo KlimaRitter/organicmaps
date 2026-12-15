@@ -73,7 +73,6 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
-import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteSectionsCard
@@ -177,7 +176,6 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var pendingRecord by remember { mutableStateOf(false) }
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
-    var planningRoundTrip by remember { mutableStateOf(false) }
     var choosingList by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -274,22 +272,17 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         )
     }
 
-    if (planningRoundTrip) {
-        RoundTripSheet(
-            onDismiss = { planningRoundTrip = false },
-            onPlan = { meters, bearing, router ->
-                if (locationPermissions.none(::granted)) {
-                    permissions.launch(locationPermissions)
-                } else if (route.planRoundTrip(meters, bearing, router)) {
-                    planningRoundTrip = false
-                    toMap()
-                } else {
-                    // The position comes a moment after the button turns it on.
-                    location.onPositionButton()
-                    Toast.makeText(context, R.string.round_trip_no_position, Toast.LENGTH_SHORT).show()
-                }
-            },
-        )
+    // A loop starts at once from a sensible length; length and way of travel are tuned on the planned route.
+    val planRoundTrip = {
+        if (locationPermissions.none(::granted)) {
+            permissions.launch(locationPermissions)
+        } else if (route.planRoundTrip()) {
+            toMap()
+        } else {
+            // The position comes a moment after the button turns it on.
+            location.onPositionButton()
+            Toast.makeText(context, R.string.round_trip_no_position, Toast.LENGTH_SHORT).show()
+        }
     }
 
     editingPlace?.let { id ->
@@ -319,14 +312,17 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         Incoming.consume()
         when (val result = handleIncoming(context, incoming)) {
             IncomingResult.Map -> toMap()
+
             is IncomingResult.Search -> {
                 openSearch(focus = false)
                 search.search(result.query)
             }
+
             IncomingResult.Imported -> {
                 toMap()
                 go(Screen.Saved)
             }
+
             IncomingResult.Nothing -> Unit
         }
     }
@@ -541,13 +537,18 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             },
                         )
                     }
+
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
+
                 Sheet.Sections -> RouteSectionsCard(route)
+
                 Sheet.PickStop -> StopPickCard(onSearch = {
                     openSearch(focus = true)
                 }, onCancel = route::cancelStopPick)
+
                 // The navigation overlay measures itself; this keeps the controls above its ETA bar.
                 Sheet.Navigation -> Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 132.dp))
+
                 Sheet.None -> Box(Modifier.fillMaxWidth())
             }
         }
@@ -560,6 +561,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         ) { screen ->
             when (screen) {
                 null -> Box(Modifier.fillMaxSize())
+
                 Screen.Search ->
                     SearchScreen(
                         model = search,
@@ -570,7 +572,9 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             toMap()
                         },
                     )
+
                 Screen.Saved -> SavedListsPage(saved, onBack = ::toMap, onOpen = { go(Screen.SavedList(it)) })
+
                 is Screen.SavedList ->
                     SavedListPage(
                         saved,
@@ -579,6 +583,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         onShowOnMap = ::toMap,
                         onFollowTrack = ::followTrack,
                     )
+
                 Screen.RouteTab -> {
                     val shortcuts = remember(saved.version) { saved.lists.flatMap { saved.places(it.id) }.take(8) }
                     RouteTabPage(
@@ -592,13 +597,16 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         onPlace = {
                             routeTo(MapObject.createMapObject(MapObject.BOOKMARK, it.name, it.type, it.lat, it.lon))
                         },
-                        onRoundTrip = { planningRoundTrip = true },
+                        onRoundTrip = planRoundTrip,
                     )
                 }
+
                 Screen.Settings -> SettingsPage(prefs, onBack = ::back, onDownloads = { go(Screen.Downloads) })
+
                 Screen.Downloads -> DownloadsPage(downloads, onBack = ::back, onBrowse = {
                     go(Screen.Browse(CountryItem.getRootId(), ""))
                 })
+
                 is Screen.Browse ->
                     BrowsePage(downloads, screen.root, screen.title, onBack = ::back, onOpen = { id, name ->
                         go(Screen.Browse(id, name))
@@ -622,12 +630,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         onClick = {
                             when (item) {
                                 Tab.Map -> toMap()
+
                                 Tab.Search -> openSearch(focus = true)
+
                                 Tab.Saved -> {
                                     forward = true
                                     stack.clear()
                                     stack.add(Screen.Saved)
                                 }
+
                                 Tab.Route -> {
                                     forward = true
                                     stack.clear()
@@ -651,12 +662,15 @@ private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): Conten
     from == null ->
         (slideInVertically(Motion.sheet()) { it / 4 } + fadeIn(Motion.standard())) togetherWith
             fadeOut(Motion.exit())
+
     to == null ->
         fadeIn(Motion.standard()) togetherWith
             (slideOutVertically(Motion.exit()) { it / 4 } + fadeOut(Motion.exit()))
+
     forward ->
         (slideInHorizontally(Motion.standard()) { it / 3 } + fadeIn(Motion.standard())) togetherWith
             (slideOutHorizontally(Motion.standard()) { -it / 6 } + fadeOut(Motion.exit()))
+
     else ->
         (slideInHorizontally(Motion.standard()) { -it / 6 } + fadeIn(Motion.standard())) togetherWith
             (slideOutHorizontally(Motion.standard()) { it / 3 } + fadeOut(Motion.exit()))

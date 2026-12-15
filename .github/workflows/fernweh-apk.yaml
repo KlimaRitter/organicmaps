@@ -1,0 +1,43 @@
+name: Fernweh APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/**]
+    paths: [android/next/**, .github/workflows/fernweh-apk.yaml]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build fast arm64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Install build tools
+        run: sudo apt-get update -y && sudo apt-get install -y ninja-build
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 200
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+        with:
+          cache-read-only: true
+
+      - name: Parallel submodules checkout
+        run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
+
+      - name: Compile
+        working-directory: android
+        run: ./gradlew -Parm64 :next:assembleFast
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: fernweh-apk
+          path: android/next/build/outputs/apk/fast/*.apk
+          retention-days: 14
