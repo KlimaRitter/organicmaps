@@ -90,7 +90,7 @@ class TrailLines(val lines: List<DoubleArray>)
 suspend fun loadNearbyTrails(kind: TrailKind, lat: Double, lon: Double): NearbyTrails = withContext(Dispatchers.IO) {
     runCatching {
         val area = TrailArea(lat, lon)
-        val body = fetch("https://${kind.host}/api/v1/list/by_area?bbox=${area.bbox}&limit=$LIMIT")
+        val body = fetchTrails("https://${kind.host}/api/v1/list/by_area?bbox=${area.bbox}&limit=$LIMIT")
         val results = JSONObject(body).getJSONArray("results")
         val trails = List(results.length()) { i ->
             val item = results.getJSONObject(i)
@@ -114,7 +114,7 @@ suspend fun loadTrailLines(kind: TrailKind, area: TrailArea, trails: List<Trail>
     withContext(Dispatchers.IO) {
         runCatching {
             val ids = trails.joinToString(",") { it.id.toString() }
-            val body = fetch("https://${kind.host}/api/v1/list/segments?bbox=${area.bbox}&relations=$ids")
+            val body = fetchTrails("https://${kind.host}/api/v1/list/segments?bbox=${area.bbox}&relations=$ids")
             val features = JSONObject(body).getJSONArray("features")
             val result = mutableMapOf<Long, MutableList<DoubleArray>>()
             for (i in 0 until features.length()) {
@@ -132,7 +132,7 @@ suspend fun loadTrailLines(kind: TrailKind, area: TrailArea, trails: List<Trail>
  */
 suspend fun downloadTrailGpx(trail: Trail, dir: File): File? = withContext(Dispatchers.IO) {
     runCatching {
-        val details = JSONObject(fetch("https://${trail.kind.host}/api/v1/details/${trail.type}/${trail.id}"))
+        val details = JSONObject(fetchTrails("https://${trail.kind.host}/api/v1/details/${trail.type}/${trail.id}"))
         val lines = mutableListOf<DoubleArray>()
         collectLines(details.get("route"), lines)
         check(lines.isNotEmpty()) { "Route without geometry" }
@@ -190,7 +190,7 @@ private fun mercatorX(lon: Double) = EARTH_RADIUS_M * lon * PI / 180
 
 private fun mercatorY(lat: Double) = EARTH_RADIUS_M * ln(tan(PI / 4 + lat * PI / 360))
 
-private fun fetch(url: String): String {
+private fun fetchTrails(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = TIMEOUT_MS
