@@ -342,7 +342,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     val navigating = route.navigating
     val planning = route.planning && !navigating
-    val selected = place.place.takeIf { !navigating }
+    val selected = place.place
     val showBottomBar = !navigating && top in bottomBarScreens && (top != null || (!planning && selected == null))
     // Keeps the card filled while it slides away.
     var lastPlace by remember { mutableStateOf<MapObject?>(null) }
@@ -491,8 +491,9 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         // Bottom sheets over the map: the place card, the route preview, or nothing.
         val sheet =
             when {
-                navigating -> Sheet.Navigation
+                // A place tapped while navigating can join the route as a stop without leaving guidance.
                 selected != null -> Sheet.Place
+                navigating -> Sheet.Navigation
                 planning && route.pickingStop -> Sheet.PickStop
                 planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
@@ -516,7 +517,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             location = sdk.locationHelper,
                             onClose = place::close,
                             onRoute = {
-                                if (planning) {
+                                if (planning || navigating) {
                                     route.appendDestination(current)
                                     place.close()
                                 } else {
@@ -527,7 +528,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                                 if (current.isBookmark) place.unsave() else choosingList = true
                             },
                             onEdit = { (current as? Bookmark)?.let { editingPlace = it.bookmarkId } },
-                            onAddStop = if (planning && route.canAddStop) {
+                            onAddStop = if ((planning || navigating) && route.canAddStop) {
                                 {
                                     route.addStop(current)
                                     place.close()
