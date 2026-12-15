@@ -192,9 +192,12 @@
   <string name="route_weather_summary">%1$s · rain up to %2$d %% · wind up to %3$s</string>
   <string name="weather_rain_from">Rain likely from %s</string>
   <string name="weather_gusts">Gusts up to %s</string>
+  <string name="place_weather_now">Now</string>
+  <string name="place_weather_rain_now">Rain now</string>
+  <string name="place_weather_dry">Dry for the next 24 hours</string>
   <string name="weather_thunder">Thunderstorms possible</string>
-  <string name="settings_route_weather">Route weather</string>
-  <string name="settings_route_weather_body">Forecast along walking and cycling routes from Open-Meteo. Sends a few rounded route points.</string>
+  <string name="settings_route_weather">Weather</string>
+  <string name="settings_route_weather_body">Forecast for places and along walking and cycling routes from Open-Meteo. Sends rounded coordinates.</string>
   <string name="route_section_legend">Details</string>
   <string name="route_sheet_handle">Drag to resize</string>
   <string name="route_paved_summary">Paved %1$d %% · Unpaved %2$d %%</string>

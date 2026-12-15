@@ -186,9 +186,12 @@
   <string name="route_weather_summary">%1$s · Regen bis %2$d %% · Wind bis %3$s</string>
   <string name="weather_rain_from">Regen wahrscheinlich ab %s</string>
   <string name="weather_gusts">Böen bis %s</string>
+  <string name="place_weather_now">Jetzt</string>
+  <string name="place_weather_rain_now">Jetzt Regen</string>
+  <string name="place_weather_dry">Trocken in den nächsten 24 Stunden</string>
   <string name="weather_thunder">Gewitter möglich</string>
-  <string name="settings_route_weather">Routenwetter</string>
-  <string name="settings_route_weather_body">Vorhersage entlang von Fuß- und Radrouten von Open-Meteo. Sendet ein paar gerundete Routenpunkte.</string>
+  <string name="settings_route_weather">Wetter</string>
+  <string name="settings_route_weather_body">Vorhersage für Orte und entlang von Fuß- und Radrouten von Open-Meteo. Sendet gerundete Koordinaten.</string>
   <string name="route_section_legend">Details</string>
   <string name="route_sheet_handle">Ziehen, um die Größe zu ändern</string>
   <string name="route_paved_summary">Befestigt %1$d %% · Unbefestigt %2$d %%</string>

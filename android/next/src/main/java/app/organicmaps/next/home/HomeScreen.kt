@@ -575,6 +575,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                                 if (current.isBookmark) place.unsave() else choosingList = true
                             },
                             onEdit = { (current as? Bookmark)?.let { editingPlace = it.bookmarkId } },
+                            weatherEnabled = prefs.routeWeather,
+                            onEnableWeather = { prefs.updateRouteWeather(true) },
                             onAddStop = if (planning && route.canAddStop) {
                                 {
                                     route.addStop(current)

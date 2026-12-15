@@ -228,7 +228,7 @@ suspend fun loadRouteWeather(lengthM: Double, durationSec: Int): RouteWeather {
     }
 }
 
-private fun fetch(url: String): String {
+internal fun fetch(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = 8000
@@ -263,7 +263,7 @@ private val WeatherIcons = listOf(
     Icons.Outlined.Cloud,
 )
 
-private val RainBlue = Color(0xFF7FA7C9)
+internal val RainBlue = Color(0xFF7FA7C9)
 
 private fun speed(value: Double, imperial: Boolean) = "${value.roundToInt()} ${if (imperial) "mph" else "km/h"}"
 
