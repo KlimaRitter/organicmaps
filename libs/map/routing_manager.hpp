@@ -215,6 +215,8 @@ public:
   void SetTrackEntryTapListener(TrackEntryTapCallback const & callback) { m_trackEntryTapCallback = callback; }
   // Track navigation requires a current position and completes any approach build before following.
   void FollowRoute();
+  /// Fits the whole built route into the visible viewport.
+  void ShowRouteOverview();
   void CloseRouting(bool removeRoutePoints);
 
   // Follow the connected section forward, or backward when only that direction has geometry.
