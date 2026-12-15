@@ -76,6 +76,8 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
+import app.organicmaps.next.route.ReplanEstimate
+import app.organicmaps.next.route.ReplanSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteSectionsCard
@@ -350,6 +352,14 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     val navigating = route.navigating
     val planning = route.planning && !navigating
+    // A place tapped beside a shown route offers to reshape the route; Details opens its full card instead.
+    var detailsFor by remember { mutableStateOf<MapObject?>(null) }
+    val replanPlace = place.place?.takeIf {
+        it !== detailsFor && !route.pickingStop && !it.isMyPosition && it.routePointInfo == null
+    }
+    val replan = replanPlace?.let(route::estimate)?.takeIf { route.canAddStop || it.destinationSeconds != null }
+    var lastReplan by remember { mutableStateOf<Pair<MapObject, ReplanEstimate>?>(null) }
+    if (replanPlace != null && replan != null) lastReplan = replanPlace to replan
     val selected = place.place
     val showBottomBar = !navigating && top in bottomBarScreens && (top != null || (!planning && selected == null))
     // Keeps the card filled while it slides away.
@@ -519,7 +529,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         // Bottom sheets over the map: the place card, the route preview, or nothing.
         val sheet =
             when {
-                // A place tapped while navigating can join the route as a stop without leaving guidance.
+                replan != null -> Sheet.Replan
                 selected != null -> Sheet.Place
                 navigating -> Sheet.Navigation
                 planning && route.pickingStop -> Sheet.PickStop
@@ -564,6 +574,22 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             } else {
                                 null
                             },
+                        )
+                    }
+
+                Sheet.Replan ->
+                    lastReplan?.let { (current, estimate) ->
+                        ReplanSheet(
+                            place = current,
+                            estimate = estimate,
+                            remainingSeconds = route.remainingSeconds,
+                            destinationName = route.points.lastOrNull()?.let { it.mTitle?.ifBlank { null } },
+                            canAddStop = route.canAddStop,
+                            onStop = { route.addStop(current) },
+                            onDestination = { route.replaceDestination(current) },
+                            onStart = { route.replaceStart(current) },
+                            onDetails = { detailsFor = current },
+                            onClose = place::close,
                         )
                     }
 
@@ -684,7 +710,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Sections, PickStop, Navigation }
+private enum class Sheet { None, Place, Replan, Plan, Sections, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {

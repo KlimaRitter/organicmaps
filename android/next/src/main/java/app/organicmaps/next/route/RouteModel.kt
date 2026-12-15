@@ -429,6 +429,50 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         optimizeIfWanted()
     }
 
+    /** Whether a place tapped on the map can reshape this route; a followed track, transit and the ruler keep their own way. */
+    val canReplan get() = (planning || navigating) && track == null && points.size >= 2 &&
+        router != Router.Transit && router != Router.Ruler
+
+    /** Time left on the current route, if built. */
+    val remainingSeconds get() = (info ?: summary)?.totalTimeInSeconds
+
+    /** Rough effect of each way to put [place] into the route, or null when the route cannot be replanned. */
+    fun estimate(place: MapObject): ReplanEstimate? {
+        if (!canReplan) return null
+        fun RouteMarkData.geo() = GeoPoint(mLat, mLon)
+        val route = if (navigating) {
+            // The way starts where the traveller is now; stops already reached no longer count.
+            val here = sdk.locationHelper.savedLocation?.let { GeoPoint(it.latitude, it.longitude) }
+            listOf(here ?: points.first().geo()) + points.drop(1).filterNot { it.mIsPassed }.map { it.geo() }
+        } else {
+            points.map { it.geo() }
+        }
+        if (route.size < 2) return null
+        val progress = info ?: summary
+        val meters = progress?.distToTarget?.takeIf { it.isValid }?.let(::toMeters)
+        val pace = if (progress != null && meters != null && meters > 0) {
+            progress.totalTimeInSeconds / meters
+        } else {
+            1 / typicalSpeed(router)
+        }
+        return estimateReplan(route, GeoPoint(place.lat, place.lon), pace, loop = isLoop, navigating = navigating)
+    }
+
+    /** Makes [place] the destination instead of the current one. */
+    fun replaceDestination(place: MapObject) = replacePoint(RouteMarkType.Finish, place)
+
+    /** Starts the route at [place] instead of the current start. */
+    fun replaceStart(place: MapObject) = replacePoint(RouteMarkType.Start, place)
+
+    private fun replacePoint(type: RouteMarkType, place: MapObject) {
+        pickingStop = false
+        Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating
+        controller.waitForPoiReplacement(type, 0)
+        controller.commitStopPick(place)
+        refresh()
+    }
+
     /** Makes [place] the new destination; the old one stays on the way as a stop. */
     fun appendDestination(place: MapObject) {
         pickingStop = false
@@ -689,6 +733,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 /** One of the routes offered for a plan; [index] is the core's. */
 private const val MAX_CALIBRATIONS = 2
 private const val LENGTH_TOLERANCE = 0.12
+
+/** Metres per second when no route has been built yet to measure the pace on. */
+private fun typicalSpeed(router: Router): Double = when (router) {
+    Router.Pedestrian -> 1.3
+    Router.Bicycle -> 4.5
+    else -> 12.0
+}
 
 private fun toMeters(distance: Distance): Double = distance.mDistance *
     when (distance.mUnits) {
