@@ -90,6 +90,9 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var reordering by mutableStateOf(false)
         private set
 
+    /** A stop was added while navigating: guidance goes on as soon as the new route is built. */
+    private var resumeNavigation = false
+
     /** Set when the core refused one more stop. */
     var stopLimitReached by mutableStateOf(false)
         private set
@@ -311,7 +314,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     /** A generated loop keeps its own order: its stops are placed to span a square. */
     private fun optimizeIfWanted() {
-        if (!prefs.autoStopOrder || roundTrip != null || points.size < 4) return
+        // While guidance waits for its new route, a second build would only race the first one.
+        if (!prefs.autoStopOrder || roundTrip != null || resumeNavigation || points.size < 4) return
         if (controller.optimizeRoutePoints()) controller.launchPlanning()
         refresh()
     }
@@ -387,6 +391,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun addStop(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating && !demo
         controller.addStop(place)
         refresh()
         optimizeIfWanted()
@@ -421,9 +426,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         return estimateReplan(route, GeoPoint(place.lat, place.lon), pace, loop = isLoop, navigating = navigating)
     }
 
-    /** Set while a change made during navigation rebuilds, so guidance goes on with the new route. */
-    private var resumeNavigation = false
-
     /** Adds [place] where it fits best; navigation goes on with the new route. */
     fun insertStop(place: MapObject) {
         resumeNavigation = navigating && !demo
@@ -450,6 +452,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         pickingStop = false
         Framework.nativeDeactivatePopup()
         closedLoop = false
+        resumeNavigation = controller.isNavigating && !demo
         controller.waitForPoiPickToAppend()
         controller.commitStopPick(place)
         refresh()
@@ -526,7 +529,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private fun refresh() {
         planning = controller.isPlanning
         track = if (controller.isFollowingTrack) controller.followedTrackInfo else null
-        navigating = controller.isNavigating
+        // The core leaves navigation to rebuild with a new stop; to the user guidance just goes on.
+        navigating = controller.isNavigating || resumeNavigation
         building = controller.isBuilding
         router = controller.lastRouterType
         start = controller.startPoint
@@ -624,6 +628,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     override fun onNavigationCancelled() {
+        if (resumeNavigation) return refresh()
         endDemo()
         info = null
         NavigationService.stopService(context)

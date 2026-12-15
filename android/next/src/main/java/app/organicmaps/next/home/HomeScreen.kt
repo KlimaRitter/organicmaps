@@ -553,6 +553,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 replan != null -> Sheet.Replan
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
+                navigating -> Sheet.Navigation
                 planning && route.pickingStop -> Sheet.PickStop
                 planning -> Sheet.Plan
                 else -> Sheet.None
@@ -575,7 +576,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             location = sdk.locationHelper,
                             onClose = place::close,
                             onRoute = {
-                                if (planning) {
+                                if (planning || navigating) {
                                     route.appendDestination(current)
                                     place.close()
                                 } else {
@@ -588,7 +589,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             onEdit = { (current as? Bookmark)?.let { editingPlace = it.bookmarkId } },
                             weatherEnabled = prefs.routeWeather,
                             onEnableWeather = { prefs.updateRouteWeather(true) },
-                            onAddStop = if (planning && route.canAddStop) {
+                            onAddStop = if ((planning || navigating) && route.canAddStop) {
                                 {
                                     route.addStop(current)
                                     place.close()
