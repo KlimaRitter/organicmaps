@@ -379,4 +379,18 @@
   <string name="welcome_next">Weiter</string>
   <string name="welcome_start">Los geht’s</string>
 <string name="save_to_list">In Liste speichern</string>
+  <string name="replan_as_stop">Als Zwischenstopp</string>
+  <string name="replan_stop_position">wird Punkt %1$d von %2$d</string>
+  <string name="replan_as_destination">Als neues Ziel</string>
+  <string name="replan_replaces">statt %1$s</string>
+  <string name="replan_as_start">Als neuer Start</string>
+  <string name="replan_start_hint">Route beginnt dort</string>
+  <string name="replan_add_stop">Zwischenstopp einfügen</string>
+  <string name="replan_set_destination">Neues Ziel setzen</string>
+  <string name="replan_set_start">Dort starten</string>
+  <string name="replan_details">Details</string>
+  <string name="replan_more">+%1$d Min.</string>
+  <string name="replan_less">−%1$d Min.</string>
+  <string name="replan_same">gleich lang</string>
+  <string name="replan_estimate_hint">Zeiten geschätzt, bis die Route neu berechnet ist</string>
 </resources>
