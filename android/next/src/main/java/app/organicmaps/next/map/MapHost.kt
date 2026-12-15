@@ -40,9 +40,10 @@ object MapSurface {
     }
 }
 
-/** Engine widget offsets in screen pixels: compass from the top-right, ruler and copyright from the bottom-left. */
-
-/** Pixels the UI covers; [arrowBottom] keeps the navigation arrow clear of the bottom card. */
+/**
+ * Pixels the UI covers, as engine widget offsets: compass from the top-right, ruler and copyright from the
+ * bottom-left. [arrowBottom] keeps the navigation arrow clear of the bottom card.
+ */
 data class MapWidgetInsets(
     val compassRight: Int,
     val compassTop: Int,
