@@ -390,7 +390,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val replan = replanPlace?.let(route::estimate)?.takeIf { route.canAddStop || it.destinationSeconds != null }
     var lastReplan by remember { mutableStateOf<Pair<MapObject, ReplanEstimate>?>(null) }
     if (replanPlace != null && replan != null) lastReplan = replanPlace to replan
-    val selected = place.place.takeIf { !navigating || replan != null }
+    val selected = place.place
     val showBottomBar = !navigating && top in bottomBarScreens && (top != null || (!planning && selected == null))
     // Keeps the card filled while it slides away.
     var lastPlace by remember { mutableStateOf<MapObject?>(null) }
@@ -562,7 +562,6 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         val sheet =
             when {
                 replan != null -> Sheet.Replan
-                navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
                 navigating -> Sheet.Navigation
                 planning && route.pickingStop -> Sheet.PickStop
@@ -619,11 +618,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             remainingSeconds = route.remainingSeconds,
                             destinationName = route.points.lastOrNull()?.let { it.mTitle?.ifBlank { null } },
                             canAddStop = route.canAddStop,
-                            onStop = { route.insertStop(current) },
+                            onStop = { route.addStop(current) },
                             onDestination = { route.replaceDestination(current) },
                             onStart = { route.replaceStart(current) },
-                            // While guiding, the full card's own route actions would end the guidance.
-                            onDetails = if (navigating) null else ({ detailsFor = current }),
+                            onDetails = { detailsFor = current },
                             onClose = place::close,
                         )
                     }

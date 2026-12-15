@@ -391,7 +391,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun addStop(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
-        resumeNavigation = controller.isNavigating && !demo
+        resumeNavigation = controller.isNavigating
         controller.addStop(place)
         refresh()
         optimizeIfWanted()
@@ -426,12 +426,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         return estimateReplan(route, GeoPoint(place.lat, place.lon), pace, loop = isLoop, navigating = navigating)
     }
 
-    /** Adds [place] where it fits best; navigation goes on with the new route. */
-    fun insertStop(place: MapObject) {
-        resumeNavigation = navigating && !demo
-        addStop(place)
-    }
-
     /** Makes [place] the destination instead of the current one. */
     fun replaceDestination(place: MapObject) = replacePoint(RouteMarkType.Finish, place)
 
@@ -440,8 +434,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     private fun replacePoint(type: RouteMarkType, place: MapObject) {
         pickingStop = false
-        resumeNavigation = navigating && !demo
         Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating
         controller.waitForPoiReplacement(type, 0)
         controller.commitStopPick(place)
         refresh()
@@ -452,7 +446,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         pickingStop = false
         Framework.nativeDeactivatePopup()
         closedLoop = false
-        resumeNavigation = controller.isNavigating && !demo
+        resumeNavigation = controller.isNavigating
         controller.waitForPoiPickToAppend()
         controller.commitStopPick(place)
         refresh()
@@ -658,13 +652,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     override fun onBuiltRoute() {
         error = null
         refresh()
-        if (resumeNavigation && planning) {
-            resumeNavigation = false
-            startNavigation()
-            return
-        }
         if (calibrateRoundTrip()) return
-        if (planning) overviewRequest++
+        if (resumeNavigation) {
+            resumeNavigation = false
+            controller.start()
+        } else if (planning) {
+            overviewRequest++
+        }
         loadDetails()
         maps.loadAlongRoute()
     }
