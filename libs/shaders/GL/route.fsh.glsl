@@ -30,7 +30,7 @@ const float kLineEdge = 0.8;
 const float kShadowAlpha = 0.3;
 // Light chevrons every kArrowPeriod half widths point the way once the line is wide enough to hold them.
 const float kArrowPeriod = 9.0;
-const vec3 kArrowColor = vec3(0.91, 0.95, 0.89);
+const vec3 kArrowColor = vec3(1.0, 0.96, 0.9);
 
 float chevron(float along, float across)
 {
