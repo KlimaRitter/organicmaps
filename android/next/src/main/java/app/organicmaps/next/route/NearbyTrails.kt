@@ -1,13 +1,17 @@
 package app.organicmaps.next.route
 
+import android.util.LruCache
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.hypot
 import kotlin.math.ln
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.tan
 import kotlinx.coroutines.Dispatchers
@@ -126,23 +130,93 @@ suspend fun loadTrailLines(kind: TrailKind, area: TrailArea, trails: List<Trail>
         }.getOrNull()
     }
 
+/** A route's full course as latitude and longitude pairs, and its length in metres as the server measured it. */
+class TrailDetails(val lengthM: Double?, val lines: List<DoubleArray>)
+
+// Details carry the whole course, so the few rows on screen and a save share one download.
+private val detailsCache = LruCache<String, TrailDetails>(24)
+
+/** The route's details; null without a connection. */
+suspend fun loadTrailDetails(trail: Trail): TrailDetails? = withContext(Dispatchers.IO) {
+    val key = "${trail.kind}/${trail.type}/${trail.id}"
+    detailsCache.get(key) ?: runCatching {
+        val details = JSONObject(fetchTrails("https://${trail.kind.host}/api/v1/details/${trail.type}/${trail.id}"))
+        val route = details.get("route")
+        val lines = mutableListOf<DoubleArray>()
+        collectLines(route, lines)
+        val length = (route as? JSONObject)?.optDouble("length")?.takeIf { !it.isNaN() && it > 0 }
+        TrailDetails(length, lines).also { detailsCache.put(key, it) }
+    }.getOrNull()
+}
+
 /**
  * Saves the route as a GPX file into [dir], named after it so the saved list gets a readable name. The API has no
  * GPX export any more, so the file is written from the route's geometry in its details.
  */
-suspend fun downloadTrailGpx(trail: Trail, dir: File): File? = withContext(Dispatchers.IO) {
-    runCatching {
-        val details = JSONObject(fetchTrails("https://${trail.kind.host}/api/v1/details/${trail.type}/${trail.id}"))
-        val lines = mutableListOf<DoubleArray>()
-        collectLines(details.get("route"), lines)
-        check(lines.isNotEmpty()) { "Route without geometry" }
-        val name = trail.name.ifBlank { trail.ref }
-        val title = name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(80)
-        File(dir, "${title.ifBlank { "trail-${trail.id}" }}.gpx").apply {
-            parentFile?.mkdirs()
-            writeText(gpx(name, lines))
+suspend fun downloadTrailGpx(trail: Trail, dir: File): File? {
+    val lines = loadTrailDetails(trail)?.lines?.takeIf { it.isNotEmpty() } ?: return null
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val name = trail.name.ifBlank { trail.ref }
+            val title = name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(80)
+            File(dir, "${title.ifBlank { "trail-${trail.id}" }}.gpx").apply {
+                parentFile?.mkdirs()
+                writeText(gpx(name, lines))
+            }
+        }.getOrNull()
+    }
+}
+
+/** Metres from [lat], [lon] to the closest point of [course]. */
+fun distanceTo(course: TrailLines, lat: Double, lon: Double): Double {
+    val kx = 111_320.0 * cos(lat * PI / 180)
+    var best = Double.MAX_VALUE
+    course.lines.forEach { line ->
+        for (i in line.indices step 2) {
+            best = min(best, hypot((line[i] - lat) * 110_540.0, (line[i + 1] - lon) * kx))
         }
-    }.getOrNull()
+    }
+    return best
+}
+
+/**
+ * The courses of [trails] as one KML list named [listName], each in its [color] (ARGB), so the map can show them
+ * like any saved list.
+ */
+suspend fun writeTrailsKml(
+    listName: String,
+    trails: List<Trail>,
+    courses: Map<Long, TrailLines>,
+    color: (Trail) -> Int,
+    file: File,
+): File = withContext(Dispatchers.IO) {
+    file.parentFile?.mkdirs()
+    file.writeText(
+        buildString {
+            append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+            append("<kml xmlns=\"http://www.opengis.net/kml/2.2\"><Document>\n")
+            append("<name>").append(xmlEscape(listName)).append("</name>\n")
+            trails.forEach { trail ->
+                val course = courses[trail.id] ?: return@forEach
+                val argb = color(trail)
+                // KML colours are aabbggrr.
+                val abgr = (argb and 0xFF00FF00.toInt()) or ((argb shr 16) and 0xFF) or ((argb and 0xFF) shl 16)
+                append("<Placemark><name>").append(xmlEscape(trail.name.ifBlank { trail.ref })).append("</name>\n")
+                append("<Style><LineStyle><color>%08x</color><width>5</width></LineStyle></Style>\n".format(abgr))
+                append("<MultiGeometry>\n")
+                course.lines.forEach { line ->
+                    append("<LineString><coordinates>")
+                    for (i in line.indices step 2) {
+                        append("%.6f,%.6f ".format(Locale.ROOT, line[i + 1], line[i]))
+                    }
+                    append("</coordinates></LineString>\n")
+                }
+                append("</MultiGeometry></Placemark>\n")
+            }
+            append("</Document></kml>\n")
+        },
+    )
+    file
 }
 
 /** Every line string below [node], with Web Mercator metres turned into latitude and longitude pairs. */
@@ -172,7 +246,7 @@ private fun gpx(name: String, lines: List<DoubleArray>): String = buildString {
     lines.forEach { line ->
         append("<trkseg>")
         for (i in line.indices step 2) {
-            append("<trkpt lat=\"%.6f\" lon=\"%.6f\"/>".format(java.util.Locale.ROOT, line[i], line[i + 1]))
+            append("<trkpt lat=\"%.6f\" lon=\"%.6f\"/>".format(Locale.ROOT, line[i], line[i + 1]))
         }
         append("</trkseg>\n")
     }

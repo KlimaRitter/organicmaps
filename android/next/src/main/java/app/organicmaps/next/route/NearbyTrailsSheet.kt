@@ -1,5 +1,14 @@
 package app.organicmaps.next.route
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.CompletableDeferred
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.AssistChip
+import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -31,7 +40,6 @@ import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -79,18 +87,57 @@ private val Kinds =
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: () -> Unit) {
+fun NearbyTrailsSheet(
+    lat: Double,
+    lon: Double,
+    onDismiss: () -> Unit,
+    onSaved: () -> Unit,
+    onShowMap: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var kind by rememberSaveable { mutableStateOf(TrailKind.Hiking) }
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<NearbyTrails>(NearbyTrails.Loading) }
     var saving by remember { mutableStateOf<Trail?>(null) }
-    var showMap by rememberSaveable { mutableStateOf(false) }
+    var mapping by remember { mutableStateOf(false) }
 
     LaunchedEffect(kind, attempt) {
         state = NearbyTrails.Loading
         state = loadNearbyTrails(kind, lat, lon)
+    }
+    // The courses near the user, for the distance in each row and for the map.
+    val courses by produceState<Map<Long, TrailLines>?>(null, state) {
+        value = (state as? NearbyTrails.Ready)?.takeIf { it.trails.isNotEmpty() }?.let {
+            loadTrailLines(kind, it.area, it.trails)
+        }
+    }
+    val distances = remember(courses) { courses?.mapValues { distanceTo(it.value, lat, lon) }.orEmpty() }
+    val colors = MaterialTheme.colorScheme
+    val kindLabel = stringResource(Kinds.first { it.first == kind }.third)
+    val listName = stringResource(R.string.trails_map_list, kindLabel)
+
+    fun showOnMap(trails: List<Trail>) {
+        val lines = courses ?: return
+        if (mapping) return
+        mapping = true
+        scope.launch {
+            val file = writeTrailsKml(
+                listName,
+                trails,
+                lines,
+                { reachColor(it.reach, colors).toArgb() },
+                File(context.cacheDir, "trails/nearby.kml"),
+            )
+            val listId = replaceTrailsList(context, listName, file)
+            mapping = false
+            if (listId == null) {
+                Toast.makeText(context, R.string.trails_map_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                BookmarkManager.INSTANCE.showBookmarkCategoryOnMap(listId)
+                onShowMap()
+            }
+        }
     }
 
     fun save(trail: Trail) {
@@ -121,11 +168,18 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    FilterChip(
-                        selected = showMap,
-                        onClick = { showMap = !showMap },
+                    val ready = state as? NearbyTrails.Ready
+                    AssistChip(
+                        onClick = { ready?.let { showOnMap(it.trails) } },
+                        enabled = ready != null && ready.trails.isNotEmpty() && courses != null && !mapping,
                         label = { Text(stringResource(R.string.trails_map)) },
-                        leadingIcon = { Icon(Icons.Outlined.Map, null, Modifier.size(18.dp)) },
+                        leadingIcon = {
+                            if (mapping) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
+                            }
+                        },
                     )
                 }
                 Text(
@@ -152,7 +206,7 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
             AnimatedContent(
                 targetState = state,
                 transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
-                contentKey = { it::class to (it is NearbyTrails.Ready && showMap) },
+                contentKey = { it::class },
                 label = "trails",
                 modifier = Modifier.heightIn(min = 280.dp, max = 460.dp),
             ) { current ->
@@ -179,12 +233,15 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
                                 title = stringResource(R.string.trails_empty_title),
                                 body = stringResource(R.string.trails_empty_body),
                             )
-                        } else if (showMap) {
-                            NearbyTrailsMap(current.trails, current.area, lat, lon, saving, onSave = ::save)
                         } else {
                             LazyColumn {
                                 items(current.trails, key = { "${it.type}/${it.id}" }) { trail ->
-                                    TrailRow(trail, saving = saving == trail, onClick = { save(trail) })
+                                    TrailRow(
+                                        trail,
+                                        distanceM = distances[trail.id],
+                                        saving = saving == trail,
+                                        onClick = { save(trail) },
+                                    )
                                 }
                             }
                         }
@@ -202,7 +259,9 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
 }
 
 @Composable
-internal fun TrailRow(trail: Trail, saving: Boolean, onClick: () -> Unit, divider: Boolean = true) {
+private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val details by produceState<TrailDetails?>(null, trail) { value = loadTrailDetails(trail) }
     val reach = when (trail.reach) {
         TrailReach.International -> R.string.trails_reach_international
         TrailReach.National -> R.string.trails_reach_national
@@ -210,15 +269,15 @@ internal fun TrailRow(trail: Trail, saving: Boolean, onClick: () -> Unit, divide
         TrailReach.Local -> R.string.trails_reach_local
         null -> null
     }?.let { stringResource(it) }
-    val way = trail.itinerary.takeIf { it.size >= 2 }?.let { "${it.first()} – ${it.last()}" }
+    val length = details?.lengthM?.let { formatLength(it, context) }
+    val away = distanceM?.let { stringResource(R.string.trails_distance, formatLength(it, context)) }
     ListRow(
         icon = { RefBadge(trail) },
         title = trail.name.ifBlank { trail.ref },
         subtitle = {
-            listOfNotNull(reach, way).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { SubtitleText(it) }
+            listOfNotNull(reach, length, away).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { SubtitleText(it) }
         },
         onClick = onClick,
-        divider = divider,
         trailing = {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 if (saving) {
@@ -266,4 +325,38 @@ private fun RefBadge(trail: Trail) {
             }
         }
     }
+}
+
+/** The colour a route is drawn in, by how far it reaches, matching its badge. */
+private fun reachColor(reach: TrailReach?, colors: ColorScheme): Color = when (reach) {
+    TrailReach.International, TrailReach.National -> colors.primary
+    TrailReach.Regional -> colors.tertiary
+    TrailReach.Local, null -> colors.secondary
+}
+
+/**
+ * Imports [file] as the saved list [name], in place of the one an earlier look at the map left behind, so the map
+ * shows the routes like any saved list. Returns the new list, or null if the import failed.
+ */
+private suspend fun replaceTrailsList(context: Context, name: String, file: File): Long? {
+    val manager = BookmarkManager.INSTANCE
+    manager.categories.filter { it.name == name }.forEach { manager.deleteCategory(it.id) }
+    val done = CompletableDeferred<Boolean>()
+    val listener = object : BookmarkManager.BookmarksLoadingListener {
+        override fun onBookmarksFileImportSuccessful() {
+            done.complete(true)
+        }
+
+        override fun onBookmarksFileImportFailed() {
+            done.complete(false)
+        }
+    }
+    manager.addLoadingListener(listener)
+    val imported = try {
+        importFiles(context, listOf(Uri.fromFile(file)))
+        withTimeoutOrNull(20_000) { done.await() }
+    } finally {
+        manager.removeLoadingListener(listener)
+    }
+    return if (imported == true) manager.categories.lastOrNull { it.name == name }?.id else null
 }
