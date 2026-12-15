@@ -151,7 +151,9 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
                             title = stringResource(R.string.trails_failed_title),
                             body = stringResource(R.string.trails_failed_body),
                             action = {
-                                FilledTonalButton(onClick = { attempt++ }) { Text(stringResource(R.string.route_retry)) }
+                                FilledTonalButton(onClick = { attempt++ }) {
+                                    Text(stringResource(R.string.route_retry))
+                                }
                             },
                         )
                     is NearbyTrails.Ready ->
