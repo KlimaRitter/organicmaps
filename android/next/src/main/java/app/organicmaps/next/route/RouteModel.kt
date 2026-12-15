@@ -649,7 +649,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         error = null
         refresh()
         if (calibrateRoundTrip()) return
-if (resumeNavigation) {
+        if (resumeNavigation) {
             resumeNavigation = false
             controller.start()
         } else if (planning) {
