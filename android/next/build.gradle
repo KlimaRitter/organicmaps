@@ -50,6 +50,12 @@ android {
   compileOptions {
     coreLibraryDesugaringEnabled = true
   }
+
+  // Screenshot tests render the Compose UI on the JVM with Robolectric.
+  testOptions.unitTests {
+    includeAndroidResources = true
+    all { systemProperty 'roborazzi.test.record', 'true' }
+  }
 }
 
 dependencies {
@@ -69,4 +75,11 @@ dependencies {
   implementation libs.androidx.compose.ui.tooling.preview
   implementation libs.androidx.lifecycle.runtime.compose
   debugImplementation libs.androidx.compose.ui.tooling
+  debugImplementation libs.androidx.compose.ui.test.manifest
+
+  testImplementation libs.androidx.junit
+  testImplementation libs.robolectric
+  testImplementation libs.mockito.core
+  testImplementation libs.roborazzi
+  testImplementation libs.androidx.compose.ui.test.junit4
 }
