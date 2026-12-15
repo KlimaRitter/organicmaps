@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,10 +26,12 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Hiking
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +86,7 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<NearbyTrails>(NearbyTrails.Loading) }
     var saving by remember { mutableStateOf<Trail?>(null) }
+    var showMap by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(kind, attempt) {
         state = NearbyTrails.Loading
@@ -111,7 +115,19 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
     ) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             Column(Modifier.padding(horizontal = 24.dp)) {
-                Text(stringResource(R.string.trails_title), style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.trails_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterChip(
+                        selected = showMap,
+                        onClick = { showMap = !showMap },
+                        label = { Text(stringResource(R.string.trails_map)) },
+                        leadingIcon = { Icon(Icons.Outlined.Map, null, Modifier.size(18.dp)) },
+                    )
+                }
                 Text(
                     stringResource(R.string.trails_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -136,7 +152,7 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
             AnimatedContent(
                 targetState = state,
                 transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
-                contentKey = { it::class },
+                contentKey = { it::class to (it is NearbyTrails.Ready && showMap) },
                 label = "trails",
                 modifier = Modifier.heightIn(min = 280.dp, max = 460.dp),
             ) { current ->
@@ -163,6 +179,8 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
                                 title = stringResource(R.string.trails_empty_title),
                                 body = stringResource(R.string.trails_empty_body),
                             )
+                        } else if (showMap) {
+                            NearbyTrailsMap(current.trails, current.area, lat, lon, saving, onSave = ::save)
                         } else {
                             LazyColumn {
                                 items(current.trails, key = { "${it.type}/${it.id}" }) { trail ->
@@ -184,7 +202,7 @@ fun NearbyTrailsSheet(lat: Double, lon: Double, onDismiss: () -> Unit, onSaved: 
 }
 
 @Composable
-private fun TrailRow(trail: Trail, saving: Boolean, onClick: () -> Unit) {
+internal fun TrailRow(trail: Trail, saving: Boolean, onClick: () -> Unit, divider: Boolean = true) {
     val reach = when (trail.reach) {
         TrailReach.International -> R.string.trails_reach_international
         TrailReach.National -> R.string.trails_reach_national
@@ -200,6 +218,7 @@ private fun TrailRow(trail: Trail, saving: Boolean, onClick: () -> Unit) {
             listOfNotNull(reach, way).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { SubtitleText(it) }
         },
         onClick = onClick,
+        divider = divider,
         trailing = {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 if (saving) {
@@ -222,8 +241,8 @@ private fun RefBadge(trail: Trail) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (trail.reach) {
         TrailReach.International, TrailReach.National -> colors.primary to colors.onPrimary
-        TrailReach.Regional -> colors.tertiaryContainer to colors.onTertiaryContainer
-        TrailReach.Local, null -> colors.secondaryContainer to colors.onSecondaryContainer
+        TrailReach.Regional -> colors.tertiary to colors.onTertiary
+        TrailReach.Local, null -> colors.secondary to colors.onSecondary
     }
     Surface(
         shape = RoundedCornerShape(8.dp),
