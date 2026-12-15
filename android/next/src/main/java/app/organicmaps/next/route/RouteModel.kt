@@ -90,6 +90,9 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var reordering by mutableStateOf(false)
         private set
 
+    /** A stop was added while navigating: guidance goes on as soon as the new route is built. */
+    private var resumeNavigation = false
+
     /** Set when the core refused one more stop. */
     var stopLimitReached by mutableStateOf(false)
         private set
@@ -132,6 +135,12 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var roundTrip by mutableStateOf<RoundTrip?>(null)
         private set
     private var calibrations = 0
+
+    /** The user closed the route into a loop: it ends where it starts, the old destination is a stop. */
+    private var closedLoop by mutableStateOf(false)
+
+    /** The route ends where it starts: a generated loop or one closed by the user. */
+    val isLoop get() = roundTrip != null || closedLoop
 
     /** The saved track being followed, or null for an ordinary route. */
     var track by mutableStateOf<FollowedTrackInfo?>(null)
@@ -257,8 +266,61 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
-    fun swap() {
-        controller.swapPoints()
+    /** Runs the route the other way; a loop keeps its start and visits the stops backwards. */
+    fun reverse() {
+        if (!isLoop) {
+            controller.swapPoints()
+            refresh()
+            return
+        }
+        if (points.size < 4) return
+        applyOrder(listOf(points.first()) + points.subList(1, points.lastIndex).reversed() + points.last())
+    }
+
+    /** Turns the plan into a loop: the destination becomes the last stop and the way leads back to the start. */
+    fun closeLoop() {
+        val first = points.firstOrNull() ?: return
+        if (isLoop || points.size < 2) return
+        if (!canAddStop) {
+            stopLimitReached = true
+            return
+        }
+        val home = RouteMarkData(
+            context.getString(R.string.round_trip_home),
+            null,
+            RouteMarkType.Finish,
+            0,
+            true,
+            false,
+            false,
+            first.mLat,
+            first.mLon,
+        )
+        closedLoop = true
+        applyOrder(points + home)
+        optimizeIfWanted()
+    }
+
+    /** Ends the route at its last stop instead of back at the start. */
+    fun openLoop() {
+        if (!isLoop) return
+        roundTrip = null
+        closedLoop = false
+        if (points.size >= 3) applyOrder(points.dropLast(1))
+    }
+
+    val autoStopOrder get() = prefs.autoStopOrder
+
+    fun updateAutoStopOrder(value: Boolean) {
+        prefs.updateAutoStopOrder(value)
+        optimizeIfWanted()
+    }
+
+    /** A generated loop keeps its own order: its stops are placed to span a square. */
+    private fun optimizeIfWanted() {
+        // While guidance waits for its new route, a second build would only race the first one.
+        if (!prefs.autoStopOrder || roundTrip != null || resumeNavigation || points.size < 4) return
+        if (controller.optimizeRoutePoints()) controller.launchPlanning()
         refresh()
     }
 
@@ -357,14 +419,18 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun addStop(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating
         controller.addStop(place)
         refresh()
+        optimizeIfWanted()
     }
 
     /** Makes [place] the new destination; the old one stays on the way as a stop. */
     fun appendDestination(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        closedLoop = false
+        resumeNavigation = controller.isNavigating
         controller.waitForPoiPickToAppend()
         controller.commitStopPick(place)
         refresh()
@@ -444,7 +510,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private fun refresh() {
         planning = controller.isPlanning
         track = if (controller.isFollowingTrack) controller.followedTrackInfo else null
-        navigating = controller.isNavigating
+        // The core leaves navigation to rebuild with a new stop; to the user guidance just goes on.
+        navigating = controller.isNavigating || resumeNavigation
         building = controller.isBuilding
         router = controller.lastRouterType
         start = controller.startPoint
@@ -453,6 +520,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         if (!planning) {
             if (maps.maps.isNotEmpty()) maps.clear()
             roundTrip = null
+            closedLoop = false
             pickingStop = false
             reordering = false
         }
@@ -546,6 +614,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     override fun onNavigationCancelled() {
+        if (resumeNavigation) return refresh()
         endDemo()
         info = null
         NavigationService.stopService(context)
@@ -576,17 +645,23 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         error = null
         refresh()
         if (calibrateRoundTrip()) return
+        if (resumeNavigation) {
+            resumeNavigation = false
+            controller.start()
+        }
         loadDetails()
         maps.loadAlongRoute()
     }
 
     override fun onCommonBuildError(lastResultCode: Int, lastMissingMaps: Array<String>) {
+        resumeNavigation = false
         refresh()
         error = RouteError(lastResultCode, lastMissingMaps.toList())
         maps.show(lastMissingMaps.toList())
     }
 
     override fun onDrivingOptionsBuildError() {
+        resumeNavigation = false
         refresh()
         error = RouteError(-1, emptyList())
     }

@@ -44,6 +44,15 @@ class Prefs(context: Context) {
         store.edit { putBoolean("nav_heading_compass", value) }
     }
 
+    /** Stops are put in the order with the shortest way whenever they change. */
+    var autoStopOrder by mutableStateOf(store.getBoolean("auto_stop_order", false))
+        private set
+
+    fun updateAutoStopOrder(value: Boolean) {
+        autoStopOrder = value
+        store.edit { putBoolean("auto_stop_order", value) }
+    }
+
     fun updateRouteWeather(value: Boolean) {
         routeWeather = value
         store.edit { putBoolean("route_weather", value) }

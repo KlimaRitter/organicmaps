@@ -249,6 +249,20 @@
   <string name="route_reorder_hint">Zieh an den Griffen. Der erste Punkt ist der Start, der letzte das Ziel.</string>
   <string name="route_reorder_done">Fertig</string>
   <string name="route_optimize">Kürzeste Reihenfolge</string>
+  <string name="route_one_way">Strecke</string>
+  <plurals name="route_points">
+    <item quantity="one">%d Punkt</item>
+    <item quantity="other">%d Punkte</item>
+  </plurals>
+  <string name="route_loop_summary">Start ist Ziel</string>
+  <string name="route_via">über %s</string>
+  <string name="route_expand">Punkte zeigen</string>
+  <string name="route_collapse">Punkte ausblenden</string>
+  <string name="route_origin">Start</string>
+  <string name="route_destination">Ziel</string>
+  <string name="route_back_to">zurück zu %s</string>
+  <string name="route_auto_order">Reihenfolge selbst planen</string>
+  <string name="route_auto_order_hint">Plant neu, wenn du Stopps änderst</string>
   <string name="route_reverse">Umkehren</string>
   <string name="route_drag">Zum Verschieben ziehen</string>
   <string name="route_move_up">Nach oben</string>
