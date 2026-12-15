@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.sdk.OrganicMaps
@@ -17,8 +18,11 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
     MapManager.CurrentCountryChangedListener {
     private var slot = 0
 
-    /** The region shown on the map, when its map isn't downloaded yet. */
-    var currentRegion by mutableStateOf<CountryItem?>(null)
+    /**
+     * The region shown on the map, when its map isn't downloaded yet. CountryItem equals by id only, so a re-read
+     * of the same region with a new status must still count as a change.
+     */
+    var currentRegion by mutableStateOf<CountryItem?>(null, neverEqualPolicy())
         private set
 
     /** Whether the region in view still needs its map. */
