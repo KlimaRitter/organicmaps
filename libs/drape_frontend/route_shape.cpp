@@ -36,9 +36,9 @@ std::array<float, 20> const kRouteHalfWidthInPixelTransit = {
 
 std::array<float, 20> const kRouteHalfWidthInPixelOthers = {
     // 1   2     3     4     5     6     7     8     9     10
-    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.1f, 1.2f, 1.3f,
+    2.0f, 2.0f, 2.0f, 2.0f, 2.0f, 2.0f, 2.1f, 2.2f, 2.3f, 2.5f,
     // 11   12    13    14    15   16    17    18    19     20
-    1.5f, 1.7f, 3.2f, 3.8f, 4.9f, 6.3f, 7.0f, 9.8f, 15.4f, 18.2f};
+    2.7f, 2.9f, 3.2f, 3.8f, 4.9f, 6.3f, 7.0f, 9.8f, 15.4f, 18.2f};
 // clang-format on
 
 namespace rs
