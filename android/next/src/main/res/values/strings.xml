@@ -252,6 +252,20 @@
   <string name="route_reorder_hint">Drag the handles. The first point is the start, the last one the destination.</string>
   <string name="route_reorder_done">Done</string>
   <string name="route_optimize">Shortest order</string>
+  <string name="route_one_way">One way</string>
+  <plurals name="route_points">
+    <item quantity="one">%d point</item>
+    <item quantity="other">%d points</item>
+  </plurals>
+  <string name="route_loop_summary">ends at the start</string>
+  <string name="route_via">via %s</string>
+  <string name="route_expand">Show points</string>
+  <string name="route_collapse">Hide points</string>
+  <string name="route_origin">Start</string>
+  <string name="route_destination">Destination</string>
+  <string name="route_back_to">back to %s</string>
+  <string name="route_auto_order">Plan the order for me</string>
+  <string name="route_auto_order_hint">Puts the stops in the shortest order when they change</string>
   <string name="route_reverse">Reverse</string>
   <string name="route_drag">Drag to move</string>
   <string name="route_move_up">Move up</string>

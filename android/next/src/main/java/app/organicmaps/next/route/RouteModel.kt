@@ -125,6 +125,12 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         private set
     private var calibrations = 0
 
+    /** The user closed the route into a loop: it ends where it starts, the old destination is a stop. */
+    private var closedLoop by mutableStateOf(false)
+
+    /** The route ends where it starts: a generated loop or one closed by the user. */
+    val isLoop get() = roundTrip != null || closedLoop
+
     /** The saved track being followed, or null for an ordinary route. */
     var track by mutableStateOf<FollowedTrackInfo?>(null)
         private set
@@ -249,8 +255,60 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
-    fun swap() {
-        controller.swapPoints()
+    /** Runs the route the other way; a loop keeps its start and visits the stops backwards. */
+    fun reverse() {
+        if (!isLoop) {
+            controller.swapPoints()
+            refresh()
+            return
+        }
+        if (points.size < 4) return
+        applyOrder(listOf(points.first()) + points.subList(1, points.lastIndex).reversed() + points.last())
+    }
+
+    /** Turns the plan into a loop: the destination becomes the last stop and the way leads back to the start. */
+    fun closeLoop() {
+        val first = points.firstOrNull() ?: return
+        if (isLoop || points.size < 2) return
+        if (!canAddStop) {
+            stopLimitReached = true
+            return
+        }
+        val home = RouteMarkData(
+            context.getString(R.string.round_trip_home),
+            null,
+            RouteMarkType.Finish,
+            0,
+            true,
+            false,
+            false,
+            first.mLat,
+            first.mLon,
+        )
+        closedLoop = true
+        applyOrder(points + home)
+        optimizeIfWanted()
+    }
+
+    /** Ends the route at its last stop instead of back at the start. */
+    fun openLoop() {
+        if (!isLoop) return
+        roundTrip = null
+        closedLoop = false
+        if (points.size >= 3) applyOrder(points.dropLast(1))
+    }
+
+    val autoStopOrder get() = prefs.autoStopOrder
+
+    fun updateAutoStopOrder(value: Boolean) {
+        prefs.updateAutoStopOrder(value)
+        optimizeIfWanted()
+    }
+
+    /** A generated loop keeps its own order: its stops are placed to span a square. */
+    private fun optimizeIfWanted() {
+        if (!prefs.autoStopOrder || roundTrip != null || points.size < 4) return
+        if (controller.optimizeRoutePoints()) controller.launchPlanning()
         refresh()
     }
 
@@ -327,12 +385,14 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         Framework.nativeDeactivatePopup()
         controller.addStop(place)
         refresh()
+        optimizeIfWanted()
     }
 
     /** Makes [place] the new destination; the old one stays on the way as a stop. */
     fun appendDestination(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        closedLoop = false
         controller.waitForPoiPickToAppend()
         controller.commitStopPick(place)
         refresh()
@@ -418,6 +478,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         if (!planning) {
             if (maps.maps.isNotEmpty()) maps.clear()
             roundTrip = null
+            closedLoop = false
             pickingStop = false
             reordering = false
         }
