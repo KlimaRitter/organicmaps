@@ -45,6 +45,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -100,6 +103,10 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -129,6 +136,7 @@ private fun Screen?.tab(): Tab? = when (this) {
 private val bottomBarScreens = setOf(null, Screen.Saved, Screen.RouteTab)
 
 @Composable
+@OptIn(FlowPreview::class)
 fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -359,6 +367,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     // Heights of whatever sits at the bottom, so controls and map widgets stay clear of it.
     val density = LocalDensity.current
     var sheetHeight by remember { mutableIntStateOf(0) }
+    var mapSize by remember { mutableStateOf(IntSize.Zero) }
     var barHeight by remember { mutableIntStateOf(0) }
     var navCovered by remember { mutableIntStateOf(0) }
     val bottomPx = maxOf(
@@ -405,8 +414,27 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 vehicle = navigating && route.router == Router.Vehicle,
             ),
             widgetInsets = widgetInsets,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().onSizeChanged { mapSize = it },
         )
+
+        // While planning, only the map between the top chrome and the sheet counts as visible, so the route
+        // overview fits there and follows the sheet height.
+        val planTop = statusTop + with(density) { 120.dp.roundToPx() }
+        LaunchedEffect(planning, mapSize, planTop, bottomPx) {
+            if (mapSize.height <= bottomPx) return@LaunchedEffect
+            if (planning) {
+                Framework.nativeSetVisibleRect(0, planTop, mapSize.width, mapSize.height - bottomPx)
+            } else {
+                Framework.nativeSetVisibleRect(0, 0, mapSize.width, mapSize.height)
+            }
+        }
+        val currentBottomPx by rememberUpdatedState(bottomPx)
+        LaunchedEffect(route.overviewRequest) {
+            if (route.overviewRequest == 0) return@LaunchedEffect
+            // Wait until the sheet has folded down and settled at its new height, then fit the route above it.
+            withTimeoutOrNull(1500) { snapshotFlow { currentBottomPx }.debounce(250).first() }
+            Framework.nativeShowRouteOverview()
+        }
 
         LaunchedEffect(prefs.navHeadingCompass) {
             Framework.nativeSetRoutingHeadingFromCompass(prefs.navHeadingCompass)

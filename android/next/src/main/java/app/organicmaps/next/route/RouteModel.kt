@@ -149,6 +149,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     /** Navigation runs on simulated positions along the route, for testing guidance at a desk. */
     var demo by mutableStateOf(false)
         private set
+
+    /** Counts built routes the map should zoom out to show whole, above the sheet. */
+    var overviewRequest by mutableIntStateOf(0)
+        private set
     private var demoPending = false
 
     /** Current speed in m/s, or a negative value when unknown. */
@@ -648,6 +652,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         if (resumeNavigation) {
             resumeNavigation = false
             controller.start()
+        } else if (planning) {
+            overviewRequest++
         }
         loadDetails()
         maps.loadAlongRoute()

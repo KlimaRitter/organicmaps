@@ -512,6 +512,9 @@ public class Framework
 
   public static native void nativeSetVisibleRect(int left, int top, int right, int bottom);
 
+  /// Animates the map so the whole built route fits into the rect set by {@link #nativeSetVisibleRect}.
+  public static native void nativeShowRouteOverview();
+
   // Navigation.
   public static native boolean nativeIsRouteFinished();
 

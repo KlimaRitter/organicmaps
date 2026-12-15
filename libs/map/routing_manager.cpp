@@ -481,6 +481,18 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
 }
 
+void RoutingManager::ShowRouteOverview()
+{
+  auto const * route = m_routingSession.GetRoute();
+  if (route == nullptr || !route->IsValid())
+    return;
+
+  m2::RectD routeRect = route->GetLimitRect();
+  routeRect.Scale(kRouteScaleMultiplier);
+  m_drapeEngine.SafeCall(&df::DrapeEngine::SetModelViewRect, routeRect, true /* applyRotation */, -1 /* zoom */,
+                         true /* isAnim */, true /* useVisibleViewport */);
+}
+
 void RoutingManager::OnRebuildRouteReady(RoutesResult const & result, RouterResultCode code)
 {
   HidePreviewSegments();
