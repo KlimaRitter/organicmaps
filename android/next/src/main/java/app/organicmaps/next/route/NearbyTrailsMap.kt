@@ -123,7 +123,11 @@ fun NearbyTrailsMap(
             val dark = colors.surface.luminance() < 0.5f
             val ink = remember(dark) { InkColors(dark) }
             val map = remember(outline, scale, ox, oy) { HandDrawnMap(outline, density.density, at, w, h) }
-            val outlineAlpha by animateFloatAsState(if (outline.isEmpty()) 0f else 1f, Motion.standard(), label = "outline")
+            val outlineAlpha by animateFloatAsState(
+                if (outline.isEmpty()) 0f else 1f,
+                Motion.standard(),
+                label = "outline",
+            )
             val paths = remember(projected, scale, ox, oy) {
                 projected.orEmpty().associate { p ->
                     p.trail to Path().apply {

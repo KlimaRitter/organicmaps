@@ -119,7 +119,8 @@ suspend fun loadTrailLines(kind: TrailKind, area: TrailArea, trails: List<Trail>
             val result = mutableMapOf<Long, MutableList<DoubleArray>>()
             for (i in 0 until features.length()) {
                 val feature = features.getJSONObject(i)
-                collectLines(feature.getJSONObject("geometry"), result.getOrPut(feature.getLong("id")) { mutableListOf() })
+                val lines = result.getOrPut(feature.getLong("id")) { mutableListOf() }
+                collectLines(feature.getJSONObject("geometry"), lines)
             }
             result.mapValues { TrailLines(it.value) }
         }.getOrNull()

@@ -98,7 +98,13 @@ fun loadMapOutline(shape: RouteShape): List<OutlineFeature> {
 }
 
 /** Water, woods, big roads, railways and towns inside a box, in the local meters of [p]. */
-fun loadMapOutline(p: LocalProjection, minLat: Double, minLon: Double, maxLat: Double, maxLon: Double): List<OutlineFeature> {
+fun loadMapOutline(
+    p: LocalProjection,
+    minLat: Double,
+    minLon: Double,
+    maxLat: Double,
+    maxLon: Double,
+): List<OutlineFeature> {
     val result = Framework.nativeGetMapOutline(minLat, minLon, maxLat, maxLon)
     val kinds = result[0] as IntArray
     val counts = result[1] as IntArray
