@@ -61,8 +61,11 @@ import app.organicmaps.next.R
 import app.organicmaps.next.downloads.BrowsePage
 import app.organicmaps.next.downloads.DownloadDialogs
 import app.organicmaps.next.downloads.DownloadPrompt
+import app.organicmaps.next.downloads.DownloadSeam
 import app.organicmaps.next.downloads.DownloadsModel
 import app.organicmaps.next.downloads.DownloadsPage
+import app.organicmaps.next.downloads.MapLeases
+import app.organicmaps.next.downloads.MapTear
 import app.organicmaps.next.map.LocationUi
 import app.organicmaps.next.map.MapHost
 import app.organicmaps.next.map.MapWidgetInsets
@@ -139,7 +142,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val place = remember { PlaceModel() }
     val route = remember { RouteModel(app, sdk, prefs) }
     val saved = remember { SavedModel() }
-    val downloads = remember { DownloadsModel(sdk, prefs) }
+    val downloads = remember { DownloadsModel(sdk, prefs, MapLeases(app)) }
     // Hillshading and contour lines belong to the outdoors style.
     LaunchedEffect(prefs.outdoors) {
         if (IsolinesManager.isEnabled() != prefs.outdoors) IsolinesManager.setEnabled(prefs.outdoors)
@@ -425,6 +428,11 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             )
         }
 
+        if (!navigating) {
+            DownloadSeam(downloads)
+            MapTear(downloads)
+        }
+
         // Top chrome: search, categories, the download prompt and layers.
         AnimatedVisibility(
             visible = !navigating,
@@ -444,7 +452,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     openSearch(focus = false)
                 }
                 AnimatedVisibility(
-                    visible = downloads.promptVisible && selected == null && !planning,
+                    visible = downloads.promptVisible && selected == null && !planning &&
+                        downloads.seam != downloads.currentRegion?.id,
                     enter = expandVertically(Motion.standard()) + fadeIn(Motion.standard()),
                     exit = shrinkVertically(Motion.exit()) + fadeOut(Motion.exit()),
                 ) {
