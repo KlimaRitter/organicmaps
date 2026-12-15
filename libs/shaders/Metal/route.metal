@@ -68,7 +68,7 @@ constant float kRouteLineEdge = 0.8;
 constant float kRouteShadowAlpha = 0.3;
 // Light chevrons every kRouteArrowPeriod half widths point the way once the line is wide enough to hold them.
 constant float kRouteArrowPeriod = 9.0;
-constant float3 kRouteArrowColor = float3(0.91, 0.95, 0.89);
+constant float3 kRouteArrowColor = float3(1.0, 0.96, 0.9);
 
 float RouteChevron(float along, float across)
 {
