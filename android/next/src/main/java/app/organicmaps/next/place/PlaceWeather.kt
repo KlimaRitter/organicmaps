@@ -201,42 +201,12 @@ private fun HourStrip(hours: List<HourWeather>) {
         itemsIndexed(hours, key = { _, it -> it.millis }) { i, hour ->
             calendar.timeInMillis = hour.millis
             val midnight = calendar.get(Calendar.HOUR_OF_DAY) == 0
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier
-                    .width(48.dp)
-                    .let {
-                        if (i ==
-                            0
-                        ) {
-                            it.background(colors.primary.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-                        } else {
-                            it
-                        }
-                    }
-                    .padding(vertical = 8.dp),
-            ) {
-                Text(
-                    when {
-                        i == 0 -> stringResource(R.string.place_weather_now)
-                        midnight -> DateFormat.format("EEE", hour.millis).toString()
-                        else -> DateFormat.format(hourPattern, hour.millis).toString()
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (i == 0 || midnight) FontWeight.Bold else null,
-                    color = if (i == 0 || midnight) colors.primary else colors.onSurfaceVariant,
-                    maxLines = 1,
-                )
-                Icon(weatherIcon(hour.code, hour.day), null, Modifier.size(20.dp), tint = colors.onSurface)
-                Text("${hour.temperature.roundToInt()}°", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    if (hour.rainChance >= 20) "${hour.rainChance} %" else "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = RainBlue,
-                    maxLines = 1,
-                )
+            val label = when {
+                i == 0 -> stringResource(R.string.place_weather_now)
+                midnight -> DateFormat.format("EEE", hour.millis).toString()
+                else -> DateFormat.format(hourPattern, hour.millis).toString()
             }
+            HourCell(hour, label, current = i == 0, highlight = i == 0 || midnight)
         }
         item {
             Text(
@@ -246,5 +216,34 @@ private fun HourStrip(hours: List<HourWeather>) {
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun HourCell(hour: HourWeather, label: String, current: Boolean, highlight: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .width(48.dp)
+            .let { if (current) it.background(colors.primary.copy(alpha = 0.12f), RoundedCornerShape(14.dp)) else it }
+            .padding(vertical = 8.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (highlight) FontWeight.Bold else null,
+            color = if (highlight) colors.primary else colors.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Icon(weatherIcon(hour.code, hour.day), null, Modifier.size(20.dp), tint = colors.onSurface)
+        Text("${hour.temperature.roundToInt()}°", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            if (hour.rainChance >= 20) "${hour.rainChance} %" else "",
+            style = MaterialTheme.typography.labelSmall,
+            color = RainBlue,
+            maxLines = 1,
+        )
     }
 }
