@@ -198,7 +198,7 @@ private fun HourStrip(hours: List<HourWeather>) {
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        itemsIndexed(hours, key = { _, it -> it.millis }) { i, hour ->
+        itemsIndexed(hours, key = { _, hour -> hour.millis }) { i, hour ->
             calendar.timeInMillis = hour.millis
             val midnight = calendar.get(Calendar.HOUR_OF_DAY) == 0
             val label = when {
