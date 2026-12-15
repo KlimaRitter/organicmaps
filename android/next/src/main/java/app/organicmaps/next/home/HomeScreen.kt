@@ -73,6 +73,7 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
+import app.organicmaps.next.route.NearbyTrailCard
 import app.organicmaps.next.route.NearbyTrailsSheet
 import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
@@ -81,6 +82,7 @@ import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.route.RouteWeather
 import app.organicmaps.next.route.StopPickCard
+import app.organicmaps.next.route.Trail
 import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.EditSavedSheet
 import app.organicmaps.next.saved.EditTarget
@@ -382,9 +384,12 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     // Keeps the card filled while it slides away.
     var lastPlace by remember { mutableStateOf<MapObject?>(null) }
     if (selected != null) lastPlace = selected
+    val selectedTrail = place.trail.takeIf { !navigating }
+    var lastTrail by remember { mutableStateOf<Trail?>(null) }
+    if (selectedTrail != null) lastTrail = selectedTrail
 
     BackHandler(enabled = stack.isNotEmpty()) { back() }
-    BackHandler(enabled = stack.isEmpty() && selected != null) { place.close() }
+    BackHandler(enabled = stack.isEmpty() && (selected != null || selectedTrail != null)) { place.close() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.reordering) { route.cancelReorder() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
@@ -528,6 +533,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             when {
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
+                selectedTrail != null -> Sheet.Trail
                 planning && route.pickingStop -> Sheet.PickStop
                 planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
@@ -569,6 +575,18 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                                 }
                             } else {
                                 null
+                            },
+                        )
+                    }
+                Sheet.Trail ->
+                    lastTrail?.let { trail ->
+                        NearbyTrailCard(
+                            trail,
+                            location = sdk.locationHelper,
+                            onClose = place::close,
+                            onSaved = {
+                                place.close()
+                                go(Screen.Saved)
                             },
                         )
                     }
@@ -676,7 +694,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Sections, PickStop, Navigation }
+private enum class Sheet { None, Place, Trail, Plan, Sections, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {
