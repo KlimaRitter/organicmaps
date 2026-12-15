@@ -1,5 +1,10 @@
 package app.organicmaps.next.home
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.InputChip
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -487,6 +492,19 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     DownloadPrompt(downloads, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
+                    // The nearby trails a look at the map left there, with a way to take them off again.
+                    val trailsPrefix = stringResource(R.string.trails_map_list, "")
+                    val trailsList = saved.lists.firstOrNull { it.visible && it.name.startsWith(trailsPrefix) }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = trailsList != null && selected == null,
+                        enter = fadeIn(Motion.standard()),
+                        exit = fadeOut(Motion.exit()),
+                        modifier = Modifier.align(Alignment.TopStart).padding(start = 16.dp),
+                    ) {
+                        trailsList?.let { list ->
+                            HideTrailsChip(list.name, onHide = { saved.deleteList(list.id) })
+                        }
+                    }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
                         RecordButton(onStart = ::startRecording, onOpen = { finishingRecord = true })
@@ -720,4 +738,19 @@ private fun android.app.Activity.showOverLockScreen(show: Boolean) {
         val flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         if (show) window.addFlags(flag) else window.clearFlags(flag)
     }
+}
+
+/** A chip over the map naming the shown nearby trails; a tap takes them off the map. */
+@Composable
+private fun HideTrailsChip(name: String, onHide: () -> Unit) {
+    InputChip(
+        selected = false,
+        onClick = onHide,
+        label = { Text(name) },
+        trailingIcon = {
+            Icon(Icons.Outlined.Close, stringResource(R.string.trails_hide), Modifier.size(18.dp))
+        },
+        colors = InputChipDefaults.inputChipColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = InputChipDefaults.inputChipElevation(elevation = 3.dp),
+    )
 }
