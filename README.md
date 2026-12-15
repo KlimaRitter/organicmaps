@@ -68,6 +68,12 @@ Wie weit willst du, und in welche Richtung? Fernweh plant eine Runde, die auf
 anderen Wegen zurückführt, als du hingegangen bist. Gefällt sie dir nicht, wirf
 mit *Andere Runde* eine neue. Oder tippe auf *Überrasch mich*.
 
+### Wege in der Nähe
+Markierte Wander-, Rad- und MTB-Routen aus OpenStreetMap im Umkreis von etwa
+10 km, mit Nummer, Reichweite und Verlauf. Ein Tipp speichert die Route als
+Strecke, der du dann nachgehen kannst. Die Liste kommt online von
+[Waymarked Trails](https://waymarkedtrails.org).
+
 ### Unterwegs
 - Eine große, grüne Abbiegekarte, die man auch im Gehen lesen kann.
 - Unten Ankunftszeit und Restweg, dazu ein Mini-Höhenprofil mit dem, was noch
@@ -102,9 +108,10 @@ Karten offline liegen. Danach geht es direkt auf die Karte.
 ## Was Fernweh nicht tut
 
 Fernweh hat keine Werbung, kein Konto und keine Analyse. Dein Standort bleibt
-auf dem Handy. Das Internet braucht die App nur für drei Dinge: zum Laden von
-Karten, für das Wetter (nur wenn du es einschaltest) und für Links, die du
-selbst öffnest.
+auf dem Handy. Das Internet braucht die App nur für vier Dinge: zum Laden von
+Karten, für das Wetter (nur wenn du es einschaltest), für *Wege in der Nähe*
+(nur wenn du sie öffnest, mit einer auf etwa fünf Kilometer gerundeten Gegend)
+und für Links, die du selbst öffnest.
 
 ## Selbst bauen
 

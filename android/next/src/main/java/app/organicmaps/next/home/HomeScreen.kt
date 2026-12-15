@@ -73,6 +73,7 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
+import app.organicmaps.next.route.NearbyTrailsSheet
 import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
@@ -177,6 +178,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
     var planningRoundTrip by remember { mutableStateOf(false) }
+    var trailsAround by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var choosingList by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -289,6 +291,31 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 }
             },
         )
+    }
+
+    trailsAround?.let { (lat, lon) ->
+        NearbyTrailsSheet(
+            lat,
+            lon,
+            onDismiss = { trailsAround = null },
+            onSaved = {
+                trailsAround = null
+                toMap()
+                go(Screen.Saved)
+            },
+        )
+    }
+
+    fun showNearbyTrails() {
+        val here = sdk.locationHelper.myPosition
+        if (here != null) {
+            trailsAround = here.lat to here.lon
+        } else if (locationPermissions.none(::granted)) {
+            permissions.launch(locationPermissions)
+        } else {
+            location.onPositionButton()
+            Toast.makeText(context, R.string.round_trip_no_position, Toast.LENGTH_SHORT).show()
+        }
     }
 
     editingPlace?.let { id ->
@@ -592,6 +619,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             routeTo(MapObject.createMapObject(MapObject.BOOKMARK, it.name, it.type, it.lat, it.lon))
                         },
                         onRoundTrip = { planningRoundTrip = true },
+                        onNearbyTrails = ::showNearbyTrails,
                     )
                 }
                 Screen.Settings -> SettingsPage(prefs, onBack = ::back, onDownloads = { go(Screen.Downloads) })

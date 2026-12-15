@@ -88,12 +88,24 @@ fun loadMapOutline(shape: RouteShape): List<OutlineFeature> {
     val p = shape.projection
     // Generous margins: the box is rarely the route's own proportions.
     val margin = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 0.6
-    val result = Framework.nativeGetMapOutline(
+    return loadMapOutline(
+        p,
         p.lat(shape.y.max() + margin),
         p.lon(shape.x.min() - margin),
         p.lat(shape.y.min() - margin),
         p.lon(shape.x.max() + margin),
     )
+}
+
+/** Water, woods, big roads, railways and towns inside a box, in the local meters of [p]. */
+fun loadMapOutline(
+    p: LocalProjection,
+    minLat: Double,
+    minLon: Double,
+    maxLat: Double,
+    maxLon: Double,
+): List<OutlineFeature> {
+    val result = Framework.nativeGetMapOutline(minLat, minLon, maxLat, maxLon)
     val kinds = result[0] as IntArray
     val counts = result[1] as IntArray
     val coords = result[2] as DoubleArray
@@ -334,6 +346,6 @@ private fun pathBetween(shape: RouteShape, from: Double, to: Double, at: (Int) -
     return path
 }
 
-private fun niceLength(meters: Double): Double =
+internal fun niceLength(meters: Double): Double =
     listOf(20.0, 50.0, 100.0, 200.0, 500.0, 1_000.0, 2_000.0, 5_000.0, 10_000.0, 20_000.0, 50_000.0, 100_000.0)
         .lastOrNull { it <= meters } ?: 20.0
