@@ -35,10 +35,10 @@ named-colors:
   RoadShieldRedBackground #00E63534
   RoadShieldUKYellowText #00FFD400
   RoadShieldWhiteText #00FFFFFF
-  Route #003E8A4C
+  Route #00B0461F
   RouteArrowsMaskBicycle #CC123A1C
   RouteArrowsMaskCar #CC123A1C
-  RouteBicycle #003E8A4C
+  RouteBicycle #00B0461F
   RouteFake #00A8A8A8
   RouteFakeOutline #00FFFFFF
   RouteFirstSegmentArrowsMaskBicycle #FF123A1C
@@ -50,14 +50,14 @@ named-colors:
   RouteMarkPrimaryTextOutline #00FFFFFF
   RouteMarkSecondaryText #00000000
   RouteMarkSecondaryTextOutline #00FFFFFF
-  RouteMaskBicycle #80000000
+  RouteMaskBicycle #C0000000
   RouteMaskCar #B3000000
-  RouteMaskPedestrian #80000000
+  RouteMaskPedestrian #C0000000
   RouteOutline #00FFFFFF
-  RoutePedestrian #003E8A4C
+  RoutePedestrian #00B0461F
   RoutePreview #B3000000
-  RouteRim #001F4A28
-  RouteRuler #27B5653E
+  RouteRim #00FFF6EA
+  RouteRuler #274F6B7A
   RouteTrafficG0 #009B2300
   RouteTrafficG1 #00E82705
   RouteTrafficG2 #00E82705
