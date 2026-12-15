@@ -74,7 +74,7 @@ import app.organicmaps.next.ui.components.SubtitleText
 import java.io.File
 import kotlinx.coroutines.launch
 
-private val Kinds =
+internal val Kinds =
     listOf(
         Triple(TrailKind.Hiking, Icons.Outlined.Hiking, R.string.trails_hiking),
         Triple(TrailKind.Cycling, Icons.AutoMirrored.Outlined.DirectionsBike, R.string.trails_cycling),
@@ -262,13 +262,7 @@ fun NearbyTrailsSheet(
 private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val details by produceState<TrailDetails?>(null, trail) { value = loadTrailDetails(trail) }
-    val reach = when (trail.reach) {
-        TrailReach.International -> R.string.trails_reach_international
-        TrailReach.National -> R.string.trails_reach_national
-        TrailReach.Regional -> R.string.trails_reach_regional
-        TrailReach.Local -> R.string.trails_reach_local
-        null -> null
-    }?.let { stringResource(it) }
+    val reach = trail.reach?.let { stringResource(it.label) }
     val length = details?.lengthM?.let { formatLength(it, context) }
     val away = distanceM?.let { stringResource(R.string.trails_distance, formatLength(it, context)) }
     ListRow(
@@ -296,7 +290,7 @@ private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick:
 
 /** The route's number on a small sign, coloured by how far it reaches, like the signs along the way. */
 @Composable
-private fun RefBadge(trail: Trail) {
+internal fun RefBadge(trail: Trail) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (trail.reach) {
         TrailReach.International, TrailReach.National -> colors.primary to colors.onPrimary
@@ -328,7 +322,7 @@ private fun RefBadge(trail: Trail) {
 }
 
 /** The colour a route is drawn in, by how far it reaches, matching its badge. */
-private fun reachColor(reach: TrailReach?, colors: ColorScheme): Color = when (reach) {
+internal fun reachColor(reach: TrailReach?, colors: ColorScheme): Color = when (reach) {
     TrailReach.International, TrailReach.National -> colors.primary
     TrailReach.Regional -> colors.tertiary
     TrailReach.Local, null -> colors.secondary
@@ -360,3 +354,11 @@ private suspend fun replaceTrailsList(context: Context, name: String, file: File
     }
     return if (imported == true) manager.categories.lastOrNull { it.name == name }?.id else null
 }
+
+internal val TrailReach.label: Int
+    get() = when (this) {
+        TrailReach.International -> R.string.trails_reach_international
+        TrailReach.National -> R.string.trails_reach_national
+        TrailReach.Regional -> R.string.trails_reach_regional
+        TrailReach.Local -> R.string.trails_reach_local
+    }

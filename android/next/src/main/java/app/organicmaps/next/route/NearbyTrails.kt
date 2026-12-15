@@ -4,6 +4,8 @@ import android.util.LruCache
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLDecoder
+import java.net.URLEncoder
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.atan
@@ -27,11 +29,11 @@ enum class TrailKind(val host: String) {
 }
 
 /** How far a route reaches: from a local loop to a long-distance trail across countries. */
-enum class TrailReach {
-    International,
-    National,
-    Regional,
-    Local,
+enum class TrailReach(val code: String) {
+    International("INT"),
+    National("NAT"),
+    Regional("REG"),
+    Local("LOC"),
     ;
 
     companion object {
@@ -202,6 +204,7 @@ suspend fun writeTrailsKml(
                 // KML colours are aabbggrr.
                 val abgr = (argb and 0xFF00FF00.toInt()) or ((argb shr 16) and 0xFF) or ((argb and 0xFF) shl 16)
                 append("<Placemark><name>").append(xmlEscape(trail.name.ifBlank { trail.ref })).append("</name>\n")
+                append("<description>").append(xmlEscape(trail.link())).append("</description>\n")
                 append("<Style><LineStyle><color>%08x</color><width>5</width></LineStyle></Style>\n".format(abgr))
                 append("<MultiGeometry>\n")
                 course.lines.forEach { line ->
@@ -217,6 +220,31 @@ suspend fun writeTrailsKml(
         },
     )
     file
+}
+
+/** The route on the Waymarked Trails website; its query also lets [trailFromLink] tell the route again. */
+fun Trail.link(): String {
+    val query = listOf("id" to id.toString(), "type" to type, "ref" to ref, "group" to reach?.code.orEmpty())
+        .joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
+    return "https://${kind.host}/#route?$query"
+}
+
+/** The route a track on the map shows, if it came from the nearby trails; [name] is the track's name. */
+fun trailFromLink(name: String, description: String): Trail? {
+    val match = Regex("https://([a-z]+\\.waymarkedtrails\\.org)/#route\\?(\\S+)").find(description) ?: return null
+    val kind = TrailKind.entries.firstOrNull { it.host == match.groupValues[1] } ?: return null
+    val params = match.groupValues[2].split("&").associate {
+        it.substringBefore("=") to URLDecoder.decode(it.substringAfter("=", ""), "UTF-8")
+    }
+    return Trail(
+        kind = kind,
+        type = params["type"]?.ifBlank { null } ?: "relation",
+        id = params["id"]?.toLongOrNull() ?: return null,
+        name = name,
+        ref = params["ref"].orEmpty(),
+        reach = TrailReach.of(params["group"].orEmpty()),
+        itinerary = emptyList(),
+    )
 }
 
 /** Every line string below [node], with Web Mercator metres turned into latitude and longitude pairs. */

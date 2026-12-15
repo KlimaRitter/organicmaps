@@ -354,6 +354,9 @@
   <string name="trails_map_failed">Couldn’t show the routes on the map. Please try again.</string>
   <string name="trails_map_list">Trails nearby · %1$s</string>
   <string name="trails_distance">%1$s away</string>
+  <string name="trails_length">Length</string>
+  <string name="trails_away">Away</string>
+  <string name="trails_open_web">View on Waymarked Trails</string>
   <string name="trails_attribution">Routes © OpenStreetMap contributors, via Waymarked Trails</string>
   <string name="dir_n">N</string>
   <string name="dir_ne">NE</string>
