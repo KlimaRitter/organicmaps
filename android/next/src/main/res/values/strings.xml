@@ -369,6 +369,7 @@
   <string name="trails_length">Length</string>
   <string name="trails_away">Away</string>
   <string name="trails_open_web">View on Waymarked Trails</string>
+  <string name="trails_hide">Hide trails from the map</string>
   <string name="trails_attribution">Routes © OpenStreetMap contributors, via Waymarked Trails</string>
   <string name="dir_n">N</string>
   <string name="dir_ne">NE</string>
