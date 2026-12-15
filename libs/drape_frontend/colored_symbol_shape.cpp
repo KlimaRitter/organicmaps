@@ -215,7 +215,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
                            2 * static_cast<uint32_t>(m_params.m_radiusInPixels));
     // Here we use an equilateral triangle to render circle (incircle of a triangle).
     static float const kSqrt3 = static_cast<float>(sqrt(3.0f));
-    float r = m_params.m_radiusInPixels - m_params.m_outlineWidth;
+    float r = radius - m_params.m_outlineWidth;
 
     V::TTexCoord uv2(uv.x, uv.y, norm(0.0, 0.0));
     buffer.push_back(V(position, V::TNormal(-r * kSqrt3, -r, r, 1.0f), uv2));
@@ -226,7 +226,7 @@ void ColoredSymbolShape::Draw(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::
     {
       outlineStart = buffer.size();
       hasOutlineGeometry = true;
-      r = m_params.m_radiusInPixels;
+      r = radius;
       V::TTexCoord uvOutline2(uvOutline.x, uvOutline.y, norm(0.0, 0.0));
       buffer.push_back(V(position, V::TNormal(-r * kSqrt3, -r, r, 1.0f), uvOutline2));
       buffer.push_back(V(position, V::TNormal(r * kSqrt3, -r, r, 1.0f), uvOutline2));
