@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
+import app.organicmaps.next.record.Recording
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.sdk.OrganicMaps
 import app.organicmaps.sdk.downloader.CountryItem
@@ -12,13 +14,16 @@ import app.organicmaps.sdk.downloader.MapManager
 import app.organicmaps.sdk.util.ConnectionState
 
 /** Map downloads: the region under the map, the catalogue and live progress. */
-class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
+class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs, val leases: MapLeases) :
     MapManager.StorageCallback,
     MapManager.CurrentCountryChangedListener {
     private var slot = 0
 
-    /** The region shown on the map, when its map isn't downloaded yet. */
-    var currentRegion by mutableStateOf<CountryItem?>(null)
+    /**
+     * The region shown on the map, when its map isn't downloaded yet. CountryItem equals by id only, so a re-read
+     * of the same region with a new status must still count as a change.
+     */
+    var currentRegion by mutableStateOf<CountryItem?>(null, neverEqualPolicy())
         private set
 
     /** Whether the region in view still needs its map. */
@@ -43,6 +48,46 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
     fun attach() {
         slot = MapManager.nativeSubscribe(this)
         MapManager.nativeSubscribeOnCountryChanged(this)
+        sweep()
+    }
+
+    /** Silently drops borrowed maps that ran out; never under a running recording, which may need them. */
+    private fun sweep() {
+        if (Recording.active) return
+        leases.expired().forEach { id ->
+            when (CountryItem.fill(id).status) {
+                CountryItem.STATUS_DONE, CountryItem.STATUS_UPDATABLE -> {
+                    MapManager.nativeDelete(id)
+                    leases.release(id)
+                }
+
+                CountryItem.STATUS_DOWNLOADABLE, CountryItem.STATUS_FAILED -> leases.release(id)
+
+                // A download or update still running keeps its lease until the next start.
+                else -> Unit
+            }
+        }
+        version++
+    }
+
+    /** The region the map tears open for, to choose between keeping and borrowing it. */
+    var choosing by mutableStateOf<CountryItem?>(null)
+        private set
+
+    /** The download whose progress runs along the seam of the map, after the choice. */
+    var seam by mutableStateOf<String?>(null)
+        private set
+
+    fun choose(id: String) {
+        choosing = CountryItem.fill(id)
+    }
+
+    fun closeChoice() {
+        choosing = null
+    }
+
+    fun clearSeam() {
+        seam = null
     }
 
     fun detach() {
@@ -55,6 +100,7 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
 
     override fun onCurrentCountryChanged(countryId: String?) {
         currentRegion = countryId?.takeIf { it.isNotEmpty() }?.let { CountryItem.fill(it) }
+        countryId?.let(leases::touch)
         currentRegion?.let(::autoDownload)
     }
 
@@ -65,6 +111,8 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
         val allowed = connection.isWifiConnected || (connection.isMobileConnected && prefs.autoDownloadMobile)
         if (!allowed || !MapManager.nativeHasSpaceToDownloadCountry(region.id)) return
         if (connection.isMobileConnected) MapManager.nativeEnableDownloadOn3g()
+        // Maps the app fetches by itself are borrowed, so panning around never fills the phone for good.
+        leases.lease(region.id)
         MapManager.startDownload(region.id)
         refresh()
     }
@@ -142,7 +190,25 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
         noSpace = false
     }
 
-    fun download(id: String) = guarded(id) { MapManager.startDownload(id) }
+    /** Downloads [id] for good; a borrowed map that is downloaded again this way stays. */
+    fun download(id: String) = guarded(id) {
+        leases.release(id)
+        seam = id
+        MapManager.startDownload(id)
+    }
+
+    /** Downloads [id] on loan: it deletes itself [MapLeases.LEASE_DAYS] days after the region was last in view. */
+    fun borrow(id: String) = guarded(id) {
+        leases.lease(id)
+        seam = id
+        MapManager.startDownload(id)
+    }
+
+    /** Turns a borrowed map into one that stays. */
+    fun keep(id: String) {
+        leases.release(id)
+        version++
+    }
 
     fun cancel(id: String) {
         MapManager.cancel(id)
@@ -155,6 +221,7 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs) :
 
     fun delete(id: String) {
         MapManager.nativeDelete(id)
+        leases.release(id)
         version++
     }
 
