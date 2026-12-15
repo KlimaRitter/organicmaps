@@ -1,5 +1,10 @@
 package app.organicmaps.next.home
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.InputChip
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -73,6 +78,8 @@ import app.organicmaps.next.record.FinishRecordingSheet
 import app.organicmaps.next.record.RecordButton
 import app.organicmaps.next.record.Recording
 import app.organicmaps.next.route.NavigationOverlay
+import app.organicmaps.next.route.NearbyTrailCard
+import app.organicmaps.next.route.NearbyTrailsSheet
 import app.organicmaps.next.route.RoundTripSheet
 import app.organicmaps.next.route.RouteModel
 import app.organicmaps.next.route.RoutePlanSheet
@@ -80,6 +87,7 @@ import app.organicmaps.next.route.RouteSectionsCard
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.route.RouteWeather
 import app.organicmaps.next.route.StopPickCard
+import app.organicmaps.next.route.Trail
 import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.EditSavedSheet
 import app.organicmaps.next.saved.EditTarget
@@ -178,6 +186,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
     var planningRoundTrip by remember { mutableStateOf(false) }
+    var trailsAround by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var choosingList by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -292,6 +301,35 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         )
     }
 
+    trailsAround?.let { (lat, lon) ->
+        NearbyTrailsSheet(
+            lat,
+            lon,
+            onDismiss = { trailsAround = null },
+            onSaved = {
+                trailsAround = null
+                toMap()
+                go(Screen.Saved)
+            },
+            onShowMap = {
+                trailsAround = null
+                toMap()
+            },
+        )
+    }
+
+    fun showNearbyTrails() {
+        val here = sdk.locationHelper.myPosition
+        if (here != null) {
+            trailsAround = here.lat to here.lon
+        } else if (locationPermissions.none(::granted)) {
+            permissions.launch(locationPermissions)
+        } else {
+            location.onPositionButton()
+            Toast.makeText(context, R.string.round_trip_no_position, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     editingPlace?.let { id ->
         EditSavedSheet(
             EditTarget.Place(id),
@@ -351,9 +389,12 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     // Keeps the card filled while it slides away.
     var lastPlace by remember { mutableStateOf<MapObject?>(null) }
     if (selected != null) lastPlace = selected
+    val selectedTrail = place.trail.takeIf { !navigating }
+    var lastTrail by remember { mutableStateOf<Trail?>(null) }
+    if (selectedTrail != null) lastTrail = selectedTrail
 
     BackHandler(enabled = stack.isNotEmpty()) { back() }
-    BackHandler(enabled = stack.isEmpty() && selected != null) { place.close() }
+    BackHandler(enabled = stack.isEmpty() && (selected != null || selectedTrail != null)) { place.close() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.reordering) { route.cancelReorder() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
@@ -451,6 +492,19 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                     DownloadPrompt(downloads, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp, end = 16.dp), contentAlignment = Alignment.TopEnd) {
+                    // The nearby trails a look at the map left there, with a way to take them off again.
+                    val trailsPrefix = stringResource(R.string.trails_map_list, "")
+                    val trailsList = saved.lists.firstOrNull { it.visible && it.name.startsWith(trailsPrefix) }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = trailsList != null && selected == null,
+                        enter = fadeIn(Motion.standard()),
+                        exit = fadeOut(Motion.exit()),
+                        modifier = Modifier.align(Alignment.TopStart).padding(start = 16.dp),
+                    ) {
+                        trailsList?.let { list ->
+                            HideTrailsChip(list.name, onHide = { saved.deleteList(list.id) })
+                        }
+                    }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
                         RecordButton(onStart = ::startRecording, onOpen = { finishingRecord = true })
@@ -497,6 +551,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             when {
                 navigating -> Sheet.Navigation
                 selected != null -> Sheet.Place
+                selectedTrail != null -> Sheet.Trail
                 planning && route.pickingStop -> Sheet.PickStop
                 planning && route.sections != null -> Sheet.Sections
                 planning -> Sheet.Plan
@@ -538,6 +593,18 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                                 }
                             } else {
                                 null
+                            },
+                        )
+                    }
+                Sheet.Trail ->
+                    lastTrail?.let { trail ->
+                        NearbyTrailCard(
+                            trail,
+                            location = sdk.locationHelper,
+                            onClose = place::close,
+                            onSaved = {
+                                place.close()
+                                go(Screen.Saved)
                             },
                         )
                     }
@@ -593,6 +660,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             routeTo(MapObject.createMapObject(MapObject.BOOKMARK, it.name, it.type, it.lat, it.lon))
                         },
                         onRoundTrip = { planningRoundTrip = true },
+                        onNearbyTrails = ::showNearbyTrails,
                     )
                 }
                 Screen.Settings -> SettingsPage(prefs, onBack = ::back, onDownloads = { go(Screen.Downloads) })
@@ -644,7 +712,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Plan, Sections, PickStop, Navigation }
+private enum class Sheet { None, Place, Trail, Plan, Sections, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {
@@ -670,4 +738,19 @@ private fun android.app.Activity.showOverLockScreen(show: Boolean) {
         val flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         if (show) window.addFlags(flag) else window.clearFlags(flag)
     }
+}
+
+/** A chip over the map naming the shown nearby trails; a tap takes them off the map. */
+@Composable
+private fun HideTrailsChip(name: String, onHide: () -> Unit) {
+    InputChip(
+        selected = false,
+        onClick = onHide,
+        label = { Text(name) },
+        trailingIcon = {
+            Icon(Icons.Outlined.Close, stringResource(R.string.trails_hide), Modifier.size(18.dp))
+        },
+        colors = InputChipDefaults.inputChipColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = InputChipDefaults.inputChipElevation(elevation = 3.dp),
+    )
 }

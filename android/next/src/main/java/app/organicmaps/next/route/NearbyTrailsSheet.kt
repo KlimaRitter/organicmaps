@@ -1,0 +1,364 @@
+package app.organicmaps.next.route
+
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.CompletableDeferred
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.AssistChip
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Hiking
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.organicmaps.next.R
+import app.organicmaps.next.home.importFiles
+import app.organicmaps.next.ui.components.EmptyState
+import app.organicmaps.next.ui.components.ListRow
+import app.organicmaps.next.ui.components.SubtitleText
+import java.io.File
+import kotlinx.coroutines.launch
+
+internal val Kinds =
+    listOf(
+        Triple(TrailKind.Hiking, Icons.Outlined.Hiking, R.string.trails_hiking),
+        Triple(TrailKind.Cycling, Icons.AutoMirrored.Outlined.DirectionsBike, R.string.trails_cycling),
+        Triple(TrailKind.Mtb, Icons.Outlined.Terrain, R.string.trails_mtb),
+    )
+
+/**
+ * Waymarked routes around [lat], [lon] from OpenStreetMap, via Waymarked Trails. Asks the server only while open;
+ * a tap saves the route as a track, and [onSaved] leads on to the saved lists where it can be followed.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NearbyTrailsSheet(
+    lat: Double,
+    lon: Double,
+    onDismiss: () -> Unit,
+    onSaved: () -> Unit,
+    onShowMap: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var kind by rememberSaveable { mutableStateOf(TrailKind.Hiking) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var state by remember { mutableStateOf<NearbyTrails>(NearbyTrails.Loading) }
+    var saving by remember { mutableStateOf<Trail?>(null) }
+    var mapping by remember { mutableStateOf(false) }
+
+    LaunchedEffect(kind, attempt) {
+        state = NearbyTrails.Loading
+        state = loadNearbyTrails(kind, lat, lon)
+    }
+    // The courses near the user, for the distance in each row and for the map.
+    val courses by produceState<Map<Long, TrailLines>?>(null, state) {
+        value = (state as? NearbyTrails.Ready)?.takeIf { it.trails.isNotEmpty() }?.let {
+            loadTrailLines(kind, it.area, it.trails)
+        }
+    }
+    val distances = remember(courses) { courses?.mapValues { distanceTo(it.value, lat, lon) }.orEmpty() }
+    val colors = MaterialTheme.colorScheme
+    val kindLabel = stringResource(Kinds.first { it.first == kind }.third)
+    val listName = stringResource(R.string.trails_map_list, kindLabel)
+
+    fun showOnMap(trails: List<Trail>) {
+        val lines = courses ?: return
+        if (mapping) return
+        mapping = true
+        scope.launch {
+            val file = writeTrailsKml(
+                listName,
+                trails,
+                lines,
+                { reachColor(it.reach, colors).toArgb() },
+                File(context.cacheDir, "trails/nearby.kml"),
+            )
+            val listId = replaceTrailsList(context, listName, file)
+            mapping = false
+            if (listId == null) {
+                Toast.makeText(context, R.string.trails_map_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                BookmarkManager.INSTANCE.showBookmarkCategoryOnMap(listId)
+                onShowMap()
+            }
+        }
+    }
+
+    fun save(trail: Trail) {
+        if (saving != null) return
+        saving = trail
+        scope.launch {
+            val file = downloadTrailGpx(trail, File(context.cacheDir, "trails"))
+            if (file == null) {
+                Toast.makeText(context, R.string.trails_save_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                importFiles(context, listOf(Uri.fromFile(file)))
+                onSaved()
+            }
+            saving = null
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.padding(horizontal = 24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.trails_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    val ready = state as? NearbyTrails.Ready
+                    AssistChip(
+                        onClick = { ready?.let { showOnMap(it.trails) } },
+                        enabled = ready != null && ready.trails.isNotEmpty() && courses != null && !mapping,
+                        label = { Text(stringResource(R.string.trails_map)) },
+                        leadingIcon = {
+                            if (mapping) {
+                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
+                            }
+                        },
+                    )
+                }
+                Text(
+                    stringResource(R.string.trails_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Spacer(Modifier.height(20.dp))
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    Kinds.forEachIndexed { i, (value, icon, label) ->
+                        SegmentedButton(
+                            selected = kind == value,
+                            onClick = { kind = value },
+                            shape = SegmentedButtonDefaults.itemShape(i, Kinds.size),
+                            icon = { Icon(icon, null, Modifier.size(18.dp)) },
+                            label = { Text(stringResource(label)) },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            AnimatedContent(
+                targetState = state,
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                contentKey = { it::class },
+                label = "trails",
+                modifier = Modifier.heightIn(min = 280.dp, max = 460.dp),
+            ) { current ->
+                when (current) {
+                    NearbyTrails.Loading ->
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        }
+                    NearbyTrails.Failed ->
+                        EmptyState(
+                            icon = Icons.Outlined.CloudOff,
+                            title = stringResource(R.string.trails_failed_title),
+                            body = stringResource(R.string.trails_failed_body),
+                            action = {
+                                FilledTonalButton(onClick = { attempt++ }) {
+                                    Text(stringResource(R.string.route_retry))
+                                }
+                            },
+                        )
+                    is NearbyTrails.Ready ->
+                        if (current.trails.isEmpty()) {
+                            EmptyState(
+                                icon = Kinds.first { it.first == kind }.second,
+                                title = stringResource(R.string.trails_empty_title),
+                                body = stringResource(R.string.trails_empty_body),
+                            )
+                        } else {
+                            LazyColumn {
+                                items(current.trails, key = { "${it.type}/${it.id}" }) { trail ->
+                                    TrailRow(
+                                        trail,
+                                        distanceM = distances[trail.id],
+                                        saving = saving == trail,
+                                        onClick = { save(trail) },
+                                    )
+                                }
+                            }
+                        }
+                }
+            }
+
+            Text(
+                stringResource(R.string.trails_attribution),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val details by produceState<TrailDetails?>(null, trail) { value = loadTrailDetails(trail) }
+    val reach = trail.reach?.let { stringResource(it.label) }
+    val length = details?.lengthM?.let { formatLength(it, context) }
+    val away = distanceM?.let { stringResource(R.string.trails_distance, formatLength(it, context)) }
+    ListRow(
+        icon = { RefBadge(trail) },
+        title = trail.name.ifBlank { trail.ref },
+        subtitle = {
+            listOfNotNull(reach, length, away).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { SubtitleText(it) }
+        },
+        onClick = onClick,
+        trailing = {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (saving) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        Icons.Outlined.Download,
+                        stringResource(R.string.trails_save),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** The route's number on a small sign, coloured by how far it reaches, like the signs along the way. */
+@Composable
+internal fun RefBadge(trail: Trail) {
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when (trail.reach) {
+        TrailReach.International, TrailReach.National -> colors.primary to colors.onPrimary
+        TrailReach.Regional -> colors.tertiary to colors.onTertiary
+        TrailReach.Local, null -> colors.secondary to colors.onSecondary
+    }
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = container,
+        modifier = Modifier.widthIn(min = 40.dp).height(28.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {
+            val ref = trail.ref.ifBlank { null }
+            if (ref != null) {
+                Text(
+                    ref,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 56.dp),
+                )
+            } else {
+                Icon(Kinds.first { it.first == trail.kind }.second, null, Modifier.size(16.dp), tint = content)
+            }
+        }
+    }
+}
+
+/** The colour a route is drawn in, by how far it reaches, matching its badge. */
+internal fun reachColor(reach: TrailReach?, colors: ColorScheme): Color = when (reach) {
+    TrailReach.International, TrailReach.National -> colors.primary
+    TrailReach.Regional -> colors.tertiary
+    TrailReach.Local, null -> colors.secondary
+}
+
+/**
+ * Imports [file] as the saved list [name], in place of the one an earlier look at the map left behind, so the map
+ * shows the routes like any saved list. Returns the new list, or null if the import failed.
+ */
+private suspend fun replaceTrailsList(context: Context, name: String, file: File): Long? {
+    val manager = BookmarkManager.INSTANCE
+    manager.categories.filter { it.name == name }.forEach { manager.deleteCategory(it.id) }
+    val done = CompletableDeferred<Boolean>()
+    val listener = object : BookmarkManager.BookmarksLoadingListener {
+        override fun onBookmarksFileImportSuccessful() {
+            done.complete(true)
+        }
+
+        override fun onBookmarksFileImportFailed() {
+            done.complete(false)
+        }
+    }
+    manager.addLoadingListener(listener)
+    val imported = try {
+        importFiles(context, listOf(Uri.fromFile(file)))
+        withTimeoutOrNull(20_000) { done.await() }
+    } finally {
+        manager.removeLoadingListener(listener)
+    }
+    return if (imported == true) manager.categories.lastOrNull { it.name == name }?.id else null
+}
+
+internal val TrailReach.label: Int
+    get() = when (this) {
+        TrailReach.International -> R.string.trails_reach_international
+        TrailReach.National -> R.string.trails_reach_national
+        TrailReach.Regional -> R.string.trails_reach_regional
+        TrailReach.Local -> R.string.trails_reach_local
+    }
