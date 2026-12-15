@@ -2048,6 +2048,11 @@ JNIEXPORT jstring Java_app_organicmaps_sdk_Framework_nativeGetActiveTransitRoute
   return ref.empty() ? nullptr : jni::ToJavaString(env, ref);
 }
 
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeShowRouteOverview(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().ShowRouteOverview();
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetVisibleRect(JNIEnv * env, jclass, jint left, jint top,
                                                                        jint right, jint bottom)
 {

@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -100,6 +101,7 @@ import app.organicmaps.sdk.bookmarks.data.MapObject
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager
+import kotlinx.coroutines.delay
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -385,6 +387,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     // Heights of whatever sits at the bottom, so controls and map widgets stay clear of it.
     val density = LocalDensity.current
     var sheetHeight by remember { mutableIntStateOf(0) }
+    var mapSize by remember { mutableStateOf(IntSize.Zero) }
     var barHeight by remember { mutableIntStateOf(0) }
     var navCovered by remember { mutableIntStateOf(0) }
     LaunchedEffect(navigating) { if (!navigating) navCovered = 0 }
@@ -432,8 +435,26 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 vehicle = navigating && route.router == Router.Vehicle,
             ),
             widgetInsets = widgetInsets,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().onSizeChanged { mapSize = it },
         )
+
+        // While planning, only the map between the top chrome and the sheet counts as visible, so the route
+        // overview fits there and follows the sheet height.
+        val planTop = statusTop + with(density) { 120.dp.roundToPx() }
+        LaunchedEffect(planning, mapSize, planTop, bottomPx) {
+            if (mapSize.height <= bottomPx) return@LaunchedEffect
+            if (planning) {
+                Framework.nativeSetVisibleRect(0, planTop, mapSize.width, mapSize.height - bottomPx)
+            } else {
+                Framework.nativeSetVisibleRect(0, 0, mapSize.width, mapSize.height)
+            }
+        }
+        LaunchedEffect(route.overviewRequest) {
+            if (route.overviewRequest == 0) return@LaunchedEffect
+            // Let the sheet settle at the height of the new route first.
+            delay(300)
+            Framework.nativeShowRouteOverview()
+        }
 
         LaunchedEffect(prefs.navHeadingCompass) {
             Framework.nativeSetRoutingHeadingFromCompass(prefs.navHeadingCompass)
