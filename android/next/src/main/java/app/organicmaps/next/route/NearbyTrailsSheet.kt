@@ -1,13 +1,5 @@
 package app.organicmaps.next.route
 
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.CompletableDeferred
-import app.organicmaps.sdk.bookmarks.data.BookmarkManager
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.produceState
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.AssistChip
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -37,10 +29,13 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Hiking
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -55,12 +50,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,8 +69,11 @@ import app.organicmaps.next.home.importFiles
 import app.organicmaps.next.ui.components.EmptyState
 import app.organicmaps.next.ui.components.ListRow
 import app.organicmaps.next.ui.components.SubtitleText
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 internal val Kinds =
     listOf(
@@ -83,7 +84,7 @@ internal val Kinds =
 
 /**
  * Waymarked routes around [lat], [lon] from OpenStreetMap, via Waymarked Trails. Asks the server only while open;
- * a tap saves the route as a track, and [onSaved] leads on to the saved lists where it can be followed.
+ * a tap shows the route on the map ready to follow, the download icon saves it as a track for later.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +93,7 @@ fun NearbyTrailsSheet(
     lon: Double,
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
-    onShowMap: () -> Unit,
+    onShowMap: (focusTrackId: Long?) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -100,7 +101,7 @@ fun NearbyTrailsSheet(
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<NearbyTrails>(NearbyTrails.Loading) }
     var saving by remember { mutableStateOf<Trail?>(null) }
-    var mapping by remember { mutableStateOf(false) }
+    var mapping by remember { mutableStateOf<Any?>(null) }
 
     LaunchedEffect(kind, attempt) {
         state = NearbyTrails.Loading
@@ -117,11 +118,20 @@ fun NearbyTrailsSheet(
     val kindLabel = stringResource(Kinds.first { it.first == kind }.third)
     val listName = stringResource(R.string.trails_map_list, kindLabel)
 
+    /** Puts [trails] on the map; a single one comes whole and opens its card, ready to follow. */
     fun showOnMap(trails: List<Trail>) {
-        val lines = courses ?: return
-        if (mapping) return
-        mapping = true
+        val single = trails.singleOrNull()
+        if (mapping != null) return
+        mapping = single ?: trails
         scope.launch {
+            val lines = single?.let { trail ->
+                loadTrailDetails(trail)?.lines?.takeIf { it.isNotEmpty() }?.let { mapOf(trail.id to TrailLines(it)) }
+            } ?: courses
+            if (lines == null) {
+                mapping = null
+                Toast.makeText(context, R.string.trails_map_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             val file = writeTrailsKml(
                 listName,
                 trails,
@@ -130,12 +140,15 @@ fun NearbyTrailsSheet(
                 File(context.cacheDir, "trails/nearby.kml"),
             )
             val listId = replaceTrailsList(context, listName, file)
-            mapping = false
+            mapping = null
             if (listId == null) {
                 Toast.makeText(context, R.string.trails_map_failed, Toast.LENGTH_SHORT).show()
+            } else if (single != null) {
+                val category = BookmarkManager.INSTANCE.categories.firstOrNull { it.id == listId }
+                onShowMap(category?.takeIf { it.tracksCount > 0 }?.getTrackIdByPosition(0))
             } else {
                 BookmarkManager.INSTANCE.showBookmarkCategoryOnMap(listId)
-                onShowMap()
+                onShowMap(null)
             }
         }
     }
@@ -171,10 +184,10 @@ fun NearbyTrailsSheet(
                     val ready = state as? NearbyTrails.Ready
                     AssistChip(
                         onClick = { ready?.let { showOnMap(it.trails) } },
-                        enabled = ready != null && ready.trails.isNotEmpty() && courses != null && !mapping,
+                        enabled = ready != null && ready.trails.isNotEmpty() && courses != null && mapping == null,
                         label = { Text(stringResource(R.string.trails_map)) },
                         leadingIcon = {
-                            if (mapping) {
+                            if (mapping != null && mapping !is Trail) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else {
                                 Icon(Icons.Outlined.Map, null, Modifier.size(18.dp))
@@ -239,8 +252,9 @@ fun NearbyTrailsSheet(
                                     TrailRow(
                                         trail,
                                         distanceM = distances[trail.id],
-                                        saving = saving == trail,
-                                        onClick = { save(trail) },
+                                        busy = saving == trail || mapping == trail,
+                                        onClick = { showOnMap(listOf(trail)) },
+                                        onSave = { save(trail) },
                                     )
                                 }
                             }
@@ -259,7 +273,7 @@ fun NearbyTrailsSheet(
 }
 
 @Composable
-private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick: () -> Unit) {
+private fun TrailRow(trail: Trail, distanceM: Double?, busy: Boolean, onClick: () -> Unit, onSave: () -> Unit) {
     val context = LocalContext.current
     val details by produceState<TrailDetails?>(null, trail) { value = loadTrailDetails(trail) }
     val reach = trail.reach?.let { stringResource(it.label) }
@@ -273,10 +287,12 @@ private fun TrailRow(trail: Trail, distanceM: Double?, saving: Boolean, onClick:
         },
         onClick = onClick,
         trailing = {
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                if (saving) {
+            if (busy) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else {
+                }
+            } else {
+                IconButton(onClick = onSave) {
                     Icon(
                         Icons.Outlined.Download,
                         stringResource(R.string.trails_save),

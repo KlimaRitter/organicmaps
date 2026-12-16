@@ -39,16 +39,19 @@ class ReliefGrid(
     operator fun get(c: Int, r: Int) = heights[r * cols + c]
 }
 
-private const val GRID_CELLS = 160
+private const val GRID_CELLS = 220
 
-/** The downloaded terrain under the same box as [loadMapOutline], or null when there is none. */
+/**
+ * The downloaded terrain around the route, or null when there is none. A square well beyond the route, so the shading
+ * reaches the edges of a sketch box whose proportions differ from the route's.
+ */
 fun loadRelief(shape: RouteShape): ReliefGrid? {
     val p = shape.projection
-    val margin = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 0.6
-    val x0 = shape.x.min() - margin
-    val y0 = shape.y.min() - margin
-    val spanX = shape.x.max() + margin - x0
-    val spanY = shape.y.max() + margin - y0
+    val half = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 1.6
+    val x0 = (shape.x.min() + shape.x.max()) / 2 - half
+    val y0 = (shape.y.min() + shape.y.max()) / 2 - half
+    val spanX = 2 * half
+    val spanY = 2 * half
     val cols = if (spanX >= spanY) GRID_CELLS else max(2, (GRID_CELLS * spanX / spanY).roundToInt())
     val rows = if (spanY >= spanX) GRID_CELLS else max(2, (GRID_CELLS * spanY / spanX).roundToInt())
     val heights = Framework.nativeGetElevationGrid(

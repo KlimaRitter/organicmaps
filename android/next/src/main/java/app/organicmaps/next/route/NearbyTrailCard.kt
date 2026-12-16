@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -47,10 +48,16 @@ import kotlinx.coroutines.launch
 
 /**
  * The card for a nearby route picked on the map: what it is, how long it runs and how far away it is, with a way to
- * save the whole route as a track. [onSaved] leads on to the saved lists.
+ * follow it right away or save the whole route as a track. [onSaved] leads on to the saved lists.
  */
 @Composable
-fun NearbyTrailCard(trail: Trail, location: LocationHelper, onClose: () -> Unit, onSaved: () -> Unit) {
+fun NearbyTrailCard(
+    trail: Trail,
+    location: LocationHelper,
+    onClose: () -> Unit,
+    onNavigate: () -> Unit,
+    onSaved: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
@@ -109,9 +116,14 @@ fun NearbyTrailCard(trail: Trail, location: LocationHelper, onClose: () -> Unit,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(top = 20.dp, end = 12.dp),
             ) {
-                Button(
+                Button(onClick = onNavigate, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Outlined.Navigation, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.track_navigate))
+                }
+                OutlinedButton(
                     onClick = {
-                        if (saving) return@Button
+                        if (saving) return@OutlinedButton
                         saving = true
                         scope.launch {
                             val file = downloadTrailGpx(trail, File(context.cacheDir, "trails"))
@@ -124,15 +136,12 @@ fun NearbyTrailCard(trail: Trail, location: LocationHelper, onClose: () -> Unit,
                             saving = false
                         }
                     },
-                    modifier = Modifier.weight(1f),
                 ) {
                     if (saving) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.onPrimary)
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(Icons.Outlined.Download, null, Modifier.size(18.dp))
+                        Icon(Icons.Outlined.Download, stringResource(R.string.trails_save), Modifier.size(18.dp))
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.trails_save))
                 }
                 OutlinedButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trail.link()))) }

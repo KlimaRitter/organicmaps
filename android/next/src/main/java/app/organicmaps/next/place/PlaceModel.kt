@@ -17,6 +17,10 @@ class PlaceModel : PlacePageActivationListener {
     var place by mutableStateOf<MapObject?>(null)
         private set
 
+    /** The track selected on the map. */
+    var track by mutableStateOf<Track?>(null)
+        private set
+
     /** A route from the nearby trails, when its track on the map is selected. */
     var trail by mutableStateOf<Trail?>(null)
         private set
@@ -26,20 +30,32 @@ class PlaceModel : PlacePageActivationListener {
     fun detach() = Framework.nativeRemovePlacePageActivationListener(this)
 
     override fun onPlacePageActivated(data: PlacePageData) {
-        // Tracks and elevation previews are not shown in this app yet.
         place = (data as? MapObject)?.takeUnless { it.isTrack || it.isTrackRecording }
-        trail = (data as? Track)?.let { trailFromLink(it.name, it.description) }
+        showTrack((data as? Track)?.takeUnless { it.isTrackRecording })
+    }
+
+    private fun showTrack(selected: Track?) {
+        track = selected
+        trail = selected?.let { trailFromLink(it.name, it.description) }
+    }
+
+    /** Shows the track [trackId] whole on the map with its card, as if it had been tapped. */
+    fun focusTrack(trackId: Long) {
+        val selected = BookmarkManager.INSTANCE.getTrack(trackId) ?: return
+        Framework.nativeShowTrackRect(trackId)
+        place = null
+        showTrack(selected)
     }
 
     override fun onPlacePageDeactivated() {
         place = null
-        trail = null
+        showTrack(null)
     }
 
     fun close() {
         Framework.nativeDeactivatePopup()
         place = null
-        trail = null
+        showTrack(null)
     }
 
     /** Shows the edited bookmark, or closes the card when it was deleted. */

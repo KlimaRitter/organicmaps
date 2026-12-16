@@ -26,12 +26,11 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs, val
     var currentRegion by mutableStateOf<CountryItem?>(null, neverEqualPolicy())
         private set
 
-    /** Whether the region in view still needs its map. */
+    /** Whether the region in view is loading its map or failed to; a missing map tears the map open instead. */
     val promptVisible: Boolean
         get() =
             currentRegion?.status in
                 setOf(
-                    CountryItem.STATUS_DOWNLOADABLE,
                     CountryItem.STATUS_FAILED,
                     CountryItem.STATUS_PROGRESS,
                     CountryItem.STATUS_ENQUEUED,
@@ -142,6 +141,25 @@ class DownloadsModel(private val sdk: OrganicMaps, private val prefs: Prefs, val
             result,
         )
         return result
+    }
+
+    /** The single regions of [top] on the device, down through its subgroups; [top] itself when it has none. */
+    fun downloadedLeaves(top: CountryItem): List<CountryItem> {
+        if (!top.isExpandable) return listOf(top)
+        val children = mutableListOf<CountryItem>()
+        MapManager.nativeListItems(top.id, 0.0, 0.0, false, true, children)
+        return children.flatMap(::downloadedLeaves)
+    }
+
+    /** Regions the map has already torn open for, so panning back and forth asks only once. */
+    private val offered = mutableSetOf<String>()
+
+    /** Tears the map open for the region in view when its map is missing, once per region. */
+    fun offerCurrent() {
+        val region = currentRegion?.let { CountryItem.fill(it.id) } ?: return
+        // Read afresh: an automatic download may have started since the region came into view.
+        if (region.status != CountryItem.STATUS_DOWNLOADABLE || choosing != null || !offered.add(region.id)) return
+        choose(region.id)
     }
 
     /** A download waiting for the user to allow mobile data. */

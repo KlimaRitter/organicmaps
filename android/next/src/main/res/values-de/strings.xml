@@ -316,6 +316,7 @@
   <string name="saved_places_title">Orte</string>
   <string name="track_unnamed">Unbenannte Strecke</string>
   <string name="track_follow">Nachfahren</string>
+  <string name="track_navigate">Navigieren</string>
   <string name="track_follow_hint">Zur Strecke, dann an ihr entlang</string>
   <string name="track_follow_reversed">In umgekehrter Richtung entlang</string>
   <string name="track_reverse">Richtung umkehren</string>

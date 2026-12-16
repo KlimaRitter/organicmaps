@@ -322,6 +322,7 @@
   <string name="saved_places_title">Places</string>
   <string name="track_unnamed">Unnamed track</string>
   <string name="track_follow">Follow</string>
+  <string name="track_navigate">Navigate</string>
   <string name="track_follow_hint">To the track, then along it</string>
   <string name="track_follow_reversed">Along it in reverse</string>
   <string name="track_reverse">Reverse direction</string>

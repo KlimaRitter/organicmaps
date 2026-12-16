@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Map
@@ -56,6 +58,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -81,6 +85,7 @@ import kotlin.math.roundToInt
 fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Unit) {
     val items = remember(model.version) { model.list(null) }
     val updatable = remember(model.version) { model.updatableCount() }
+    val expanded = remember { mutableStateMapOf<String, Boolean>() }
     Page(
         title = stringResource(R.string.downloads_title),
         onBack = onBack,
@@ -125,17 +130,26 @@ fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Uni
                     }
                 }
             }
-            val (borrowed, kept) = items.partition { model.leases.isLeased(it.id) }
+            // Leases belong to single regions, so a country is split by what each of its regions is.
+            val groups = items.map { it to model.downloadedLeaves(it) }
+            val borrowed = groups.mapNotNull { (top, leaves) ->
+                leaves.filter { model.leases.isLeased(it.id) }.takeIf { it.isNotEmpty() }?.let { top to it }
+            }
+            val kept = groups.mapNotNull { (top, leaves) ->
+                leaves.filterNot { model.leases.isLeased(it.id) }.takeIf { it.isNotEmpty() }?.let { top to it }
+            }
             if (borrowed.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.downloads_borrowed)) }
-                items(borrowed, key = { it.id }) { item -> DownloadedRow(model, item) }
+                regionGroups(model, borrowed, expanded, "b")
             }
-            item {
-                SectionTitle(
-                    stringResource(if (borrowed.isEmpty()) R.string.downloads_on_device else R.string.downloads_kept),
-                )
+            if (kept.isNotEmpty()) {
+                item {
+                    SectionTitle(
+                        stringResource(if (borrowed.isEmpty()) R.string.downloads_on_device else R.string.downloads_kept),
+                    )
+                }
+                regionGroups(model, kept, expanded, "k")
             }
-            items(kept, key = { it.id }) { item -> DownloadedRow(model, item) }
             item {
                 FilledTonalButton(onClick = onBrowse, modifier = Modifier.padding(20.dp).fillMaxWidth().height(48.dp)) {
                     Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
@@ -145,6 +159,53 @@ fun DownloadsPage(model: DownloadsModel, onBack: () -> Unit, onBrowse: () -> Uni
             }
         }
     }
+}
+
+/** Countries with their regions on the device; a country with several regions folds them away under itself. */
+private fun LazyListScope.regionGroups(
+    model: DownloadsModel,
+    groups: List<Pair<CountryItem, List<CountryItem>>>,
+    expanded: MutableMap<String, Boolean>,
+    section: String,
+) {
+    groups.forEach { (top, leaves) ->
+        val single = leaves.singleOrNull()?.takeIf { it.id == top.id }
+        if (single != null) {
+            item(key = "$section/${single.id}") { DownloadedRow(model, single) }
+            return@forEach
+        }
+        val key = "$section/${top.id}"
+        val open = expanded[key] == true
+        item(key = key) { CountryRow(top, leaves, open) { expanded[key] = !open } }
+        if (open) {
+            items(leaves, key = { "$key/${it.id}" }) { leaf ->
+                Box(Modifier.padding(start = 24.dp)) { DownloadedRow(model, leaf) }
+            }
+        }
+    }
+}
+
+/** A country heading its regions on the device, with how many there are and their size. */
+@Composable
+private fun CountryRow(top: CountryItem, leaves: List<CountryItem>, open: Boolean, onToggle: () -> Unit) {
+    val context = LocalContext.current
+    val turn by animateFloatAsState(if (open) 180f else 0f, Motion.standard(), label = "fold")
+    ListRow(
+        icon = { IconBadge(Icons.Outlined.Map) },
+        title = top.name,
+        subtitle = {
+            val size = Formatter.formatShortFileSize(context, leaves.sumOf { it.getDisplaySize(true) })
+            SubtitleText("${context.getString(R.string.downloads_regions, leaves.size)} · $size")
+        },
+        onClick = onToggle,
+        trailing = {
+            Icon(
+                Icons.Outlined.ExpandMore,
+                null,
+                Modifier.padding(12.dp).graphicsLayer { rotationZ = turn },
+            )
+        },
+    )
 }
 
 /** A map on the device; borrowed maps wear the terracotta hourglass and their days left. */

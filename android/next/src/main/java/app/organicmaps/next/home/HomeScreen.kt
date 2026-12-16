@@ -1,10 +1,5 @@
 package app.organicmaps.next.home
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.InputChip
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -35,9 +30,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -51,8 +51,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -93,6 +93,7 @@ import app.organicmaps.next.route.RoutePlanSheet
 import app.organicmaps.next.route.RouteTabPage
 import app.organicmaps.next.route.RouteWeather
 import app.organicmaps.next.route.StopPickCard
+import app.organicmaps.next.route.TrackCard
 import app.organicmaps.next.route.Trail
 import app.organicmaps.next.route.WeatherMapLabels
 import app.organicmaps.next.saved.EditSavedSheet
@@ -112,6 +113,7 @@ import app.organicmaps.sdk.Router
 import app.organicmaps.sdk.bookmarks.data.Bookmark
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager
 import app.organicmaps.sdk.bookmarks.data.MapObject
+import app.organicmaps.sdk.bookmarks.data.Track
 import app.organicmaps.sdk.downloader.CountryItem
 import app.organicmaps.sdk.location.LocationState
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager
@@ -246,6 +248,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
 
     fun followTrack(trackId: Long) {
         if (locationPermissions.none(::granted)) permissions.launch(locationPermissions)
+        place.close()
         if (route.followTrack(trackId)) {
             toMap()
         } else {
@@ -316,9 +319,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 toMap()
                 go(Screen.Saved)
             },
-            onShowMap = {
+            onShowMap = { focus ->
                 trailsAround = null
                 toMap()
+                focus?.let(place::focusTrack)
             },
         )
     }
@@ -408,9 +412,13 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val selectedTrail = place.trail.takeIf { !navigating }
     var lastTrail by remember { mutableStateOf<Trail?>(null) }
     if (selectedTrail != null) lastTrail = selectedTrail
+    // Any other track on the map gets a plain card to follow it.
+    val selectedTrack = place.track.takeIf { !navigating && selectedTrail == null }
+    var lastTrack by remember { mutableStateOf<Track?>(null) }
+    if (selectedTrack != null) lastTrack = selectedTrack
 
     BackHandler(enabled = stack.isNotEmpty()) { back() }
-    BackHandler(enabled = stack.isEmpty() && (selected != null || selectedTrail != null)) { place.close() }
+    BackHandler(enabled = stack.isEmpty() && (selected != null || place.track != null)) { place.close() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.pickingStop) { route.cancelStopPick() }
     BackHandler(enabled = stack.isEmpty() && selected == null && route.reordering) { route.cancelReorder() }
     BackHandler(enabled = stack.isEmpty() && selected == null && planning) {
@@ -590,12 +598,17 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
             }
         }
 
+        // A region without its map tears the map open right away, while nothing else is on it.
+        val calm = top == null && selected == null && place.track == null && !planning && !navigating
+        LaunchedEffect(downloads.currentRegion?.id, calm) { if (calm) downloads.offerCurrent() }
+
         // Bottom sheets over the map: the place card, the route preview, or nothing.
         val sheet =
             when {
                 replan != null -> Sheet.Replan
                 selected != null -> Sheet.Place
                 selectedTrail != null -> Sheet.Trail
+                selectedTrack != null -> Sheet.Track
                 navigating -> Sheet.Navigation
                 planning && route.pickingStop -> Sheet.PickStop
                 planning -> Sheet.Plan
@@ -665,11 +678,16 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             trail,
                             location = sdk.locationHelper,
                             onClose = place::close,
+                            onNavigate = { place.track?.let { followTrack(it.trackId) } },
                             onSaved = {
                                 place.close()
                                 go(Screen.Saved)
                             },
                         )
+                    }
+                Sheet.Track ->
+                    lastTrack?.let { track ->
+                        TrackCard(track, onClose = place::close, onNavigate = { followTrack(track.trackId) })
                     }
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
                 Sheet.PickStop -> StopPickCard(onSearch = {
@@ -786,7 +804,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     }
 }
 
-private enum class Sheet { None, Place, Trail, Replan, Plan, PickStop, Navigation }
+private enum class Sheet { None, Place, Trail, Track, Replan, Plan, PickStop, Navigation }
 
 /** Pages rise from the map, and slide sideways when one leads to the next. */
 private fun pageTransition(from: Screen?, to: Screen?, forward: Boolean): ContentTransform = when {
