@@ -1514,6 +1514,8 @@ JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGetMapOutline(JN
   auto const & c = classif();
   std::vector<std::pair<uint32_t, OutlineKind>> const kinds = {
       {c.GetTypeByPath({"natural", "water"}), OutlineKind::WaterArea},
+      // The sea: coastline features are the sea's own polygons, drawn over the land-coloured background.
+      {c.GetTypeByPath({"natural", "coastline"}), OutlineKind::WaterArea},
       {c.GetTypeByPath({"waterway", "river"}), OutlineKind::Waterway},
       {c.GetTypeByPath({"waterway", "canal"}), OutlineKind::Waterway},
       {c.GetTypeByPath({"landuse", "forest"}), OutlineKind::Green},

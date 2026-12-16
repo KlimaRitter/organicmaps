@@ -86,13 +86,15 @@ object OutlineKind {
 /** Water, woods, big roads, railways and towns around [shape], to find one's bearings in the sketch. */
 fun loadMapOutline(shape: RouteShape): List<OutlineFeature> {
     val p = shape.projection
-    // Generous margins: the box is rarely the route's own proportions.
-    val margin = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 0.6
+    // The same square as the relief, well beyond the route: the box is rarely the route's own proportions.
+    val half = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 1.6
+    val cx = (shape.x.min() + shape.x.max()) / 2
+    val cy = (shape.y.min() + shape.y.max()) / 2
     val result = Framework.nativeGetMapOutline(
-        p.lat(shape.y.max() + margin),
-        p.lon(shape.x.min() - margin),
-        p.lat(shape.y.min() - margin),
-        p.lon(shape.x.max() + margin),
+        p.lat(cy + half),
+        p.lon(cx - half),
+        p.lat(cy - half),
+        p.lon(cx + half),
     )
     val kinds = result[0] as IntArray
     val counts = result[1] as IntArray
