@@ -51,7 +51,8 @@ public:
     glsl::vec3 m_meshEulerAngles{0.0f, 0.0f, 0.0f};
     glsl::vec3 m_meshScale{1.0f, 1.0f, 1.0f};
 
-    bool m_enableShadow = true;
+    // Fernweh: no shadow under the position arrow; the outline alone keeps it readable on the map.
+    bool m_enableShadow = false;
     bool m_enableOutline = true;
   };
 
@@ -107,7 +108,7 @@ private:
   glsl::vec3 m_meshEulerAngles{0.0f, 0.0f, 0.0f};
   glsl::vec3 m_meshScale{1.0f, 1.0f, 1.0f};
 
-  bool m_enableShadow = true;
+  bool m_enableShadow = false;
   bool m_enableOutline = true;
 };
 }  // namespace df

@@ -3,6 +3,7 @@ package app.organicmaps.next.route
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -36,6 +37,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Navigation
@@ -49,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,6 +89,7 @@ import app.organicmaps.sdk.routing.LaneWay
 import app.organicmaps.sdk.routing.RouteAltitudeData
 import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.routing.TransitRouteInfo
+import app.organicmaps.sdk.sound.TtsPlayer
 import kotlin.math.roundToInt
 
 /**
@@ -130,11 +135,14 @@ fun BoxScope.NavigationOverlay(
             ) {
                 RecenterPill(onRecenter)
             }
-            HeadingToggle(
-                fromCompass = headingFromCompass,
-                onChange = onHeadingChange,
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.align(Alignment.BottomEnd),
-            )
+            ) {
+                VoiceButton()
+                HeadingToggle(fromCompass = headingFromCompass, onChange = onHeadingChange)
+            }
         }
         // Reports how much of the screen bottom the card covers, so the position arrow stays above it.
         Box(
@@ -339,6 +347,59 @@ private fun SpeedCluster(speed: Float, limit: Double, modifier: Modifier = Modif
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                 )
+            }
+        }
+    }
+}
+
+/** Voice guidance on/off. Muted, it widens into a labelled pill, so the silence is never a surprise. */
+@Composable
+private fun VoiceButton() {
+    val colors = MaterialTheme.colorScheme
+    var enabled by remember { mutableStateOf(TtsPlayer.isEnabled()) }
+    DisposableEffect(Unit) {
+        val listener = Runnable { enabled = TtsPlayer.isEnabled() }
+        TtsPlayer.addStateChangedListener(listener)
+        onDispose { TtsPlayer.removeStateChangedListener(listener) }
+    }
+    val interaction = remember { MutableInteractionSource() }
+    val container by animateColorAsState(
+        if (enabled) colors.surfaceContainerLowest else colors.errorContainer,
+        Motion.standard(),
+        label = "voice",
+    )
+    val content by animateColorAsState(
+        if (enabled) colors.onSurfaceVariant else colors.onErrorContainer,
+        Motion.standard(),
+        label = "voiceIcon",
+    )
+    Surface(
+        onClick = {
+            TtsPlayer.setEnabled(!enabled)
+            enabled = TtsPlayer.isEnabled()
+        },
+        shape = CircleShape,
+        color = container,
+        contentColor = content,
+        shadowElevation = 6.dp,
+        interactionSource = interaction,
+        modifier = Modifier.pressed(interaction),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .animateContentSize(Motion.standard())
+                .height(52.dp)
+                .padding(horizontal = 15.dp),
+        ) {
+            Icon(
+                if (enabled) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
+                stringResource(if (enabled) R.string.nav_voice_mute else R.string.nav_voice_unmute),
+                Modifier.size(22.dp),
+            )
+            if (!enabled) {
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.nav_voice_muted), style = MaterialTheme.typography.titleSmall)
             }
         }
     }
