@@ -327,6 +327,12 @@ public class Framework
   @NonNull
   public static native Object[] nativeGetMapOutline(double minLat, double minLon, double maxLat, double maxLon);
 
+  /// Terrain elevations in meters at cols x rows points evenly spanning the box, rows from north to south,
+  /// NaN where no terrain is downloaded; null without any terrain there.
+  @Nullable
+  public static native float[] nativeGetElevationGrid(double minLat, double minLon, double maxLat, double maxLon,
+                                                      int cols, int rows);
+
   /// The routes offered for the current plan as (time in seconds, distance in meters, 1 if chosen) triples.
   @NonNull
   public static native double[] nativeGetRouteVariants();

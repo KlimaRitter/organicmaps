@@ -245,6 +245,9 @@ protected:
   void CreateBackgroundTilesProvider(std::string const & url, uint32_t cacheSizeMB);
 
 public:
+  // Elevations of the downloaded terrain over the mercator rect, see TerrainData::SampleGrid. Empty without terrain.
+  std::vector<float> GetElevationGrid(m2::RectD const & rect, uint32_t cols, uint32_t rows) const;
+
   explicit Framework(FrameworkParams const & params = {}, bool loadMaps = true);
   virtual ~Framework() override;
 

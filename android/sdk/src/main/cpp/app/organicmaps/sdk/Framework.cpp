@@ -1592,6 +1592,19 @@ JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGetMapOutline(JN
   return result;
 }
 
+JNIEXPORT jfloatArray Java_app_organicmaps_sdk_Framework_nativeGetElevationGrid(JNIEnv * env, jclass, jdouble minLat,
+                                                                                jdouble minLon, jdouble maxLat,
+                                                                                jdouble maxLon, jint cols, jint rows)
+{
+  m2::RectD const rect(mercator::FromLatLon(minLat, minLon), mercator::FromLatLon(maxLat, maxLon));
+  auto const grid = frm()->GetElevationGrid(rect, static_cast<uint32_t>(cols), static_cast<uint32_t>(rows));
+  if (grid.empty())
+    return nullptr;
+  jfloatArray const result = env->NewFloatArray(static_cast<jsize>(grid.size()));
+  env->SetFloatArrayRegion(result, 0, static_cast<jsize>(grid.size()), grid.data());
+  return result;
+}
+
 JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetRouteVariants(JNIEnv * env, jclass)
 {
   auto const variants = frm()->GetRoutingManager().GetRouteVariants();
