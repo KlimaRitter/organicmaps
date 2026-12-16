@@ -396,6 +396,10 @@ private fun ColumnScope.Sketch(
     val outline by produceState(emptyList<OutlineFeature>(), shape) {
         value = withContext(Dispatchers.Default) { loadMapOutline(shape) }
     }
+    // Terrain only where it is downloaded; it fades in like the outline.
+    val relief by produceState<ReliefGrid?>(null, shape) {
+        value = withContext(Dispatchers.Default) { loadRelief(shape) }
+    }
     RouteSketch(
         shape,
         outline,
@@ -405,6 +409,7 @@ private fun ColumnScope.Sketch(
         focus = focus,
         markers = markers,
         modifier = Modifier.weight(1f, fill = false),
+        relief = relief,
     )
     Spacer(Modifier.height(14.dp))
 }

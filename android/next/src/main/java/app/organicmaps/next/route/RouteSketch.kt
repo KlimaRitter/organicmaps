@@ -184,6 +184,7 @@ fun RouteSketch(
     focus: Int? = null,
     markers: List<SketchMarker> = emptyList(),
     height: Dp = 200.dp,
+    relief: ReliefGrid? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -225,11 +226,29 @@ fun RouteSketch(
                 constraints.maxHeight.toFloat(),
             )
         }
+        val reliefLayer = remember(relief, scale, ox, oy, dark) {
+            relief?.let {
+                ReliefLayer(
+                    it,
+                    density.density,
+                    { x, y -> Offset((ox + x * scale).toFloat(), (oy + y * scale).toFloat()) },
+                    boxWidthPx,
+                    constraints.maxHeight.toFloat(),
+                    List(shape.x.size) { i ->
+                        Offset((ox + shape.x[i] * scale).toFloat(), (oy + shape.y[i] * scale).toFloat())
+                    },
+                    dark,
+                )
+            }
+        }
+        val reliefAlpha by animateFloatAsState(if (reliefLayer == null) 0f else 1f, Motion.standard(), label = "relief")
         val outlineAlpha by animateFloatAsState(if (outline.isEmpty()) 0f else 1f, Motion.standard(), label = "outline")
         Canvas(Modifier.fillMaxSize()) {
             val at = { i: Int -> Offset((ox + shape.x[i] * scale).toFloat(), (oy + shape.y[i] * scale).toFloat()) }
             val width = 8.dp.toPx()
+            reliefLayer?.run { drawShade(reliefAlpha) }
             with(map) { draw(ink, outlineAlpha) }
+            reliefLayer?.run { drawContours(ink, colors.surface, reliefAlpha) }
 
             val whole = pathBetween(shape, 0.0, shape.length, at)
             translate(top = 2.dp.toPx()) {
