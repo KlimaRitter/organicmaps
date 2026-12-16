@@ -32,6 +32,8 @@ import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.routing.TransitRouteInfo
+import app.organicmaps.sdk.util.Distance
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.Job
@@ -129,6 +131,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     /** The loop being planned, so another one can be drawn from the same wishes. */
     var roundTrip by mutableStateOf<RoundTrip?>(null)
         private set
+    private var calibrations = 0
 
     /** The saved track being followed, or null for an ordinary route. */
     var track by mutableStateOf<FollowedTrackInfo?>(null)
@@ -169,24 +172,61 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     fun selectRouter(value: Router) {
         if (value == router) return
+        roundTrip?.let { trip ->
+            val range = lengthRange(value)
+            val km = (trip.meters / 1000).toFloat().coerceIn(range.min, range.max)
+            controller.setRouterType(value)
+            replanRoundTrip(trip.copy(meters = km * 1000.0, router = value, scale = 1.0))
+            return
+        }
         if (track != null) controller.setFollowTrackProfile(value) else controller.setRouterType(value)
         refresh()
     }
 
-    /** Plans a loop from the current position; false while the position is still unknown. */
-    fun planRoundTrip(meters: Double, bearing: Double?, value: Router): Boolean {
+    /** Plans a loop on foot from the current position; false while the position is still unknown. */
+    fun planRoundTrip(): Boolean {
         val here = sdk.locationHelper.myPosition ?: return false
-        controller.prepare(null, null, value)
-        applyRoundTrip(here.lat, here.lon, RoundTrip(meters, bearing ?: Random.nextDouble(360.0), value))
+        controller.prepare(null, null, Router.Pedestrian)
+        val km = lengthRange(Router.Pedestrian).start
+        calibrations = 0
+        applyRoundTrip(here.lat, here.lon, RoundTrip(km * 1000.0, Random.nextDouble(360.0), Router.Pedestrian))
         return true
     }
 
     /** Another loop of the same length, turned towards a different direction. */
     fun shuffleRoundTrip() {
         val trip = roundTrip ?: return
-        val home = start ?: return
         val bearing = (trip.bearing + Random.nextDouble(60.0, 150.0)) % 360
-        applyRoundTrip(home.lat, home.lon, trip.copy(bearing = bearing))
+        replanRoundTrip(trip.copy(bearing = bearing, scale = 1.0))
+    }
+
+    /** The same loop, drawn again for another length. */
+    fun resizeRoundTrip(meters: Double) {
+        val trip = roundTrip ?: return
+        if (meters == trip.meters) return
+        replanRoundTrip(trip.copy(meters = meters, scale = 1.0))
+    }
+
+    private fun replanRoundTrip(trip: RoundTrip) {
+        val home = start ?: return
+        calibrations = 0
+        applyRoundTrip(home.lat, home.lon, trip)
+    }
+
+    /**
+     * Ways rarely run as the stops guess, so a loop far off the asked length is drawn once or twice more
+     * with its stops moved in or out by the ratio, until it is close enough.
+     */
+    private fun calibrateRoundTrip(): Boolean {
+        val trip = roundTrip ?: return false
+        val home = start ?: return false
+        val built = summary?.distToTarget?.takeIf { it.isValid }?.let(::toMeters) ?: return false
+        if (calibrations >= MAX_CALIBRATIONS || built <= 0.0) return false
+        val ratio = trip.meters / built
+        if (abs(ratio - 1) < LENGTH_TOLERANCE) return false
+        calibrations++
+        applyRoundTrip(home.lat, home.lon, trip.copy(scale = (trip.scale * ratio).coerceIn(0.4, 2.5)))
+        return true
     }
 
     private fun applyRoundTrip(lat: Double, lon: Double, trip: RoundTrip) {
@@ -535,6 +575,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     override fun onBuiltRoute() {
         error = null
         refresh()
+        if (calibrateRoundTrip()) return
         loadDetails()
         maps.loadAlongRoute()
     }
@@ -565,4 +606,15 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 }
 
 /** One of the routes offered for a plan; [index] is the core's. */
+private const val MAX_CALIBRATIONS = 2
+private const val LENGTH_TOLERANCE = 0.12
+
+private fun toMeters(distance: Distance): Double = distance.mDistance *
+    when (distance.mUnits) {
+        Distance.Units.Kilometers -> 1000.0
+        Distance.Units.Feet -> 0.3048
+        Distance.Units.Miles -> 1609.344
+        else -> 1.0
+    }
+
 data class RouteVariant(val index: Int, val seconds: Int, val meters: Double, val active: Boolean)
