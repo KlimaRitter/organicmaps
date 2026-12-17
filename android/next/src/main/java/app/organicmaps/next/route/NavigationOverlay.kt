@@ -149,6 +149,7 @@ fun BoxScope.NavigationOverlay(
                 model.altitude,
                 model.transit,
                 model.weather as? RouteWeather.Ready,
+                pedestrian,
                 onEnd = model::cancel,
                 onOpen = { details = it },
             )
@@ -169,6 +170,38 @@ private fun TurnCard(info: RoutingInfo, pedestrian: Boolean) {
     val then = info.nextCarDirection?.takeIf { !pedestrian && info.hasNextNextTurn() }
     val thenStreet = info.nextNextStreet?.takeIf { it.isNotBlank() && it != info.nextStreet }
     val tint = MaterialTheme.colorScheme.onPrimary
+
+    if (pedestrian) {
+        // Still: on foot one quiet pill carries the manoeuvre, not a dashboard banner.
+        val distance = info.distToTurn
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+            ) {
+                Icon(painterResource(turnRes), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                val street = info.nextStreet.orEmpty()
+                Text(
+                    listOfNotNull(
+                        distance?.takeIf { it.isValid }?.let { it.mDistanceStr + " " + it.getUnitsStr(context) },
+                        street.ifBlank { null },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        return
+    }
 
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
@@ -427,6 +460,7 @@ private fun ArrivalCard(
     altitude: RouteAltitudeData?,
     transit: TransitRouteInfo?,
     weather: RouteWeather.Ready?,
+    pedestrian: Boolean,
     onEnd: () -> Unit,
     onOpen: (NavDetail) -> Unit,
 ) {
@@ -448,6 +482,50 @@ private fun ArrivalCard(
                     .background(colors.outlineVariant, CircleShape),
             )
             Spacer(Modifier.height(8.dp))
+            if (pedestrian) {
+                // Still: one quiet line, everything else stays in the details sheet.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val seconds = info?.totalTimeInSeconds ?: 0
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(onClickLabel = stringResource(R.string.nav_details_route)) {
+                                onOpen(NavDetail.Route)
+                            },
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                if (info != null) formatArrival(context, seconds) else "—",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.primary,
+                            )
+                            if (info != null) {
+                                Text(formatDuration(context, seconds), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                                info.distToTarget?.takeIf { it.isValid }?.let {
+                                    Text(it.toString(context), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                                }
+                                weather?.at(System.currentTimeMillis())?.let {
+                                    Text("${it.temperature.roundToInt()}°", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                    val interaction = remember { MutableInteractionSource() }
+                    FilledTonalIconButton(
+                        onClick = onEnd,
+                        interactionSource = interaction,
+                        colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = colors.errorContainer,
+                            contentColor = colors.onErrorContainer,
+                        ),
+                        modifier = Modifier.size(40.dp).pressed(interaction),
+                    ) {
+                        Icon(Icons.Outlined.Close, stringResource(R.string.nav_end))
+                    }
+                }
+            } else {
             Row(verticalAlignment = Alignment.Top) {
                 val seconds = info?.totalTimeInSeconds ?: 0
                 Column(
@@ -502,8 +580,9 @@ private fun ArrivalCard(
                     Icon(Icons.Outlined.Close, stringResource(R.string.nav_end))
                 }
             }
+            }
             val completion = ((info?.completionPercent ?: 0.0) / 100.0).toFloat()
-            if (transit != null && info != null) {
+            if (transit != null && info != null && !pedestrian) {
                 val elapsed = (transit.totalTime - info.totalTimeInSeconds).coerceAtLeast(0)
                 currentLeg(transit, elapsed)?.let { (leg, next) ->
                     Spacer(Modifier.height(12.dp))

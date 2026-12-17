@@ -1,0 +1,46 @@
+name: Fernweh Testbuild
+
+# Builds the redesigned app (:next) as a debug APK and uploads it as a GitHub artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - nav-still
+
+env:
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+
+jobs:
+  next-debug:
+    name: Fernweh APK (arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install build tools and dependencies
+        shell: bash
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ninja-build
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+
+      - name: Parallel submodules checkout
+        shell: bash
+        run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+
+      - name: Build APK
+        shell: bash
+        working-directory: android
+        run: |
+          echo "ANDROID_CODE=$(../tools/unix/version.sh android_code)" >> "$GITHUB_ENV"
+          ./gradlew :next:assembleDebug -Parm64
+
+      - name: Upload Fernweh APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Fernweh-debug-${{ env.ANDROID_CODE }}-arm64.apk
+          path: android/next/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
