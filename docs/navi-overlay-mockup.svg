@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="915" viewBox="0 0 412 915" font-family="Roboto, sans-serif">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+    <clipPath id="turnCardClip"><rect x="12" y="40" width="388" height="150" rx="28"/></clipPath>
+    <clipPath id="arrivalCardClip"><rect x="12" y="726" width="388" height="177" rx="28"/></clipPath>
+  </defs>
+
+  <!-- Map background -->
+  <rect width="412" height="915" fill="#EFEDE4"/>
+  <rect x="-20" y="80" width="150" height="180" rx="12" fill="#D8E6C9"/>
+  <rect x="270" y="330" width="170" height="150" rx="12" fill="#D8E6C9"/>
+  <rect x="30" y="420" width="110" height="130" rx="8" fill="#E7E3D6"/>
+  <rect x="250" y="90" width="140" height="120" rx="8" fill="#E7E3D6"/>
+  <!-- Roads -->
+  <g stroke="#FFFFFF" stroke-width="10" fill="none">
+    <path d="M -10 300 L 422 260"/>
+    <path d="M 120 -10 L 160 925"/>
+    <path d="M -10 560 L 422 600"/>
+    <path d="M 300 -10 L 340 925"/>
+  </g>
+  <g stroke="#D9D4C8" stroke-width="12" fill="none" opacity="0.6">
+    <path d="M -10 300 L 422 260"/>
+    <path d="M 120 -10 L 160 925"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-width="8" fill="none">
+    <path d="M -10 300 L 422 260"/>
+    <path d="M 120 -10 L 160 925"/>
+  </g>
+
+  <!-- Route: cream rim (PR #8) + rust core, 40% wider -->
+  <path d="M 206 915 L 206 740 Q 206 690 170 660 Q 120 620 140 560 Q 160 500 200 470 Q 240 440 220 380 Q 205 330 230 280 Q 250 230 235 180 L 245 60"
+        stroke="#F6EFDD" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M 206 915 L 206 740 Q 206 690 170 660 Q 120 620 140 560 Q 160 500 200 470 Q 240 440 220 380 Q 205 330 230 280 Q 250 230 235 180 L 245 60"
+        stroke="#C9562A" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+  <!-- Position arrow on route -->
+  <g transform="translate(206 712)">
+    <path d="M 0 -16 L 12 12 L 0 6 L -12 12 Z" fill="#1A73E8" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle r="5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Status bar -->
+  <text x="20" y="26" font-size="13" font-weight="bold" fill="#1B1B1B">9:41</text>
+  <g fill="#1B1B1B">
+    <rect x="352" y="16" width="18" height="10" rx="2" fill="none" stroke="#1B1B1B"/>
+    <rect x="354" y="18" width="11" height="6" rx="1"/>
+    <path d="M 330 22 a8 8 0 0 1 12 0" fill="none" stroke="#1B1B1B" stroke-width="2"/>
+    <circle cx="336" cy="23" r="1.8"/>
+  </g>
+
+  <!-- TurnCard (primary green) -->
+  <g filter="url(#shadow)">
+    <rect x="12" y="40" width="388" height="150" rx="28" fill="#2F6B3A"/>
+  </g>
+  <g clip-path="url(#turnCardClip)">
+    <rect x="12" y="146" width="388" height="44" fill="#000000" opacity="0.14"/>
+  </g>
+  <!-- manoeuvre tile -->
+  <rect x="26" y="56" width="76" height="76" rx="22" fill="#FFFFFF" opacity="0.12"/>
+  <!-- turn-right arrow icon -->
+  <g transform="translate(64 94)" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -14 16 L -14 -6 Q -14 -16 -4 -16 L 10 -16"/>
+    <path d="M 4 -23 L 12 -16 L 4 -9" fill="#FFFFFF" stroke="none"/>
+  </g>
+  <!-- distance + street -->
+  <text x="120" y="106" font-size="40" font-weight="bold" fill="#FFFFFF">850</text>
+  <text x="176" y="106" font-size="20" fill="#FFFFFF" opacity="0.8">m</text>
+  <text x="120" y="134" font-size="20" fill="#FFFFFF">Hauptstraße</text>
+  <!-- lanes strip -->
+  <g stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.35">
+    <path d="M 34 172 L 34 158 M 30 162 L 34 158 L 38 162"/>
+    <path d="M 52 172 L 52 158 M 48 162 L 52 158 L 56 162"/>
+  </g>
+  <g transform="translate(70 165)" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 0 7 L 0 -7 M -4 -3 L 0 -7 L 4 -3"/>
+  </g>
+  <text x="330" y="172" font-size="13" fill="#FFFFFF" opacity="0.8" text-anchor="end">dann</text>
+  <g transform="translate(352 165) scale(0.8)" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -6 6 L -6 -6 L 6 -6 M 2 -10 L 7 -6 L 2 -2"/>
+  </g>
+
+  <!-- Speed cluster (bottom-start) -->
+  <g filter="url(#shadow)">
+    <circle cx="52" cy="664" r="34" fill="#FFFFFF"/>
+  </g>
+  <text x="52" y="668" font-size="24" font-weight="bold" fill="#1B1B1B" text-anchor="middle">62</text>
+  <text x="52" y="684" font-size="10" fill="#5E6152" text-anchor="middle">km/h</text>
+  <!-- speed limit sign -->
+  <circle cx="86" cy="634" r="21" fill="#FFFFFF" stroke="#C8362B" stroke-width="5"/>
+  <text x="86" y="640" font-size="16" font-weight="bold" fill="#1B1B1B" text-anchor="middle">50</text>
+
+  <!-- Recenter pill (center) -->
+  <g filter="url(#shadow)">
+    <rect x="128" y="638" width="156" height="52" rx="26" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(152 664)" fill="#2F6B3A">
+    <path d="M 0 -9 L 8 8 L 0 4 L -8 8 Z"/>
+  </g>
+  <text x="172" y="670" font-size="15" font-weight="bold" fill="#2F6B3A">Zentrieren</text>
+
+  <!-- Heading toggle (bottom-end) -->
+  <g filter="url(#shadow)">
+    <rect x="342" y="620" width="52" height="96" rx="26" fill="#FFFFFF"/>
+  </g>
+  <circle cx="368" cy="646" r="20" fill="#CFE8C8"/>
+  <g transform="translate(368 646)" fill="#0D2412"><path d="M 0 -8 L 7 7 L 0 3 L -7 7 Z"/></g>
+  <circle cx="368" cy="692" r="20" fill="none"/>
+  <g transform="translate(368 692)" fill="none" stroke="#5E6152" stroke-width="2">
+    <circle r="8"/><path d="M 0 -8 L 3 -3 L 0 8 L -3 -3 Z" fill="#5E6152" stroke="none"/>
+  </g>
+
+  <!-- ArrivalCard (very bottom) -->
+  <g filter="url(#shadow)">
+    <rect x="12" y="726" width="388" height="177" rx="28" fill="#FFFFFF"/>
+  </g>
+  <rect x="190" y="738" width="32" height="4" rx="2" fill="#D9D4C8"/>
+  <text x="32" y="786" font-size="30" font-weight="bold" fill="#2F6B3A">14:32</text>
+  <text x="112" y="786" font-size="13" fill="#5E6152">Ankunft</text>
+  <!-- chips -->
+  <g font-size="13" fill="#5E6152">
+    <rect x="32" y="800" width="96" height="28" rx="14" fill="#ECE9E0"/>
+    <text x="80" y="818" text-anchor="middle">2 h 15 min</text>
+    <rect x="136" y="800" width="70" height="28" rx="14" fill="#ECE9E0"/>
+    <text x="171" y="818" text-anchor="middle">42 km</text>
+    <rect x="214" y="800" width="62" height="28" rx="14" fill="#ECE9E0"/>
+    <text x="245" y="818" text-anchor="middle">18°</text>
+  </g>
+  <!-- end navigation button -->
+  <circle cx="366" cy="776" r="26" fill="#F9DEDC"/>
+  <g transform="translate(366 776)" stroke="#410E0B" stroke-width="3" stroke-linecap="round">
+    <path d="M -8 -8 L 8 8 M 8 -8 L -8 8"/>
+  </g>
+  <!-- progress bar -->
+  <rect x="32" y="876" width="348" height="4" rx="2" fill="#E6E2D9"/>
+  <rect x="32" y="876" width="122" height="4" rx="2" fill="#2F6B3A"/>
+</svg>
