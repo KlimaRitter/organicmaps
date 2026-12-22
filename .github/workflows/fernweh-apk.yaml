@@ -23,7 +23,7 @@ env:
 
 jobs:
   build:
-    name: Build fast ${{ env.FERNWEH_ABI }} APK
+    name: Build fast Fernweh APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
