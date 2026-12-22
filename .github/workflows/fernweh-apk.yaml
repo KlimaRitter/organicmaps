@@ -1,6 +1,15 @@
 name: Fernweh APK
 on:
   workflow_dispatch:
+    inputs:
+      abi:
+        description: Android ABI to build
+        required: true
+        default: arm64
+        type: choice
+        options:
+          - arm64
+          - x86_64
   push:
     branches: [claude/**]
     paths: [android/next/**, .github/workflows/fernweh-apk.yaml]
@@ -9,9 +18,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  FERNWEH_ABI: ${{ inputs.abi || 'arm64' }}
+
 jobs:
   build:
-    name: Build fast arm64 APK
+    name: Build fast ${{ env.FERNWEH_ABI }} APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -33,11 +45,11 @@ jobs:
 
       - name: Compile
         working-directory: android
-        run: ./gradlew -Parm64 :next:assembleFast
+        run: ./gradlew -P${FERNWEH_ABI} :next:assembleFast
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: fernweh-apk
+          name: ${{ env.FERNWEH_ABI == 'arm64' && 'fernweh-apk' || 'fernweh-apk-x86_64' }}
           path: android/next/build/outputs/apk/fast/*.apk
           retention-days: 14
