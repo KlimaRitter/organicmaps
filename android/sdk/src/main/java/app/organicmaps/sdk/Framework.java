@@ -327,6 +327,12 @@ public class Framework
   @NonNull
   public static native Object[] nativeGetMapOutline(double minLat, double minLon, double maxLat, double maxLon);
 
+  /// Terrain elevations in meters at cols x rows points evenly spanning the box, rows from north to south,
+  /// NaN where no terrain is downloaded; null without any terrain there.
+  @Nullable
+  public static native float[] nativeGetElevationGrid(double minLat, double minLon, double maxLat, double maxLon,
+                                                      int cols, int rows);
+
   /// The routes offered for the current plan as (time in seconds, distance in meters, 1 if chosen) triples.
   @NonNull
   public static native double[] nativeGetRouteVariants();
@@ -511,6 +517,9 @@ public class Framework
   public static native String nativeGetActiveTransitRouteRef();
 
   public static native void nativeSetVisibleRect(int left, int top, int right, int bottom);
+
+  /// Animates the map so the whole built route fits into the rect set by {@link #nativeSetVisibleRect}.
+  public static native void nativeShowRouteOverview();
 
   // Navigation.
   public static native boolean nativeIsRouteFinished();

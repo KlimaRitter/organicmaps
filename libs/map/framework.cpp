@@ -15,6 +15,8 @@
 #include "search/engine.hpp"
 #include "search/locality_finder.hpp"
 
+#include "terrain/terrain_utils.hpp"
+
 #include "storage/country_info_getter.hpp"
 #include "storage/routing_helpers.hpp"
 #include "storage/storage.hpp"
@@ -589,6 +591,18 @@ void Framework::UpdateIsolinesAvailability()
 bool Framework::IsTerrainDrawn() const
 {
   return m_isolinesManager.IsEnabled() && !MapStyleIsVehicle(GetMapStyle());
+}
+
+std::vector<float> Framework::GetElevationGrid(m2::RectD const & rect, uint32_t cols, uint32_t rows) const
+{
+  if (!m_terrainProvider.HasTerrain(rect))
+    return {};
+  terrain::TerrainData data;
+  // A grid cell spans a few screen pixels at the rect's own zoom: its geometry is fine enough.
+  m_terrainProvider.ReadTerrain(rect, std::max(scales::GetScaleLevel(rect), terrain::kMinIsolinesZoom + 1), data);
+  if (data.IsEmpty())
+    return {};
+  return data.SampleGrid(rect, cols, rows);
 }
 
 bool Framework::HasViewportTerrain(m2::RectD const & rect)

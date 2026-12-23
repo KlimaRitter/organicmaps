@@ -628,26 +628,37 @@ void Route::CopyTrackMatchingState(Route const & previous)
     m_poly.SetCurrentIter(iter);
 }
 
-double Route::GetPolySegAngle(size_t ind) const
+double Route::GetHeadingAngle(FollowedPolyline::Iter const & iter, double speedMps) const
 {
+  // The heading points at the route a few seconds ahead instead of along the current segment: kinks in footways and
+  // lanes then don't swing the map, and it starts to turn smoothly just before a real turn.
+  double constexpr kLookAheadSec = 2.5;
+  double constexpr kMinLookAheadM = 15.0;
+  double constexpr kMaxLookAheadM = 60.0;
+  double const lookAheadM = std::clamp(speedMps * kLookAheadSec, kMinLookAheadM, kMaxLookAheadM);
+
   auto const & poly = m_poly.GetPolyline();
-  size_t const polySz = poly.GetSize();
-
-  if (ind + 1 >= polySz)
+  m2::PointD from = iter.m_pt;
+  m2::PointD target = from;
+  double leftM = lookAheadM;
+  for (size_t i = iter.m_ind + 1; i < poly.GetSize(); ++i)
   {
-    ASSERT(false, ());
-    return 0;
+    m2::PointD const & next = poly.GetPoint(i);
+    double const segM = mercator::DistanceOnEarth(from, next);
+    if (segM >= leftM)
+    {
+      target = from + (next - from) * (leftM / segM);
+      break;
+    }
+    leftM -= segM;
+    from = target = next;
   }
 
-  m2::PointD const p1 = poly.GetPoint(ind);
-  m2::PointD p2;
-  size_t i = ind + 1;
-  do
-  {
-    p2 = poly.GetPoint(i);
-  }
-  while (AlmostEqualULPs(p1, p2) && ++i < polySz);
-  return (i == polySz) ? 0 : math::RadToDeg(ang::AngleTo(p1, p2));
+  // At the finish the heading keeps the direction of the last segment.
+  m2::PointD const origin = AlmostEqualULPs(iter.m_pt, target) ? poly.GetPoint(iter.m_ind) : iter.m_pt;
+  if (AlmostEqualULPs(origin, target))
+    return 0.0;
+  return math::RadToDeg(ang::AngleTo(origin, target));
 }
 
 bool Route::MatchLocationToRoute(location::GpsInfo & location, location::RouteMatchingInfo & routeMatchingInfo) const
@@ -668,7 +679,7 @@ bool Route::MatchLocationToRoute(location::GpsInfo & location, location::RouteMa
       location.m_latitude = mercator::YToLat(iter.m_pt.y);
       location.m_longitude = mercator::XToLon(iter.m_pt.x);
       if (m_routingSettings.m_matchRoute)
-        location.m_bearing = location::AngleToBearing(GetPolySegAngle(iter.m_ind));
+        location.m_bearing = location::AngleToBearing(GetHeadingAngle(iter, location.m_speed));
       return true;
     }
   }

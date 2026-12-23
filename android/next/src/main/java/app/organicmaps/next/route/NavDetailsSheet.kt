@@ -244,7 +244,13 @@ private fun ElevationTab(model: RouteModel) {
             modifier = Modifier.padding(top = 4.dp),
         )
     }
+    var tile by remember { mutableStateOf<RouteTile?>(null) }
+    tile?.let { RouteTilePopup(model, it, onDismiss = { tile = null }) }
     model.surfaces?.let {
-        SurfaceBreakdown(it, onShowOnMap = model::showSections, modifier = Modifier.padding(top = 20.dp))
+        SurfaceBreakdown(
+            it,
+            onOpen = { kind -> tile = if (kind == SectionKind.Surface) RouteTile.Surface else RouteTile.Ways },
+            modifier = Modifier.padding(top = 20.dp),
+        )
     }
 }

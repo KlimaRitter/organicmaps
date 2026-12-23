@@ -6,6 +6,8 @@
 
 #include "coding/point_coding.hpp"
 
+#include <bit>
+#include <cstdint>
 #include <map>
 #include <vector>
 
@@ -135,4 +137,42 @@ UNIT_TEST(TerrainData_ElevationRaster)
   TEST(!at(0.75, 0.75), ());
 }
 
+// The grid sampler rasterizes the mesh: it must agree with the per-point lookup inside the
+// surface and leave NaN outside it.
+UNIT_TEST(TerrainData_SampleGrid)
+{
+  auto const q = [](double x, double y) { return PointDToPointU({x, y}, terrain::kTerrainCoordBits); };
+  terrain::TerrainData data;
+  auto & mesh = data.m_mesh;
+  uint32_t const a = mesh.AddVertex(q(0.0, 0.0), 0);
+  uint32_t const b = mesh.AddVertex(q(1.0, 0.0), 100);
+  uint32_t const c = mesh.AddVertex(q(1.0, 1.0), 200);
+  uint32_t const d = mesh.AddVertex(q(0.0, 1.0), 100);
+  mesh.AddTriangle(a, b, c);
+  mesh.AddTriangle(a, c, d);
+  mesh.FinishBuild();
+
+  m2::RectD const rect(-0.45, 0.05, 0.95, 0.95);
+  uint32_t constexpr kCols = 7, kRows = 5;
+  auto const grid = data.SampleGrid(rect, kCols, kRows);
+  TEST_EQUAL(grid.size(), kCols * kRows, ());
+  for (uint32_t r = 0; r < kRows; ++r)
+  {
+    for (uint32_t col = 0; col < kCols; ++col)
+    {
+      m2::PointD const p(rect.minX() + col * rect.SizeX() / (kCols - 1), rect.maxY() - r * rect.SizeY() / (kRows - 1));
+      double const h = grid[r * kCols + col];
+      if (p.x < 0)
+      {
+        // Bitwise: -ffast-math folds std::isnan away.
+        TEST_GREATER(std::bit_cast<uint32_t>(grid[r * kCols + col]) & 0x7FFFFFFF, 0x7F800000, (p));
+        continue;
+      }
+      auto const expected = data.GetElevation(p);
+      TEST(expected, (p));
+      TEST_ALMOST_EQUAL_ABS(h, *expected, 1e-3, (p));
+      TEST_ALMOST_EQUAL_ABS(h, 100 * (p.x + p.y), 1e-3, (p));
+    }
+  }
+}
 }  // namespace tile_mesh_tests

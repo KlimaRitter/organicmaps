@@ -22,6 +22,7 @@ class InkColors(dark: Boolean) {
     val water = Color(0xFF7FA9C4)
     val green = Color(0xFF86A872)
     val town = Color(0xFFBEA078)
+    val contour = if (dark) Color(0xFFC9A884) else Color(0xFF8E6A45)
 }
 
 /**

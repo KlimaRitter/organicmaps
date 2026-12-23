@@ -481,6 +481,18 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
 }
 
+void RoutingManager::ShowRouteOverview()
+{
+  auto const * route = m_routingSession.GetRoute();
+  if (route == nullptr || !route->IsValid())
+    return;
+
+  m2::RectD routeRect = route->GetLimitRect();
+  routeRect.Scale(kRouteScaleMultiplier);
+  m_drapeEngine.SafeCall(&df::DrapeEngine::SetModelViewRect, routeRect, true /* applyRotation */, -1 /* zoom */,
+                         true /* isAnim */, true /* useVisibleViewport */);
+}
+
 void RoutingManager::OnRebuildRouteReady(RoutesResult const & result, RouterResultCode code)
 {
   HidePreviewSegments();
@@ -760,15 +772,7 @@ void RoutingManager::CreateRouteAltMarks(routing::RoutesResult const & result)
     if (!hasAlternatives || m_routingSession.IsFollowing())
       return;
 
-    // Place each balloon up or down based on the midpoint's latitude relative to the others:
-    // the northern midpoint (larger mercator y) gets the up balloon, the southern one goes down.
-    // +y in drape vertex-normal space is downward, so (0, -N) lifts the body above the pivot.
-    float constexpr kAltMarkOffsetPx = 50.0f;
-    double avgY = 0.0;
-    for (auto const & info : infos)
-      avgY += info.m_pt.y;
-    avgY /= static_cast<double>(infos.size());
-
+    // Each ETA capsule sits directly on its own route line, no tail needed.
     auto es = m_bmManager->GetEditSession();
     for (auto const & info : infos)
     {
@@ -776,8 +780,6 @@ void RoutingManager::CreateRouteAltMarks(routing::RoutesResult const & result)
       mark->SetEta(info.m_eta);
       mark->SetRouteIdx(info.m_idx);
       mark->SetIsActive(info.m_isActive);
-      float const sign = (info.m_pt.y >= avgY) ? -1.0f : 1.0f;
-      mark->SetPixelOffset({0.0f, sign * kAltMarkOffsetPx});
     }
   });
 }

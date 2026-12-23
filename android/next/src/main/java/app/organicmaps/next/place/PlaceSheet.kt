@@ -105,6 +105,8 @@ fun PlaceSheet(
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
     onEdit: () -> Unit,
+    weatherEnabled: Boolean,
+    onEnableWeather: () -> Unit,
     onAddStop: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -150,7 +152,17 @@ fun PlaceSheet(
                 contentKey = { "${it.lat},${it.lon},${it.title}" },
                 label = "place",
             ) { shown ->
-                PlaceContent(shown, location, onClose, onRoute, onToggleSaved, onEdit, onAddStop)
+                PlaceContent(
+                    shown,
+                    location,
+                    onClose,
+                    onRoute,
+                    onToggleSaved,
+                    onEdit,
+                    weatherEnabled,
+                    onEnableWeather,
+                    onAddStop,
+                )
             }
         }
     }
@@ -164,6 +176,8 @@ private fun PlaceContent(
     onRoute: () -> Unit,
     onToggleSaved: () -> Unit,
     onEdit: () -> Unit,
+    weatherEnabled: Boolean,
+    onEnableWeather: () -> Unit,
     onAddStop: (() -> Unit)?,
 ) {
     val context = LocalContext.current
@@ -205,6 +219,14 @@ private fun PlaceContent(
                 Icon(Icons.Outlined.Close, stringResource(R.string.close))
             }
         }
+
+        PlaceWeatherRow(
+            place.lat,
+            place.lon,
+            weatherEnabled,
+            onEnableWeather,
+            Modifier.padding(top = 12.dp, start = if (weatherEnabled) 0.dp else 12.dp),
+        )
 
         val phone = place.getMetadata(MetadataType.FMD_PHONE_NUMBER).split(';').first().trim()
         val website = place.getWebsiteUrl(false, MetadataType.FMD_WEBSITE)

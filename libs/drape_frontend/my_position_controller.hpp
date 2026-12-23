@@ -150,7 +150,7 @@ private:
   m2::PointD GetRoutingRotationPixelCenter() const;
 
   ArrowPose GetDrawablePose() const;
-  void AnimateArrow(ArrowPose const & oldPose, ScreenBase const & screen);
+  void AnimateArrow(ArrowPose const & oldPose, ScreenBase const & screen, bool isFix);
 
   bool AlmostCurrentPosition(m2::PointD const & pos) const;
   bool AlmostCurrentAzimut(double azimut) const;
@@ -197,6 +197,7 @@ private:
   // The time between the last two position fixes.
   base::Timer m_fixTimer;
   double m_fixIntervalSec = 0.0;
+  double m_glideSec = 0.0;
   double m_lastLocationTimestamp;
 
   m2::RectD m_pixelRect;

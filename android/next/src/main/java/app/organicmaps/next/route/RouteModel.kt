@@ -32,6 +32,8 @@ import app.organicmaps.sdk.routing.RouteSurfaceStats
 import app.organicmaps.sdk.routing.RoutingController
 import app.organicmaps.sdk.routing.RoutingInfo
 import app.organicmaps.sdk.routing.TransitRouteInfo
+import app.organicmaps.sdk.util.Distance
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.Job
@@ -88,6 +90,9 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     var reordering by mutableStateOf(false)
         private set
 
+    /** A stop was added while navigating: guidance goes on as soon as the new route is built. */
+    private var resumeNavigation = false
+
     /** Set when the core refused one more stop. */
     var stopLimitReached by mutableStateOf(false)
         private set
@@ -111,14 +116,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private val scope = MainScope()
     private var weatherJob: Job? = null
 
-    /** The breakdown shown section by section on the map, if any. */
-    var sections by mutableStateOf<SectionKind?>(null)
-        private set
-
-    /** The class of [sections] whose stretches are highlighted on the route. */
-    var sectionClass by mutableStateOf<Int?>(null)
-        private set
-
     /** Live guidance while navigating. */
     var info by mutableStateOf<RoutingInfo?>(null)
         private set
@@ -129,6 +126,13 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     /** The loop being planned, so another one can be drawn from the same wishes. */
     var roundTrip by mutableStateOf<RoundTrip?>(null)
         private set
+    private var calibrations = 0
+
+    /** The user closed the route into a loop: it ends where it starts, the old destination is a stop. */
+    private var closedLoop by mutableStateOf(false)
+
+    /** The route ends where it starts: a generated loop or one closed by the user. */
+    val isLoop get() = roundTrip != null || closedLoop
 
     /** The saved track being followed, or null for an ordinary route. */
     var track by mutableStateOf<FollowedTrackInfo?>(null)
@@ -136,6 +140,10 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     /** Navigation runs on simulated positions along the route, for testing guidance at a desk. */
     var demo by mutableStateOf(false)
+        private set
+
+    /** Counts built routes the map should zoom out to show whole, above the sheet. */
+    var overviewRequest by mutableIntStateOf(0)
         private set
     private var demoPending = false
 
@@ -169,24 +177,61 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 
     fun selectRouter(value: Router) {
         if (value == router) return
+        roundTrip?.let { trip ->
+            val range = lengthRange(value)
+            val km = (trip.meters / 1000).toFloat().coerceIn(range.min, range.max)
+            controller.setRouterType(value)
+            replanRoundTrip(trip.copy(meters = km * 1000.0, router = value, scale = 1.0))
+            return
+        }
         if (track != null) controller.setFollowTrackProfile(value) else controller.setRouterType(value)
         refresh()
     }
 
-    /** Plans a loop from the current position; false while the position is still unknown. */
-    fun planRoundTrip(meters: Double, bearing: Double?, value: Router): Boolean {
+    /** Plans a loop on foot from the current position; false while the position is still unknown. */
+    fun planRoundTrip(): Boolean {
         val here = sdk.locationHelper.myPosition ?: return false
-        controller.prepare(null, null, value)
-        applyRoundTrip(here.lat, here.lon, RoundTrip(meters, bearing ?: Random.nextDouble(360.0), value))
+        controller.prepare(null, null, Router.Pedestrian)
+        val km = lengthRange(Router.Pedestrian).start
+        calibrations = 0
+        applyRoundTrip(here.lat, here.lon, RoundTrip(km * 1000.0, Random.nextDouble(360.0), Router.Pedestrian))
         return true
     }
 
     /** Another loop of the same length, turned towards a different direction. */
     fun shuffleRoundTrip() {
         val trip = roundTrip ?: return
-        val home = start ?: return
         val bearing = (trip.bearing + Random.nextDouble(60.0, 150.0)) % 360
-        applyRoundTrip(home.lat, home.lon, trip.copy(bearing = bearing))
+        replanRoundTrip(trip.copy(bearing = bearing, scale = 1.0))
+    }
+
+    /** The same loop, drawn again for another length. */
+    fun resizeRoundTrip(meters: Double) {
+        val trip = roundTrip ?: return
+        if (meters == trip.meters) return
+        replanRoundTrip(trip.copy(meters = meters, scale = 1.0))
+    }
+
+    private fun replanRoundTrip(trip: RoundTrip) {
+        val home = start ?: return
+        calibrations = 0
+        applyRoundTrip(home.lat, home.lon, trip)
+    }
+
+    /**
+     * Ways rarely run as the stops guess, so a loop far off the asked length is drawn once or twice more
+     * with its stops moved in or out by the ratio, until it is close enough.
+     */
+    private fun calibrateRoundTrip(): Boolean {
+        val trip = roundTrip ?: return false
+        val home = start ?: return false
+        val built = summary?.distToTarget?.takeIf { it.isValid }?.let(::toMeters) ?: return false
+        if (calibrations >= MAX_CALIBRATIONS || built <= 0.0) return false
+        val ratio = trip.meters / built
+        if (abs(ratio - 1) < LENGTH_TOLERANCE) return false
+        calibrations++
+        applyRoundTrip(home.lat, home.lon, trip.copy(scale = (trip.scale * ratio).coerceIn(0.4, 2.5)))
+        return true
     }
 
     private fun applyRoundTrip(lat: Double, lon: Double, trip: RoundTrip) {
@@ -217,42 +262,71 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         refresh()
     }
 
-    fun swap() {
-        controller.swapPoints()
+    /** Runs the route the other way; a loop keeps its start and visits the stops backwards. */
+    fun reverse() {
+        if (!isLoop) {
+            controller.swapPoints()
+            refresh()
+            return
+        }
+        if (points.size < 4) return
+        applyOrder(listOf(points.first()) + points.subList(1, points.lastIndex).reversed() + points.last())
+    }
+
+    /** Turns the plan into a loop: the destination becomes the last stop and the way leads back to the start. */
+    fun closeLoop() {
+        val first = points.firstOrNull() ?: return
+        if (isLoop || points.size < 2) return
+        if (!canAddStop) {
+            stopLimitReached = true
+            return
+        }
+        val home = RouteMarkData(
+            context.getString(R.string.round_trip_home),
+            null,
+            RouteMarkType.Finish,
+            0,
+            true,
+            false,
+            false,
+            first.mLat,
+            first.mLon,
+        )
+        closedLoop = true
+        applyOrder(points + home)
+        optimizeIfWanted()
+    }
+
+    /** Ends the route at its last stop instead of back at the start. */
+    fun openLoop() {
+        if (!isLoop) return
+        roundTrip = null
+        closedLoop = false
+        if (points.size >= 3) applyOrder(points.dropLast(1))
+    }
+
+    val autoStopOrder get() = prefs.autoStopOrder
+
+    fun updateAutoStopOrder(value: Boolean) {
+        prefs.updateAutoStopOrder(value)
+        optimizeIfWanted()
+    }
+
+    /** A generated loop keeps its own order: its stops are placed to span a square. */
+    private fun optimizeIfWanted() {
+        // While guidance waits for its new route, a second build would only race the first one.
+        if (!prefs.autoStopOrder || roundTrip != null || resumeNavigation || points.size < 4) return
+        if (controller.optimizeRoutePoints()) controller.launchPlanning()
         refresh()
     }
 
-    fun showSections(kind: SectionKind, classIndex: Int? = null) {
-        if (kind != sections) {
-            selectSectionClass(null)
-            sections = kind
-        }
-        selectSectionClass(classIndex)
-    }
-
-    fun selectSectionClass(classIndex: Int?) {
-        val kind = sections ?: return
-        if (classIndex == sectionClass) return
-        sectionClass = classIndex
-        val runs = surfaces?.runs(kind).orEmpty().filter { it.classIndex == classIndex }
-        Framework.nativeHighlightRouteSections(runs.flatMap { listOf(it.startM, it.endM) }.toDoubleArray())
-    }
-
-    fun closeSections() {
-        if (sections == null) return
-        selectSectionClass(null)
-        sections = null
-    }
-
     fun startNavigation() {
-        closeSections()
         controller.start()
         refresh()
     }
 
     /** Starts navigation and drives the route by itself; needs no location permission. */
     fun startDemo() {
-        closeSections()
         demoPending = true
         controller.start()
         refresh()
@@ -317,7 +391,53 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun addStop(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating
         controller.addStop(place)
+        refresh()
+        optimizeIfWanted()
+    }
+
+    /** Whether a place tapped on the map can reshape this route; a followed track, transit and the ruler keep their own way. */
+    val canReplan get() = (planning || navigating) && track == null && points.size >= 2 &&
+        router != Router.Transit && router != Router.Ruler
+
+    /** Time left on the current route, if built. */
+    val remainingSeconds get() = (info ?: summary)?.totalTimeInSeconds
+
+    /** Rough effect of each way to put [place] into the route, or null when the route cannot be replanned. */
+    fun estimate(place: MapObject): ReplanEstimate? {
+        if (!canReplan) return null
+        fun RouteMarkData.geo() = GeoPoint(mLat, mLon)
+        val route = if (navigating) {
+            // The way starts where the traveller is now; stops already reached no longer count.
+            val here = sdk.locationHelper.savedLocation?.let { GeoPoint(it.latitude, it.longitude) }
+            listOf(here ?: points.first().geo()) + points.drop(1).filterNot { it.mIsPassed }.map { it.geo() }
+        } else {
+            points.map { it.geo() }
+        }
+        if (route.size < 2) return null
+        val progress = info ?: summary
+        val meters = progress?.distToTarget?.takeIf { it.isValid }?.let(::toMeters)
+        val pace = if (progress != null && meters != null && meters > 0) {
+            progress.totalTimeInSeconds / meters
+        } else {
+            1 / typicalSpeed(router)
+        }
+        return estimateReplan(route, GeoPoint(place.lat, place.lon), pace, loop = isLoop, navigating = navigating)
+    }
+
+    /** Makes [place] the destination instead of the current one. */
+    fun replaceDestination(place: MapObject) = replacePoint(RouteMarkType.Finish, place)
+
+    /** Starts the route at [place] instead of the current start. */
+    fun replaceStart(place: MapObject) = replacePoint(RouteMarkType.Start, place)
+
+    private fun replacePoint(type: RouteMarkType, place: MapObject) {
+        pickingStop = false
+        Framework.nativeDeactivatePopup()
+        resumeNavigation = controller.isNavigating
+        controller.waitForPoiReplacement(type, 0)
+        controller.commitStopPick(place)
         refresh()
     }
 
@@ -325,6 +445,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     fun appendDestination(place: MapObject) {
         pickingStop = false
         Framework.nativeDeactivatePopup()
+        closedLoop = false
+        resumeNavigation = controller.isNavigating
         controller.waitForPoiPickToAppend()
         controller.commitStopPick(place)
         refresh()
@@ -336,7 +458,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     fun startReorder() {
-        closeSections()
         reordering = true
     }
 
@@ -382,14 +503,12 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     /** Back from navigation to the plan, with the same points, to change them or the way of travel. */
     fun editRoute() {
         endDemo()
-        closeSections()
         controller.resetToPlanningStateIfNavigating()
         refresh()
     }
 
     fun cancel() {
         endDemo()
-        closeSections()
         controller.cancel()
         refresh()
     }
@@ -404,7 +523,8 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private fun refresh() {
         planning = controller.isPlanning
         track = if (controller.isFollowingTrack) controller.followedTrackInfo else null
-        navigating = controller.isNavigating
+        // The core leaves navigation to rebuild with a new stop; to the user guidance just goes on.
+        navigating = controller.isNavigating || resumeNavigation
         building = controller.isBuilding
         router = controller.lastRouterType
         start = controller.startPoint
@@ -413,6 +533,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
         if (!planning) {
             if (maps.maps.isNotEmpty()) maps.clear()
             roundTrip = null
+            closedLoop = false
             pickingStop = false
             reordering = false
         }
@@ -444,9 +565,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     private fun loadDetails() {
-        // A rebuilt route drops the highlight with the old geometry.
-        sections = null
-        sectionClass = null
         val outdoor = router == Router.Pedestrian || router == Router.Bicycle
         altitude = if (outdoor) Framework.nativeGetRouteAltitudeData() else null
         surfaces = if (outdoor) Framework.nativeGetRouteSurfaceStats() else null
@@ -483,8 +601,6 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     private fun clearDetails() {
         weatherJob?.cancel()
         weather = null
-        sections = null
-        sectionClass = null
         altitude = null
         surfaces = null
     }
@@ -506,6 +622,7 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     }
 
     override fun onNavigationCancelled() {
+        if (resumeNavigation) return refresh()
         endDemo()
         info = null
         NavigationService.stopService(context)
@@ -535,17 +652,26 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
     override fun onBuiltRoute() {
         error = null
         refresh()
+        if (calibrateRoundTrip()) return
+        if (resumeNavigation) {
+            resumeNavigation = false
+            controller.start()
+        } else if (planning) {
+            overviewRequest++
+        }
         loadDetails()
         maps.loadAlongRoute()
     }
 
     override fun onCommonBuildError(lastResultCode: Int, lastMissingMaps: Array<String>) {
+        resumeNavigation = false
         refresh()
         error = RouteError(lastResultCode, lastMissingMaps.toList())
         maps.show(lastMissingMaps.toList())
     }
 
     override fun onDrivingOptionsBuildError() {
+        resumeNavigation = false
         refresh()
         error = RouteError(-1, emptyList())
     }
@@ -565,4 +691,22 @@ class RouteModel(private val context: Context, private val sdk: OrganicMaps, pri
 }
 
 /** One of the routes offered for a plan; [index] is the core's. */
+private const val MAX_CALIBRATIONS = 2
+private const val LENGTH_TOLERANCE = 0.12
+
+/** Metres per second when no route has been built yet to measure the pace on. */
+private fun typicalSpeed(router: Router): Double = when (router) {
+    Router.Pedestrian -> 1.3
+    Router.Bicycle -> 4.5
+    else -> 12.0
+}
+
+private fun toMeters(distance: Distance): Double = distance.mDistance *
+    when (distance.mUnits) {
+        Distance.Units.Kilometers -> 1000.0
+        Distance.Units.Feet -> 0.3048
+        Distance.Units.Miles -> 1609.344
+        else -> 1.0
+    }
+
 data class RouteVariant(val index: Int, val seconds: Int, val meters: Double, val active: Boolean)

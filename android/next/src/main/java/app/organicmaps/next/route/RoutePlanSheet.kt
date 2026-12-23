@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Reorder
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
@@ -148,7 +147,9 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
             when {
                 // A quick flick moves one detent in its direction; otherwise the nearest one wins.
                 velocity < -800f -> sorted.firstOrNull { it.value > current + 1 } ?: sorted.last()
+
                 velocity > 800f -> sorted.lastOrNull { it.value < current - 1 } ?: sorted.first()
+
                 else -> sorted.minBy { abs(it.value - current) }
             }
         detent = target.key
@@ -166,6 +167,17 @@ fun RoutePlanSheet(model: RouteModel, onStart: () -> Unit) {
         val before = heightPx
         heightPx = (heightPx - delta).coerceIn(minAnchorState.value, fullAnchorState.value)
         return before - heightPx
+    }
+
+    // A changed route folds the sheet down so the map can show the whole route above it.
+    val seenOverview = remember { model.overviewRequest }
+    LaunchedEffect(model.overviewRequest) {
+        if (model.overviewRequest == seenOverview || detent == Detent.Peek || heightPx < 0f) return@LaunchedEffect
+        detent = Detent.Peek
+        settling?.cancel()
+        animate(heightPx, minAnchorState.value, animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)) { v, _ ->
+            heightPx = v
+        }
     }
 
     // Follows content changes, such as a new route, without leaving the chosen detent.
@@ -281,15 +293,16 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .onPlaced {
-                if (model.variants.size < 2 ||
+                if ((model.variants.size < 2 && model.roundTrip == null) ||
                     model.reordering
                 ) {
                     onPeekEnd((it.positionInParent().y + it.size.height).toInt())
                 }
             },
     ) {
-        // A track is followed on foot, by bike or by car; there is no transit along it.
-        val modes = if (model.track != null) Modes.filter { it.first != Router.Transit } else Modes
+        // A track or a loop is followed on foot, by bike or by car; there is no transit along it.
+        val modes =
+            if (model.track != null || model.roundTrip != null) Modes.filter { it.first != Router.Transit } else Modes
         modes.forEachIndexed { i, (router, icon, label) ->
             SegmentedButton(
                 selected = model.router == router,
@@ -299,6 +312,20 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
                 label = { Icon(icon, stringResource(label), Modifier.size(20.dp)) },
             )
         }
+    }
+    // A loop's length stays in the smallest detent too: tuning it is what a loop is planned with.
+    val trip = model.roundTrip
+    if (trip != null && !model.reordering) {
+        RoundTripLength(
+            trip,
+            onResize = model::resizeRoundTrip,
+            modifier =
+                Modifier
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp)
+                    .onPlaced {
+                        if (model.variants.size < 2) onPeekEnd((it.positionInParent().y + it.size.height).toInt())
+                    },
+        )
     }
     // Several routes on offer: they are the choice to make before anything else, so they stay in view too.
     if (model.variants.size > 1 && !model.reordering) {
@@ -314,7 +341,7 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
     when {
         track != null -> TrackEndpoints(track, onReverse = model::reverseTrack)
         model.reordering -> StopOrderEditor(model)
-        else -> Endpoints(model)
+        else -> RoutePoints(model)
     }
     if (model.roundTrip != null && !model.reordering) {
         TextButton(onClick = model::shuffleRoundTrip, modifier = Modifier.padding(start = 8.dp)) {
@@ -343,53 +370,6 @@ private fun PlanContent(model: RouteModel, onPeekEnd: (Int) -> Unit, onHalfEnd: 
         }
     }
     Spacer(Modifier.height(8.dp))
-}
-
-/** Start, the stops on the way and the destination, with a way to add or drop a stop. */
-@Composable
-private fun Endpoints(model: RouteModel) {
-    val colors = MaterialTheme.colorScheme
-    val stops = model.points.filter { it.mPointType == RouteMarkType.Intermediate }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp)) {
-        Column(Modifier.weight(1f)) {
-            EndpointRow(dot = true, label = endpointName(model.start, isStart = true))
-            stops.forEach { stop ->
-                Rail()
-                StopRow(
-                    label = stop.mTitle?.ifBlank { null } ?: stop.mSubtitle?.ifBlank { null }
-                        ?: stringResource(R.string.route_stop),
-                    onRemove = { model.removeStop(stop) },
-                )
-            }
-            Rail()
-            EndpointRow(dot = false, label = endpointName(model.end, isStart = false))
-        }
-        IconButton(onClick = model::swap) { Icon(Icons.Outlined.SwapVert, stringResource(R.string.route_swap)) }
-    }
-    Row(Modifier.padding(start = 8.dp)) {
-        if (model.canAddStop && model.end != null) {
-            TextButton(onClick = model::startStopPick) {
-                Icon(Icons.Outlined.AddLocationAlt, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.route_add_stop))
-            }
-        }
-        if (stops.isNotEmpty()) {
-            TextButton(onClick = model::startReorder) {
-                Icon(Icons.Outlined.Reorder, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.route_reorder))
-            }
-        }
-    }
-    if (model.stopLimitReached) {
-        Text(
-            stringResource(R.string.route_stop_limit),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.error,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-    }
 }
 
 /** Following a saved track: the way leads from here to the track, then along it. */
@@ -439,30 +419,6 @@ private fun Rail() {
     Box(
         Modifier.padding(start = 5.dp).width(2.dp).height(14.dp).background(MaterialTheme.colorScheme.outlineVariant),
     )
-}
-
-@Composable
-private fun StopRow(label: String, onRemove: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
-        Box(Modifier.padding(horizontal = 2.dp).size(8.dp).background(colors.outline, CircleShape))
-        Spacer(Modifier.width(16.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
-            Icon(
-                Icons.Outlined.Close,
-                stringResource(R.string.route_remove_stop),
-                Modifier.size(18.dp),
-                tint = colors.onSurfaceVariant,
-            )
-        }
-    }
 }
 
 @Composable
@@ -524,6 +480,7 @@ private fun Status(model: RouteModel) {
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     }
                 }
+
                 Phase.Ready -> {
                     val info = model.summary
                     val seconds = info?.totalTimeInSeconds ?: model.transitSeconds
@@ -545,6 +502,7 @@ private fun Status(model: RouteModel) {
                         model.transit?.let { TransitStrip(it, Modifier.padding(top = 8.dp)) }
                     }
                 }
+
                 Phase.Failed -> {
                     val error = model.error
                     Column(Modifier.padding(vertical = 8.dp)) {
@@ -563,6 +521,7 @@ private fun Status(model: RouteModel) {
                         }
                     }
                 }
+
                 Phase.Idle ->
                     Text(
                         stringResource(R.string.route_pick_hint),

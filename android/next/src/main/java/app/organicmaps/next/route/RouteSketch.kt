@@ -86,13 +86,15 @@ object OutlineKind {
 /** Water, woods, big roads, railways and towns around [shape], to find one's bearings in the sketch. */
 fun loadMapOutline(shape: RouteShape): List<OutlineFeature> {
     val p = shape.projection
-    // Generous margins: the box is rarely the route's own proportions.
-    val margin = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 0.6
+    // The same square as the relief, well beyond the route: the box is rarely the route's own proportions.
+    val half = max(shape.x.max() - shape.x.min(), shape.y.max() - shape.y.min()) * 1.6
+    val cx = (shape.x.min() + shape.x.max()) / 2
+    val cy = (shape.y.min() + shape.y.max()) / 2
     val result = Framework.nativeGetMapOutline(
-        p.lat(shape.y.max() + margin),
-        p.lon(shape.x.min() - margin),
-        p.lat(shape.y.min() - margin),
-        p.lon(shape.x.max() + margin),
+        p.lat(cy + half),
+        p.lon(cx - half),
+        p.lat(cy - half),
+        p.lon(cx + half),
     )
     val kinds = result[0] as IntArray
     val counts = result[1] as IntArray
@@ -184,6 +186,7 @@ fun RouteSketch(
     focus: Int? = null,
     markers: List<SketchMarker> = emptyList(),
     height: Dp = 200.dp,
+    relief: ReliefGrid? = null,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -225,11 +228,29 @@ fun RouteSketch(
                 constraints.maxHeight.toFloat(),
             )
         }
+        val reliefLayer = remember(relief, scale, ox, oy, dark) {
+            relief?.let {
+                ReliefLayer(
+                    it,
+                    density.density,
+                    { x, y -> Offset((ox + x * scale).toFloat(), (oy + y * scale).toFloat()) },
+                    boxWidthPx,
+                    constraints.maxHeight.toFloat(),
+                    List(shape.x.size) { i ->
+                        Offset((ox + shape.x[i] * scale).toFloat(), (oy + shape.y[i] * scale).toFloat())
+                    },
+                    dark,
+                )
+            }
+        }
+        val reliefAlpha by animateFloatAsState(if (reliefLayer == null) 0f else 1f, Motion.standard(), label = "relief")
         val outlineAlpha by animateFloatAsState(if (outline.isEmpty()) 0f else 1f, Motion.standard(), label = "outline")
         Canvas(Modifier.fillMaxSize()) {
             val at = { i: Int -> Offset((ox + shape.x[i] * scale).toFloat(), (oy + shape.y[i] * scale).toFloat()) }
             val width = 8.dp.toPx()
+            reliefLayer?.run { drawShade(reliefAlpha) }
             with(map) { draw(ink, outlineAlpha) }
+            reliefLayer?.run { drawContours(ink, colors.surface, reliefAlpha) }
 
             val whole = pathBetween(shape, 0.0, shape.length, at)
             translate(top = 2.dp.toPx()) {

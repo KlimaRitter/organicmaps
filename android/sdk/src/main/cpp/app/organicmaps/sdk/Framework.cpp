@@ -1514,6 +1514,8 @@ JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGetMapOutline(JN
   auto const & c = classif();
   std::vector<std::pair<uint32_t, OutlineKind>> const kinds = {
       {c.GetTypeByPath({"natural", "water"}), OutlineKind::WaterArea},
+      // The sea: coastline features are the sea's own polygons, drawn over the land-coloured background.
+      {c.GetTypeByPath({"natural", "coastline"}), OutlineKind::WaterArea},
       {c.GetTypeByPath({"waterway", "river"}), OutlineKind::Waterway},
       {c.GetTypeByPath({"waterway", "canal"}), OutlineKind::Waterway},
       {c.GetTypeByPath({"landuse", "forest"}), OutlineKind::Green},
@@ -1589,6 +1591,19 @@ JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGetMapOutline(JN
   env->SetObjectArrayElement(result, 0, jKinds);
   env->SetObjectArrayElement(result, 1, jCounts);
   env->SetObjectArrayElement(result, 2, jCoords);
+  return result;
+}
+
+JNIEXPORT jfloatArray Java_app_organicmaps_sdk_Framework_nativeGetElevationGrid(JNIEnv * env, jclass, jdouble minLat,
+                                                                                jdouble minLon, jdouble maxLat,
+                                                                                jdouble maxLon, jint cols, jint rows)
+{
+  m2::RectD const rect(mercator::FromLatLon(minLat, minLon), mercator::FromLatLon(maxLat, maxLon));
+  auto const grid = frm()->GetElevationGrid(rect, static_cast<uint32_t>(cols), static_cast<uint32_t>(rows));
+  if (grid.empty())
+    return nullptr;
+  jfloatArray const result = env->NewFloatArray(static_cast<jsize>(grid.size()));
+  env->SetFloatArrayRegion(result, 0, static_cast<jsize>(grid.size()), grid.data());
   return result;
 }
 
@@ -2046,6 +2061,11 @@ JNIEXPORT jstring Java_app_organicmaps_sdk_Framework_nativeGetActiveTransitRoute
 {
   auto const ref = frm()->GetActiveTransitRouteRef();
   return ref.empty() ? nullptr : jni::ToJavaString(env, ref);
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeShowRouteOverview(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().ShowRouteOverview();
 }
 
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetVisibleRect(JNIEnv * env, jclass, jint left, jint top,

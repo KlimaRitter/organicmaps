@@ -5,9 +5,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -226,7 +228,7 @@ suspend fun loadRouteWeather(lengthM: Double, durationSec: Int): RouteWeather {
     }
 }
 
-private fun fetch(url: String): String {
+internal fun fetch(url: String): String {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.connectTimeout = 8000
@@ -261,7 +263,7 @@ private val WeatherIcons = listOf(
     Icons.Outlined.Cloud,
 )
 
-private val RainBlue = Color(0xFF7FA7C9)
+internal val RainBlue = Color(0xFF7FA7C9)
 
 private fun speed(value: Double, imperial: Boolean) = "${value.roundToInt()} ${if (imperial) "mph" else "km/h"}"
 
@@ -381,23 +383,31 @@ private fun WeatherForecast(weather: RouteWeather.Ready) {
     Spacer(Modifier.height(12.dp))
     WeatherChart(samples, weather.imperial)
     Spacer(Modifier.height(8.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        LegendDot(colors.tertiary, stringResource(R.string.weather_legend_temperature))
-        Spacer(Modifier.width(14.dp))
-        LegendDot(RainBlue, stringResource(R.string.weather_legend_rain))
-        Spacer(Modifier.width(14.dp))
-        Icon(Icons.Outlined.Air, null, Modifier.size(12.dp), tint = colors.onSurfaceVariant)
-        Spacer(Modifier.width(4.dp))
-        Text(
-            if (weather.imperial) "mph" else "km/h",
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSurfaceVariant,
-        )
-        Spacer(Modifier.weight(1f))
+    // On a narrow screen the source moves to its own line instead of breaking mid-word.
+    FlowRow(
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 14.dp)) {
+            LegendDot(colors.tertiary, stringResource(R.string.weather_legend_temperature))
+            Spacer(Modifier.width(14.dp))
+            LegendDot(RainBlue, stringResource(R.string.weather_legend_rain))
+            Spacer(Modifier.width(14.dp))
+            Icon(Icons.Outlined.Air, null, Modifier.size(12.dp), tint = colors.onSurfaceVariant)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                if (weather.imperial) "mph" else "km/h",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
         Text(
             stringResource(R.string.route_weather_source_short),
             style = MaterialTheme.typography.labelSmall,
             color = colors.outline,
+            softWrap = false,
         )
     }
 }
