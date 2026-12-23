@@ -26,6 +26,21 @@ enum class TrailKind(val host: String) {
     Hiking("hiking.waymarkedtrails.org"),
     Cycling("cycling.waymarkedtrails.org"),
     Mtb("mtb.waymarkedtrails.org"),
+    Slopes("slopes.waymarkedtrails.org"),
+}
+
+enum class WinterSport(val code: Int) {
+    Downhill(1),
+    Nordic(2),
+    Skitour(3),
+    Sled(4),
+    WinterHike(5),
+    Sleigh(6),
+    ;
+
+    companion object {
+        fun of(code: Int): WinterSport? = entries.firstOrNull { it.code == code }
+    }
 }
 
 /** How far a route reaches: from a local loop to a long-distance trail across countries. */
@@ -56,6 +71,7 @@ data class Trail(
     val ref: String,
     val reach: TrailReach?,
     val itinerary: List<String>,
+    val winterSport: WinterSport? = null,
 )
 
 sealed interface NearbyTrails {
@@ -98,21 +114,24 @@ suspend fun loadNearbyTrails(kind: TrailKind, lat: Double, lon: Double): NearbyT
         val area = TrailArea(lat, lon)
         val body = fetchTrails("https://${kind.host}/api/v1/list/by_area?bbox=${area.bbox}&limit=$LIMIT")
         val results = JSONObject(body).getJSONArray("results")
-        val trails = List(results.length()) { i ->
-            val item = results.getJSONObject(i)
-            val stops = item.optJSONArray("itinerary")
-            Trail(
-                kind = kind,
-                type = item.optString("type", "relation"),
-                id = item.getLong("id"),
-                name = item.optString("name"),
-                ref = item.optString("ref"),
-                reach = TrailReach.of(item.optString("group")),
-                itinerary = stops?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
-            )
-        }.filter { it.name.isNotBlank() || it.ref.isNotBlank() }
+        val trails = List(results.length()) { i -> parseTrail(kind, results.getJSONObject(i)) }
+            .filter { it.name.isNotBlank() || it.ref.isNotBlank() }
         NearbyTrails.Ready(trails, area)
     }.getOrDefault(NearbyTrails.Failed)
+}
+
+internal fun parseTrail(kind: TrailKind, item: JSONObject): Trail {
+    val stops = item.optJSONArray("itinerary")
+    return Trail(
+        kind = kind,
+        type = item.optString("type", "relation"),
+        id = item.getLong("id"),
+        name = item.optString("name"),
+        ref = item.optString("ref"),
+        reach = if (kind == TrailKind.Slopes) null else TrailReach.of(item.optString("group")),
+        itinerary = stops?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty(),
+        winterSport = if (kind == TrailKind.Slopes) WinterSport.of(item.optInt("group")) else null,
+    )
 }
 
 /** The courses of [trails] inside [area], simplified by the server, in one request; null without a connection. */
@@ -224,7 +243,8 @@ suspend fun writeTrailsKml(
 
 /** The route on the Waymarked Trails website; its query also lets [trailFromLink] tell the route again. */
 fun Trail.link(): String {
-    val query = listOf("id" to id.toString(), "type" to type, "ref" to ref, "group" to reach?.code.orEmpty())
+    val group = winterSport?.code?.toString() ?: reach?.code.orEmpty()
+    val query = listOf("id" to id.toString(), "type" to type, "ref" to ref, "group" to group)
         .joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
     return "https://${kind.host}/#route?$query"
 }
@@ -236,14 +256,16 @@ fun trailFromLink(name: String, description: String): Trail? {
     val params = match.groupValues[2].split("&").associate {
         it.substringBefore("=") to URLDecoder.decode(it.substringAfter("=", ""), "UTF-8")
     }
+    val group = params["group"].orEmpty()
     return Trail(
         kind = kind,
         type = params["type"]?.ifBlank { null } ?: "relation",
         id = params["id"]?.toLongOrNull() ?: return null,
         name = name,
         ref = params["ref"].orEmpty(),
-        reach = TrailReach.of(params["group"].orEmpty()),
+        reach = if (kind == TrailKind.Slopes) null else TrailReach.of(group),
         itinerary = emptyList(),
+        winterSport = if (kind == TrailKind.Slopes) WinterSport.of(group.toIntOrNull() ?: 0) else null,
     )
 }
 
@@ -251,12 +273,15 @@ fun trailFromLink(name: String, description: String): Trail? {
 private fun collectLines(node: Any?, out: MutableList<DoubleArray>) {
     when (node) {
         is JSONArray -> for (i in 0 until node.length()) collectLines(node.get(i), out)
+
         is JSONObject -> when (node.optString("type")) {
             "LineString" -> out.add(toLatLon(node.getJSONArray("coordinates")))
+
             "MultiLineString" -> {
                 val parts = node.getJSONArray("coordinates")
                 for (i in 0 until parts.length()) out.add(toLatLon(parts.getJSONArray(i)))
             }
+
             else -> node.keys().forEach { key -> if (key != "tags") collectLines(node.get(key), out) }
         }
     }

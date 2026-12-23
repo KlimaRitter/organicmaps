@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Hiking
 import androidx.compose.material.icons.outlined.History
@@ -49,6 +50,7 @@ fun RouteTabPage(
     onPlace: (SavedPlace) -> Unit,
     onRoundTrip: () -> Unit,
     onNearbyTrails: () -> Unit,
+    onWinterTrails: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
         LazyColumn(contentPadding = PaddingValues(bottom = 112.dp), modifier = Modifier.statusBarsPadding()) {
@@ -95,6 +97,14 @@ fun RouteTabPage(
                     title = stringResource(R.string.trails_title),
                     teaser = stringResource(R.string.trails_teaser),
                     onClick = onNearbyTrails,
+                )
+            }
+            item {
+                ShortcutCard(
+                    icon = Icons.Outlined.AcUnit,
+                    title = stringResource(R.string.trails_winter_title),
+                    teaser = stringResource(R.string.trails_winter_teaser),
+                    onClick = onWinterTrails,
                 )
             }
             if (saved.isEmpty() && recents.isEmpty()) {

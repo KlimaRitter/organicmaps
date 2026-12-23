@@ -8,13 +8,20 @@ import androidx.core.content.edit
 
 enum class ThemeMode { System, Light, Dark }
 
+enum class MapStylePreference { Standard, Outdoors, Winter }
+
 /** The app's own preferences; engine settings live in the SDK. */
 class Prefs(context: Context) {
     private val store = context.getSharedPreferences("next", Context.MODE_PRIVATE)
 
     var theme by mutableStateOf(ThemeMode.entries[store.getInt("theme", 0).coerceIn(0, 2)])
         private set
-    var outdoors by mutableStateOf(store.getBoolean("outdoors", false))
+    var mapStyle by mutableStateOf(
+        MapStylePreference.entries[
+            store.getInt("map_style", if (store.getBoolean("outdoors", false)) 1 else 0)
+                .coerceIn(0, MapStylePreference.entries.size - 1),
+        ],
+    )
         private set
 
     /** Load the map of the region in view by itself, so the app feels online. */
@@ -82,8 +89,11 @@ class Prefs(context: Context) {
         store.edit { putInt("theme", value.ordinal) }
     }
 
-    fun updateOutdoors(value: Boolean) {
-        outdoors = value
-        store.edit { putBoolean("outdoors", value) }
+    fun updateMapStyle(value: MapStylePreference) {
+        mapStyle = value
+        store.edit {
+            putInt("map_style", value.ordinal)
+            remove("outdoors")
+        }
     }
 }

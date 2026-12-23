@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,10 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Hiking
@@ -34,6 +37,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -58,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -82,6 +87,10 @@ internal val Kinds =
         Triple(TrailKind.Mtb, Icons.Outlined.Terrain, R.string.trails_mtb),
     )
 
+private val WinterKind = Triple(TrailKind.Slopes, Icons.Outlined.AcUnit, R.string.trails_winter_title)
+
+private fun kindInfo(kind: TrailKind) = if (kind == TrailKind.Slopes) WinterKind else Kinds.first { it.first == kind }
+
 /**
  * Waymarked routes around [lat], [lon] from OpenStreetMap, via Waymarked Trails. Asks the server only while open;
  * a tap shows the route on the map ready to follow, the download icon saves it as a track for later.
@@ -94,14 +103,19 @@ fun NearbyTrailsSheet(
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
     onShowMap: (focusTrackId: Long?) -> Unit,
+    winter: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var kind by rememberSaveable { mutableStateOf(TrailKind.Hiking) }
+    var kind by rememberSaveable { mutableStateOf(if (winter) TrailKind.Slopes else TrailKind.Hiking) }
+    var winterFilter by rememberSaveable { mutableStateOf<WinterSport?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember { mutableStateOf<NearbyTrails>(NearbyTrails.Loading) }
     var saving by remember { mutableStateOf<Trail?>(null) }
     var mapping by remember { mutableStateOf<Any?>(null) }
+    val visibleTrails = (state as? NearbyTrails.Ready)?.trails
+        ?.filter { !winter || winterFilter == null || it.winterSport == winterFilter }
+        .orEmpty()
 
     LaunchedEffect(kind, attempt) {
         state = NearbyTrails.Loading
@@ -115,7 +129,7 @@ fun NearbyTrailsSheet(
     }
     val distances = remember(courses) { courses?.mapValues { distanceTo(it.value, lat, lon) }.orEmpty() }
     val colors = MaterialTheme.colorScheme
-    val kindLabel = stringResource(Kinds.first { it.first == kind }.third)
+    val kindLabel = stringResource(kindInfo(kind).third)
     val listName = stringResource(R.string.trails_map_list, kindLabel)
 
     /** Puts [trails] on the map; a single one comes whole and opens its card, ready to follow. */
@@ -136,7 +150,13 @@ fun NearbyTrailsSheet(
                 listName,
                 trails,
                 lines,
-                { reachColor(it.reach, colors).toArgb() },
+                {
+                    if (winter) {
+                        winterColor(it.winterSport, colors).toArgb()
+                    } else {
+                        reachColor(it.reach, colors).toArgb()
+                    }
+                },
                 File(context.cacheDir, "trails/nearby.kml"),
             )
             val listId = replaceTrailsList(context, listName, file)
@@ -177,14 +197,13 @@ fun NearbyTrailsSheet(
             Column(Modifier.padding(horizontal = 24.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.trails_title),
+                        stringResource(if (winter) R.string.trails_winter_title else R.string.trails_title),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    val ready = state as? NearbyTrails.Ready
                     AssistChip(
-                        onClick = { ready?.let { showOnMap(it.trails) } },
-                        enabled = ready != null && ready.trails.isNotEmpty() && courses != null && mapping == null,
+                        onClick = { showOnMap(visibleTrails) },
+                        enabled = visibleTrails.isNotEmpty() && courses != null && mapping == null,
                         label = { Text(stringResource(R.string.trails_map)) },
                         leadingIcon = {
                             if (mapping != null && mapping !is Trail) {
@@ -196,21 +215,25 @@ fun NearbyTrailsSheet(
                     )
                 }
                 Text(
-                    stringResource(R.string.trails_body),
+                    stringResource(if (winter) R.string.trails_winter_body else R.string.trails_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
                 Spacer(Modifier.height(20.dp))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Kinds.forEachIndexed { i, (value, icon, label) ->
-                        SegmentedButton(
-                            selected = kind == value,
-                            onClick = { kind = value },
-                            shape = SegmentedButtonDefaults.itemShape(i, Kinds.size),
-                            icon = { Icon(icon, null, Modifier.size(18.dp)) },
-                            label = { Text(stringResource(label)) },
-                        )
+                if (winter) {
+                    WinterFilters(selected = winterFilter, onSelect = { winterFilter = it })
+                } else {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        Kinds.forEachIndexed { i, (value, icon, label) ->
+                            SegmentedButton(
+                                selected = kind == value,
+                                onClick = { kind = value },
+                                shape = SegmentedButtonDefaults.itemShape(i, Kinds.size),
+                                icon = { Icon(icon, null, Modifier.size(18.dp)) },
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
                     }
                 }
             }
@@ -228,6 +251,7 @@ fun NearbyTrailsSheet(
                         Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)) {
                             LinearProgressIndicator(Modifier.fillMaxWidth())
                         }
+
                     NearbyTrails.Failed ->
                         EmptyState(
                             icon = Icons.Outlined.CloudOff,
@@ -239,16 +263,19 @@ fun NearbyTrailsSheet(
                                 }
                             },
                         )
+
                     is NearbyTrails.Ready ->
-                        if (current.trails.isEmpty()) {
+                        if (visibleTrails.isEmpty()) {
                             EmptyState(
-                                icon = Kinds.first { it.first == kind }.second,
+                                icon = kindInfo(kind).second,
                                 title = stringResource(R.string.trails_empty_title),
-                                body = stringResource(R.string.trails_empty_body),
+                                body = stringResource(
+                                    if (winter) R.string.trails_winter_empty else R.string.trails_empty_body,
+                                ),
                             )
                         } else {
                             LazyColumn {
-                                items(current.trails, key = { "${it.type}/${it.id}" }) { trail ->
+                                items(visibleTrails, key = { "${it.type}/${it.id}" }) { trail ->
                                     TrailRow(
                                         trail,
                                         distanceM = distances[trail.id],
@@ -268,6 +295,37 @@ fun NearbyTrailsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
             )
+            if (winter) {
+                Text(
+                    stringResource(R.string.trails_winter_disclaimer),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+private val WinterFilterItems = listOf<Pair<WinterSport?, Int>>(
+    null to R.string.trails_winter_all,
+    WinterSport.Nordic to R.string.trails_winter_nordic,
+    WinterSport.Skitour to R.string.trails_winter_skitour,
+    WinterSport.Downhill to R.string.trails_winter_downhill,
+    WinterSport.Sled to R.string.trails_winter_sled,
+    WinterSport.WinterHike to R.string.trails_winter_hike,
+    WinterSport.Sleigh to R.string.trails_winter_sleigh,
+)
+
+@Composable
+internal fun WinterFilters(selected: WinterSport?, onSelect: (WinterSport?) -> Unit) {
+    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(WinterFilterItems) { (sport, label) ->
+            FilterChip(
+                selected = selected == sport,
+                onClick = { onSelect(sport) },
+                label = { Text(stringResource(label)) },
+            )
         }
     }
 }
@@ -276,7 +334,11 @@ fun NearbyTrailsSheet(
 private fun TrailRow(trail: Trail, distanceM: Double?, busy: Boolean, onClick: () -> Unit, onSave: () -> Unit) {
     val context = LocalContext.current
     val details by produceState<TrailDetails?>(null, trail) { value = loadTrailDetails(trail) }
-    val reach = trail.reach?.let { stringResource(it.label) }
+    val reach = if (trail.kind == TrailKind.Slopes) {
+        stringResource(trail.winterSport.label)
+    } else {
+        trail.reach?.let { stringResource(it.label) }
+    }
     val length = details?.lengthM?.let { formatLength(it, context) }
     val away = distanceM?.let { stringResource(R.string.trails_distance, formatLength(it, context)) }
     ListRow(
@@ -308,10 +370,15 @@ private fun TrailRow(trail: Trail, distanceM: Double?, busy: Boolean, onClick: (
 @Composable
 internal fun RefBadge(trail: Trail) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (trail.reach) {
-        TrailReach.International, TrailReach.National -> colors.primary to colors.onPrimary
-        TrailReach.Regional -> colors.tertiary to colors.onTertiary
-        TrailReach.Local, null -> colors.secondary to colors.onSecondary
+    val (container, content) = if (trail.kind == TrailKind.Slopes) {
+        val dark = colors.surface.luminance() < 0.5f
+        winterColor(trail.winterSport, colors) to if (dark) Color(0xFF17242B) else Color(0xFFFFFFFF)
+    } else {
+        when (trail.reach) {
+            TrailReach.International, TrailReach.National -> colors.primary to colors.onPrimary
+            TrailReach.Regional -> colors.tertiary to colors.onTertiary
+            TrailReach.Local, null -> colors.secondary to colors.onSecondary
+        }
     }
     Surface(
         shape = RoundedCornerShape(8.dp),
@@ -331,7 +398,7 @@ internal fun RefBadge(trail: Trail) {
                     modifier = Modifier.widthIn(max = 56.dp),
                 )
             } else {
-                Icon(Kinds.first { it.first == trail.kind }.second, null, Modifier.size(16.dp), tint = content)
+                Icon(kindInfo(trail.kind).second, null, Modifier.size(16.dp), tint = content)
             }
         }
     }
@@ -342,6 +409,19 @@ internal fun reachColor(reach: TrailReach?, colors: ColorScheme): Color = when (
     TrailReach.International, TrailReach.National -> colors.primary
     TrailReach.Regional -> colors.tertiary
     TrailReach.Local, null -> colors.secondary
+}
+
+internal fun winterColor(sport: WinterSport?, colors: ColorScheme): Color {
+    val dark = colors.surface.luminance() < 0.5f
+    return when (sport) {
+        WinterSport.Nordic -> if (dark) Color(0xFF45D0D8) else Color(0xFF007F8B)
+        WinterSport.Skitour -> if (dark) Color(0xFFC39BE8) else Color(0xFF76509B)
+        WinterSport.Downhill -> if (dark) Color(0xFFF07883) else Color(0xFFC43D4B)
+        WinterSport.Sled -> if (dark) Color(0xFFF08A78) else Color(0xFFB55745)
+        WinterSport.WinterHike -> if (dark) Color(0xFFC5A27E) else Color(0xFF8A6A4F)
+        WinterSport.Sleigh -> if (dark) Color(0xFF82959F) else Color(0xFF7C8B95)
+        null -> colors.secondary
+    }
 }
 
 /**
@@ -377,4 +457,15 @@ internal val TrailReach.label: Int
         TrailReach.National -> R.string.trails_reach_national
         TrailReach.Regional -> R.string.trails_reach_regional
         TrailReach.Local -> R.string.trails_reach_local
+    }
+
+internal val WinterSport?.label: Int
+    get() = when (this) {
+        WinterSport.Nordic -> R.string.trails_winter_nordic
+        WinterSport.Skitour -> R.string.trails_winter_skitour
+        WinterSport.Downhill -> R.string.trails_winter_downhill
+        WinterSport.Sled -> R.string.trails_winter_sled
+        WinterSport.WinterHike -> R.string.trails_winter_hike
+        WinterSport.Sleigh -> R.string.trails_winter_sleigh
+        null -> R.string.trails_winter_unknown
     }
