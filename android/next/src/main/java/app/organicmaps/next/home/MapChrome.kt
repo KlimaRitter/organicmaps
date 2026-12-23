@@ -110,6 +110,7 @@ import app.organicmaps.next.map.mapStyleFor
 import app.organicmaps.next.search.Categories
 import app.organicmaps.next.search.SearchModel
 import app.organicmaps.next.search.SearchScreen
+import app.organicmaps.next.settings.MapStylePreference
 import app.organicmaps.next.ui.theme.Motion
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.OrganicMaps
@@ -222,11 +223,19 @@ private fun RoundMapButton(icon: ImageVector, description: String, onClick: () -
     }
 }
 
-/** Two map styles, each with a small preview; Outdoors brings hillshading and contour lines along. */
 @Composable
-internal fun LayersButton(outdoors: Boolean, onSelect: (Boolean) -> Unit) {
+internal fun LayersButton(selected: MapStylePreference, onSelect: (MapStylePreference) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    fun select(style: MapStylePreference) {
+        onSelect(style)
+        scope.launch {
+            delay(180)
+            open = false
+        }
+    }
+
     Box {
         RoundMapButton(Icons.Outlined.Layers, stringResource(R.string.layers)) { open = true }
         DropdownMenu(
@@ -236,34 +245,33 @@ internal fun LayersButton(outdoors: Boolean, onSelect: (Boolean) -> Unit) {
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             shadowElevation = 8.dp,
         ) {
-            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 10.dp)) {
+            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)) {
                 Text(stringResource(R.string.layer_map_style), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StyleTile(
                         R.drawable.map_style_standard,
                         R.string.layer_standard,
                         R.string.layer_standard_body,
-                        selected = !outdoors,
+                        selected = selected == MapStylePreference.Standard,
                     ) {
-                        onSelect(false)
-                        scope.launch {
-                            // Lets the selection show before the menu goes.
-                            delay(180)
-                            open = false
-                        }
+                        select(MapStylePreference.Standard)
                     }
                     StyleTile(
                         R.drawable.map_style_outdoors,
                         R.string.layer_outdoors,
                         R.string.layer_outdoors_body,
-                        selected = outdoors,
+                        selected = selected == MapStylePreference.Outdoors,
                     ) {
-                        onSelect(true)
-                        scope.launch {
-                            delay(180)
-                            open = false
-                        }
+                        select(MapStylePreference.Outdoors)
+                    }
+                    StyleTile(
+                        R.drawable.map_style_winter,
+                        R.string.layer_winter,
+                        R.string.layer_winter_body,
+                        selected = selected == MapStylePreference.Winter,
+                    ) {
+                        select(MapStylePreference.Winter)
                     }
                 }
             }
@@ -288,16 +296,21 @@ private fun StyleTile(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier =
-        Modifier
-            .width(104.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clickable(interactionSource = interaction, indication = null, role = Role.RadioButton, onClick = onClick)
-            .semantics { this.selected = selected },
+            Modifier
+                .width(88.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                )
+                .semantics { this.selected = selected },
     ) {
-        Box(Modifier.size(104.dp)) {
+        Box(Modifier.size(88.dp)) {
             Image(
                 painterResource(preview),
                 contentDescription = null,
@@ -317,10 +330,10 @@ private fun StyleTile(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier =
-                    Modifier
-                        .size(22.dp)
-                        .background(colors.primary, CircleShape)
-                        .border(2.dp, colors.surfaceContainerLow, CircleShape),
+                        Modifier
+                            .size(22.dp)
+                            .background(colors.primary, CircleShape)
+                            .border(2.dp, colors.surfaceContainerLow, CircleShape),
                 ) {
                     Icon(Icons.Outlined.Check, null, Modifier.size(14.dp), tint = colors.onPrimary)
                 }

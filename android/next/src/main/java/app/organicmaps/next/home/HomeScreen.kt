@@ -104,6 +104,7 @@ import app.organicmaps.next.saved.SavedListsPage
 import app.organicmaps.next.saved.SavedModel
 import app.organicmaps.next.search.SearchModel
 import app.organicmaps.next.search.SearchScreen
+import app.organicmaps.next.settings.MapStylePreference
 import app.organicmaps.next.settings.Prefs
 import app.organicmaps.next.settings.SettingsPage
 import app.organicmaps.next.ui.theme.Motion
@@ -121,6 +122,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+
+private data class TrailsRequest(val lat: Double, val lon: Double, val winter: Boolean)
 
 /** Full-screen pages that slide over the map. */
 sealed interface Screen {
@@ -161,9 +164,9 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     val route = remember { RouteModel(app, sdk, prefs) }
     val saved = remember { SavedModel() }
     val downloads = remember { DownloadsModel(sdk, prefs, MapLeases(app)) }
-    // Hillshading and contour lines belong to the outdoors style.
-    LaunchedEffect(prefs.outdoors) {
-        if (IsolinesManager.isEnabled() != prefs.outdoors) IsolinesManager.setEnabled(prefs.outdoors)
+    LaunchedEffect(prefs.mapStyle) {
+        val terrain = prefs.mapStyle != MapStylePreference.Standard
+        if (IsolinesManager.isEnabled() != terrain) IsolinesManager.setEnabled(terrain)
     }
 
     val stack = remember { mutableStateListOf<Screen>() }
@@ -198,7 +201,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     var pendingRecord by remember { mutableStateOf(false) }
     var finishingRecord by remember { mutableStateOf(false) }
     var editingPlace by remember { mutableStateOf<Long?>(null) }
-    var trailsAround by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var trailsAround by remember { mutableStateOf<TrailsRequest?>(null) }
     var choosingList by remember { mutableStateOf(false) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
@@ -309,10 +312,10 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
         }
     }
 
-    trailsAround?.let { (lat, lon) ->
+    trailsAround?.let { request ->
         NearbyTrailsSheet(
-            lat,
-            lon,
+            request.lat,
+            request.lon,
             onDismiss = { trailsAround = null },
             onSaved = {
                 trailsAround = null
@@ -324,13 +327,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                 toMap()
                 focus?.let(place::focusTrack)
             },
+            winter = request.winter,
         )
     }
 
-    fun showNearbyTrails() {
+    fun showNearbyTrails(winter: Boolean = false) {
+        if (winter) prefs.updateMapStyle(MapStylePreference.Winter)
         val here = sdk.locationHelper.myPosition
         if (here != null) {
-            trailsAround = here.lat to here.lon
+            trailsAround = TrailsRequest(here.lat, here.lon, winter)
         } else if (locationPermissions.none(::granted)) {
             permissions.launch(locationPermissions)
         } else {
@@ -469,10 +474,15 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
     Box(Modifier.fillMaxSize()) {
         MapHost(
             sdk = sdk,
-            // Navigation on foot or by bike uses the calm outdoors look: no house numbers, few places, soft lines.
             style = mapStyleFor(
                 dark,
-                outdoors = prefs.outdoors || (navigating && route.router != Router.Vehicle),
+                style = if (navigating && route.router != Router.Vehicle &&
+                    prefs.mapStyle == MapStylePreference.Standard
+                ) {
+                    MapStylePreference.Outdoors
+                } else {
+                    prefs.mapStyle
+                },
                 vehicle = navigating && route.router == Router.Vehicle,
             ),
             widgetInsets = widgetInsets,
@@ -557,7 +567,7 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                         }
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        LayersButton(outdoors = prefs.outdoors, onSelect = prefs::updateOutdoors)
+                        LayersButton(selected = prefs.mapStyle, onSelect = prefs::updateMapStyle)
                         RecordButton(onStart = ::startRecording, onOpen = { finishingRecord = true })
                     }
                 }
@@ -685,11 +695,14 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             },
                         )
                     }
+
                 Sheet.Track ->
                     lastTrack?.let { track ->
                         TrackCard(track, onClose = place::close, onNavigate = { followTrack(track.trackId) })
                     }
+
                 Sheet.Plan -> RoutePlanSheet(route, onStart = ::startNavigation)
+
                 Sheet.PickStop -> StopPickCard(onSearch = {
                     openSearch(focus = true)
                 }, onCancel = route::cancelStopPick)
@@ -746,7 +759,8 @@ fun HomeScreen(sdk: OrganicMaps, prefs: Prefs, dark: Boolean) {
                             routeTo(MapObject.createMapObject(MapObject.BOOKMARK, it.name, it.type, it.lat, it.lon))
                         },
                         onRoundTrip = planRoundTrip,
-                        onNearbyTrails = ::showNearbyTrails,
+                        onNearbyTrails = { showNearbyTrails() },
+                        onWinterTrails = { showNearbyTrails(winter = true) },
                     )
                 }
 

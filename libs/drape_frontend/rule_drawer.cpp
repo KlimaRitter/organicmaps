@@ -438,7 +438,7 @@ void RuleDrawer::operator()(FeatureType & f)
   if (m_applyParams.IsRelationRoutes() && geomType == feature::GeomType::Line && !m_relsSettings.IsEmpty())
   {
     RelationsDrawInfo drawInfo(m_relsSettings);
-    if (drawInfo.HasHikingOrCycling(f))
+    if (drawInfo.HasHikingOrCycling(f) && m_mapStyle != MapStyleWinterLight && m_mapStyle != MapStyleWinterDark)
       style = MapStyleIsDark(m_mapStyle) ? MapStyleOutdoorsDark : MapStyleOutdoorsLight;
   }
 

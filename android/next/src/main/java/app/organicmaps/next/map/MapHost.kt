@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.organicmaps.next.settings.MapStylePreference
 import app.organicmaps.sdk.Map
 import app.organicmaps.sdk.MapController
 import app.organicmaps.sdk.MapRenderingListener
@@ -52,11 +53,13 @@ data class MapWidgetInsets(
     val arrowBottom: Int,
 )
 
-fun mapStyleFor(dark: Boolean, outdoors: Boolean, vehicle: Boolean): MapStyle = when {
+fun mapStyleFor(dark: Boolean, style: MapStylePreference, vehicle: Boolean): MapStyle = when {
     vehicle && dark -> MapStyle.VehicleDark
     vehicle -> MapStyle.VehicleClear
-    outdoors && dark -> MapStyle.OutdoorsDark
-    outdoors -> MapStyle.OutdoorsClear
+    style == MapStylePreference.Winter && dark -> MapStyle.WinterDark
+    style == MapStylePreference.Winter -> MapStyle.WinterClear
+    style == MapStylePreference.Outdoors && dark -> MapStyle.OutdoorsDark
+    style == MapStylePreference.Outdoors -> MapStyle.OutdoorsClear
     dark -> MapStyle.Dark
     else -> MapStyle.Clear
 }

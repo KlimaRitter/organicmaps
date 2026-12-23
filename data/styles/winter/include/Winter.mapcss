@@ -1,0 +1,92 @@
+line|z12-[piste:type=nordic],
+{color: @winter_nordic; opacity: 1; width: 1.6; dashes: none; casing-width: 0; linecap: round;}
+line|z13[piste:type=nordic],
+{width: 2;}
+line|z14[piste:type=nordic],
+{width: 2.4;}
+line|z15[piste:type=nordic],
+{width: 2.8;}
+line|z16[piste:type=nordic],
+{width: 3.2;}
+line|z17[piste:type=nordic],
+{width: 3.6;}
+line|z18-[piste:type=nordic],
+{width: 4;}
+
+line|z12-[piste:type=skitour],
+{color: @winter_skitour; opacity: 1; width: 1.5; dashes: 4,2; casing-width: 0; linecap: round;}
+line|z13[piste:type=skitour],
+{width: 1.9;}
+line|z14[piste:type=skitour],
+{width: 2.3;}
+line|z15[piste:type=skitour],
+{width: 2.7;}
+line|z16[piste:type=skitour],
+{width: 3.1;}
+line|z17[piste:type=skitour],
+{width: 3.5;}
+line|z18-[piste:type=skitour],
+{width: 3.9;}
+
+line|z12-[piste:type=downhill],
+{opacity: 0.9; width: 1.8; dashes: none; casing-width: 0; linecap: round;}
+line|z13[piste:type=downhill],
+{width: 2.2;}
+line|z14[piste:type=downhill],
+{width: 2.7;}
+line|z15[piste:type=downhill],
+{width: 3.2;}
+line|z16[piste:type=downhill],
+{width: 3.8;}
+line|z17-[piste:type=downhill],
+{width: 4.4;}
+
+line|z12-[piste:type=sled],
+{color: @winter_sled; opacity: 0.95; width: 1.5; dashes: 2,2; casing-width: 0; linecap: round;}
+line|z13-14[piste:type=sled],
+{width: 2;}
+line|z15-16[piste:type=sled],
+{width: 2.6;}
+line|z17-[piste:type=sled],
+{width: 3.2;}
+
+line|z12-[piste:type=hike],
+{color: @winter_hike; opacity: 0.95; width: 1.4; dashes: 1,2; casing-width: 0; linecap: round;}
+line|z13[piste:type=hike],
+{width: 1.7;}
+line|z14[piste:type=hike],
+{width: 2;}
+line|z15[piste:type=hike],
+{width: 2.3;}
+line|z16[piste:type=hike],
+{width: 2.6;}
+line|z17[piste:type=hike],
+{width: 2.9;}
+line|z18-[piste:type=hike],
+{width: 3.2;}
+
+line|z15-[piste:type=connection],
+{color: @winter_connection; opacity: 0.9; width: 1.2; dashes: 3,2; casing-width: 0;}
+line|z16[piste:type=connection],
+{width: 1.5;}
+line|z17-[piste:type=connection],
+{width: 1.8;}
+
+area|z14-[piste:type=downhill],
+{fill-color: @piste; fill-opacity: 0.12;}
+area|z14-[piste:type=sled],
+{fill-color: @winter_sled; fill-opacity: 0.12;}
+area|z14-[piste:type=snow_park],
+{fill-color: @winter_skitour; fill-opacity: 0.12;}
+
+line|z13-[piste:type=nordic],
+{text: name; text-position: line; text-color: @label_dark; text-halo-opacity: 1; text-halo-color: @label_halo_light;}
+line|z13-[piste:type=skitour],
+{text: name; text-position: line; text-color: @label_dark; text-halo-opacity: 1; text-halo-color: @label_halo_light;}
+line|z13-[piste:type=hike],
+{text: name; text-position: line; text-color: @label_dark; text-halo-opacity: 1; text-halo-color: @label_halo_light;}
+
+line|z11-[highway=cycleway],
+{opacity: 0.35;}
+line|z11-[highway=footway],
+{opacity: 0.45;}
