@@ -3453,6 +3453,10 @@ bool Framework::ParseDrapeDebugCommand(std::string const & query)
     desiredStyle = MapStyleOutdoorsLight;
   else if (query == "?odark" || query == "mapstyle:outdoors_dark")
     desiredStyle = MapStyleOutdoorsDark;
+  else if (query == "?wlight" || query == "mapstyle:winter_light")
+    desiredStyle = MapStyleWinterLight;
+  else if (query == "?wdark" || query == "mapstyle:winter_dark")
+    desiredStyle = MapStyleWinterDark;
 
   if (desiredStyle != MapStyleCount)
   {

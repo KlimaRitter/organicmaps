@@ -133,7 +133,9 @@ static NSString * didChangeMapOverlay = @"didChangeMapOverlay";
   switch (GetFramework().GetMapStyle())
   {
   case MapStyleOutdoorsLight:
-  case MapStyleOutdoorsDark: return MWMMapOverlayOutdoorStateEnabled;
+  case MapStyleOutdoorsDark:
+  case MapStyleWinterLight:
+  case MapStyleWinterDark: return MWMMapOverlayOutdoorStateEnabled;
   default: return MWMMapOverlayOutdoorStateDisabled;
   }
 }
@@ -211,10 +213,12 @@ static NSString * didChangeMapOverlay = @"didChangeMapOverlay";
   {
   case MapStyleDefaultLight:
   case MapStyleVehicleLight:
-  case MapStyleOutdoorsLight: f.SetMapStyle(enable ? MapStyleOutdoorsLight : MapStyleDefaultLight); break;
+  case MapStyleOutdoorsLight:
+  case MapStyleWinterLight: f.SetMapStyle(enable ? MapStyleOutdoorsLight : MapStyleDefaultLight); break;
   case MapStyleDefaultDark:
   case MapStyleVehicleDark:
-  case MapStyleOutdoorsDark: f.SetMapStyle(enable ? MapStyleOutdoorsDark : MapStyleDefaultDark); break;
+  case MapStyleOutdoorsDark:
+  case MapStyleWinterDark: f.SetMapStyle(enable ? MapStyleOutdoorsDark : MapStyleDefaultDark); break;
   default: break;
   }
 

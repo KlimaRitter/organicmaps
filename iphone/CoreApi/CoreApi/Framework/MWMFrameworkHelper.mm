@@ -62,12 +62,15 @@ static Framework::ProductsPopupCloseReason ConvertProductPopupCloseReasonToCore(
     default: return NO;
     }
   }(style);
+  auto const isWinter = style == MapStyleWinterLight || style == MapStyleWinterDark;
   auto const newStyle = ^MapStyle(MWMTheme theme) {
     switch (theme)
     {
-    case MWMThemeDay: return isOutdoor ? MapStyleOutdoorsLight : MapStyleDefaultLight;
+    case MWMThemeDay:
+      return isOutdoor ? MapStyleOutdoorsLight : (isWinter ? MapStyleWinterLight : MapStyleDefaultLight);
     case MWMThemeVehicleDay: return MapStyleVehicleLight;
-    case MWMThemeNight: return isOutdoor ? MapStyleOutdoorsDark : MapStyleDefaultDark;
+    case MWMThemeNight:
+      return isOutdoor ? MapStyleOutdoorsDark : (isWinter ? MapStyleWinterDark : MapStyleDefaultDark);
     case MWMThemeVehicleNight: return MapStyleVehicleDark;
     case MWMThemeAuto: NSAssert(NO, @"Invalid theme"); return MapStyleDefaultLight;
     }
